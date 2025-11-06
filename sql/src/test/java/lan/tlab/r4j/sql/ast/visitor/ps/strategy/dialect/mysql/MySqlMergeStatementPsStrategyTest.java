@@ -18,6 +18,7 @@ import lan.tlab.r4j.sql.ast.visitor.AstContext;
 import lan.tlab.r4j.sql.ast.visitor.ps.PreparedStatementRenderer;
 import lan.tlab.r4j.sql.ast.visitor.ps.PsDto;
 import lan.tlab.r4j.sql.ast.visitor.sql.SqlRenderer;
+import lan.tlab.r4j.sql.plugin.builtin.mysql.ast.visitor.ps.strategy.statement.MySqlMergeStatementPsStrategy;
 import lan.tlab.r4j.sql.plugin.builtin.sql2016.ast.visitor.sql.strategy.escape.MysqlEscapeStrategy;
 import org.junit.jupiter.api.Test;
 
@@ -45,11 +46,10 @@ class MySqlMergeStatementPsStrategyTest {
                 .build();
 
         // TODO: use TestDialectRendererFactory
-        SqlRenderer sqlRenderer =
-                SqlRenderer.builder().escapeStrategy(new MysqlEscapeStrategy()).build();
         PreparedStatementRenderer renderer = PreparedStatementRenderer.builder()
-                .sqlRenderer(sqlRenderer)
-                .escapeStrategy(new MysqlEscapeStrategy())
+                .sqlRenderer(SqlRenderer.builder()
+                        .escapeStrategy(new MysqlEscapeStrategy())
+                        .build())
                 .build();
         MySqlMergeStatementPsStrategy strategy = new MySqlMergeStatementPsStrategy();
         PsDto result = strategy.handle(stmt, renderer, new AstContext());
@@ -75,11 +75,10 @@ class MySqlMergeStatementPsStrategyTest {
                         InsertData.InsertValues.of(ColumnReference.of("src", "id"), Literal.of("John")))))
                 .build();
 
-        SqlRenderer sqlRenderer =
-                SqlRenderer.builder().escapeStrategy(new MysqlEscapeStrategy()).build();
         PreparedStatementRenderer renderer = PreparedStatementRenderer.builder()
-                .sqlRenderer(sqlRenderer)
-                .escapeStrategy(new MysqlEscapeStrategy())
+                .sqlRenderer(SqlRenderer.builder()
+                        .escapeStrategy(new MysqlEscapeStrategy())
+                        .build())
                 .build();
         MySqlMergeStatementPsStrategy strategy = new MySqlMergeStatementPsStrategy();
         PsDto result = strategy.handle(stmt, renderer, new AstContext());
@@ -107,11 +106,10 @@ class MySqlMergeStatementPsStrategyTest {
                                 InsertData.InsertValues.of(Literal.of(2), Literal.of("pending")))))
                 .build();
 
-        SqlRenderer sqlRenderer =
-                SqlRenderer.builder().escapeStrategy(new MysqlEscapeStrategy()).build();
         PreparedStatementRenderer renderer = PreparedStatementRenderer.builder()
-                .sqlRenderer(sqlRenderer)
-                .escapeStrategy(new MysqlEscapeStrategy())
+                .sqlRenderer(SqlRenderer.builder()
+                        .escapeStrategy(new MysqlEscapeStrategy())
+                        .build())
                 .build();
         MySqlMergeStatementPsStrategy strategy = new MySqlMergeStatementPsStrategy();
         PsDto result = strategy.handle(stmt, renderer, new AstContext());
@@ -136,11 +134,10 @@ class MySqlMergeStatementPsStrategyTest {
                         List.of(new UpdateItem(ColumnReference.of("", "status"), Literal.of("active"))))))
                 .build();
 
-        SqlRenderer sqlRenderer =
-                SqlRenderer.builder().escapeStrategy(new MysqlEscapeStrategy()).build();
         PreparedStatementRenderer renderer = PreparedStatementRenderer.builder()
-                .sqlRenderer(sqlRenderer)
-                .escapeStrategy(new MysqlEscapeStrategy())
+                .sqlRenderer(SqlRenderer.builder()
+                        .escapeStrategy(new MysqlEscapeStrategy())
+                        .build())
                 .build();
         MySqlMergeStatementPsStrategy strategy = new MySqlMergeStatementPsStrategy();
 
