@@ -32,13 +32,34 @@ public class MysqlCustomFunctionCallRenderStrategy implements CustomFunctionCall
 
         // Handle function options (e.g., SEPARATOR for GROUP_CONCAT)
         if (!functionCall.options().isEmpty()) {
-            functionCall.options().forEach((key, value) -> {
-                result.append(" ").append(key).append(" ");
-                if (value instanceof String) {
-                    // Escape string values with single quotes
-                    result.append("'").append(value).append("'");
+            // For MySQL, ORDER BY should come before SEPARATOR
+            if (functionCall.options().containsKey("ORDER BY")) {
+                result.append(" ORDER BY ");
+                Object orderByValue = functionCall.options().get("ORDER BY");
+                if (orderByValue instanceof String) {
+                    result.append("'").append(orderByValue).append("'");
                 } else {
-                    result.append(value);
+                    result.append(orderByValue);
+                }
+            }
+            if (functionCall.options().containsKey("SEPARATOR")) {
+                result.append(" SEPARATOR ");
+                Object separatorValue = functionCall.options().get("SEPARATOR");
+                if (separatorValue instanceof String) {
+                    result.append("'").append(separatorValue).append("'");
+                } else {
+                    result.append(separatorValue);
+                }
+            }
+            // Handle any other options
+            functionCall.options().forEach((key, value) -> {
+                if (!"ORDER BY".equals(key) && !"SEPARATOR".equals(key)) {
+                    result.append(" ").append(key).append(" ");
+                    if (value instanceof String) {
+                        result.append("'").append(value).append("'");
+                    } else {
+                        result.append(value);
+                    }
                 }
             });
         }
