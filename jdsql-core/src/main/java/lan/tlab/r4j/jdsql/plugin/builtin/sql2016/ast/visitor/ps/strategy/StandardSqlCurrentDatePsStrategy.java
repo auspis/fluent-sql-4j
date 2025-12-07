@@ -11,7 +11,6 @@ public class StandardSqlCurrentDatePsStrategy implements CurrentDatePsStrategy {
 
     @Override
     public PsDto handle(CurrentDate currentDate, PreparedStatementRenderer renderer, AstContext ctx) {
-        // CURRENT_DATE is a standard SQL function that doesn't require parameters
         return new PsDto("CURRENT_DATE", List.of());
     }
 }
