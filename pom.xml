@@ -309,8 +309,7 @@
                 <include>**/*.md</include>
               </includes>
               <excludes>
-                <exclude>**/.github/skills/**/*.md</exclude>
-                <exclude>**/.github/agents/**/*.md</exclude>
+                <exclude>**/.claude/**/*.md</exclude>
               </excludes>
               <flexmark/>
             </markdown>
