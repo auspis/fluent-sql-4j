@@ -106,13 +106,13 @@ core/src/test/java/
 ./mvnw test -pl core -Dgroups=component
 
 # Run only integration tests
-./mvnw verify -pl core -Dgroups=integration
+./mvnw verify -am -pl core -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dtest.groups.slow=integration
 
 # Run only e2e tests
-./mvnw verify -pl core -Dgroups=e2e
+./mvnw verify -am -pl core -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dtest.groups.slow=e2e
 
 # Run integration + e2e (skip unit + component)
-./mvnw verify -pl core -Dgroups=integration,e2e
+./mvnw verify -am -pl core -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false
 
 # Verify SPI discovery on classpath across all modules (strict test, disables module-path)
 ./mvnw test -Pclasspath-strict -Dsurefire.failIfNoSpecifiedTests=false
@@ -120,6 +120,9 @@ core/src/test/java/
 # (Optional) Run only the strict SPI check test under classpath-strict
 # ./mvnw test -Pclasspath-strict -Dtest=StrictSpiDiscoveryClasspathTest
 ```
+
+`-Dgroups` does not filter the integration and e2e tests, whose groups the POM sets through `test.groups.slow`;
+`-Dtest=NoSuchTest` leaves out the unit and component tests.
 
 ### Development Workflow
 
@@ -131,10 +134,10 @@ core/src/test/java/
 ./mvnw clean verify
 
 # Integration check (skip unit + component tests)
-./mvnw verify -pl core -Dgroups=integration
+./mvnw verify -am -pl core -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dtest.groups.slow=integration
 
 # Full e2e validation with real databases
-./mvnw verify -pl core -Dgroups=e2e
+./mvnw verify -am -pl core -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dtest.groups.slow=e2e
 ```
 
 ### CI CD Pipeline
@@ -142,8 +145,8 @@ core/src/test/java/
 The GitHub Actions pipeline executes tests in stages:
 
 1. **Fast Feedback** - Unit + Component tests (`mvn test`) - No database, complete in seconds
-2. **Integration** - Integration tests with H2 (`mvn verify -Dgroups=integration`) - Embedded H2, complete in ~30s
-3. **E2E Validation** - E2E tests with Testcontainers (`mvn verify -Dgroups=e2e`) - Real databases, complete in a few minutes
+2. **Integration** - Integration tests with H2 (`mvn verify -Dtest.groups.slow=integration`) - Embedded H2, complete in ~30s
+3. **E2E Validation** - E2E tests with Testcontainers (`mvn verify -Dtest.groups.slow=e2e`) - Real databases, complete in a few minutes
 
 This staged approach provides:
 

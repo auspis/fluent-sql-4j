@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# Skill: Publish New Version
+# Publish a new version
 # Updates all pom.xml files with a new version (SemVer), validates with Maven,
 # and suggests next steps (commit, tag, push).
 # English only. Supports major, minor (default), patch bumps, and custom versions.
@@ -332,7 +332,7 @@ main() {
   local branch
   branch=$(get_current_branch)
   if [[ "$branch" != "main" && "$branch" != "master" ]]; then
-    echo -e "${YELLOW}WARNING: You are on branch '$branch'. It is recommended to run this skill on 'main' or 'master'.${NC}"
+    echo -e "${YELLOW}WARNING: You are on branch '$branch'. It is recommended to run this script on 'main' or 'master'.${NC}"
     echo ""
   fi
 
