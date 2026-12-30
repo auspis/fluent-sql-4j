@@ -22,6 +22,23 @@ The groupId goes from `io.github.auspis.fluentsql4j` to `ch.lazymaple.f4j`.
 </dependency>
 ```
 
+A new BOM, `fluent-sql-4j-bom`, keeps the library and the plugins on the same version: import it and declare the
+dependencies without a `<version>`.
+
+```xml
+<dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>ch.lazymaple.f4j</groupId>
+      <artifactId>fluent-sql-4j-bom</artifactId>
+      <version>2.0.0</version>
+      <type>pom</type>
+      <scope>import</scope>
+    </dependency>
+  </dependencies>
+</dependencyManagement>
+```
+
 The test helpers are now the test JAR of the library. It does not bring in JUnit, AssertJ, Mockito or Jackson
 (`jackson-databind`, used by `JsonAssert`): declare the ones you use.
 

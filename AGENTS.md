@@ -15,15 +15,16 @@ Once `main-v2` is merged into `main`, remove this section, and `main-v2` from th
 
 ## Modules
 
-|            Module            |                              Role                              |
-|------------------------------|----------------------------------------------------------------|
-| `core/`                      | The published library: AST, DSL builders, plugin system, hooks |
-| `plugins/plugin-mysql/`      | MySQL dialect plugin                                           |
-| `plugins/plugin-postgresql/` | PostgreSQL dialect plugin                                      |
+|            Module            |                               Role                                |
+|------------------------------|-------------------------------------------------------------------|
+| `core/`                      | The published library: AST, DSL builders, plugin system, hooks    |
+| `plugins/plugin-mysql/`      | MySQL dialect plugin                                              |
+| `plugins/plugin-postgresql/` | PostgreSQL dialect plugin                                         |
+| `bom/`                       | The published BOM: the versions of the library and of the plugins |
 
 Shared test helpers (`SqlCaptureHelper`, `SqlAssert`, `TestDatabaseUtil`, test annotations) are in the
 `testsupport` package of the tests of `core`, published as its test JAR. Do not create test modules. To add a module, create its directory with a `pom.xml` and register it
-under `<modules>` in the root `pom.xml`.
+under `<modules>` in the root `pom.xml`. A new published module is also listed in `bom/pom.xml`.
 
 More documentation is in `data/wiki/` and `core/data/`.
 

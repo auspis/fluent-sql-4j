@@ -98,22 +98,39 @@ The project is a multi-module Maven project.
 - **[`plugins/`](plugins/)**: Dialect-specific plugins
   - **[`plugins/plugin-mysql/`](plugins/plugin-mysql/)**: MySQL dialect plugin
   - **[`plugins/plugin-postgresql/`](plugins/plugin-postgresql/)**: PostgreSQL dialect plugin
+- **[`bom/`](bom/)**: `fluent-sql-4j-bom`, the versions of the library and of its plugins
 
 ### Usage Patterns
 
 **For Application Developers (using the DSL):**
 
+Import the BOM once, so that the library and the plugins always have the same version:
+
+```xml
+<dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>ch.lazymaple.f4j</groupId>
+      <artifactId>fluent-sql-4j-bom</artifactId>
+      <version>2.0.0</version>
+      <type>pom</type>
+      <scope>import</scope>
+    </dependency>
+  </dependencies>
+</dependencyManagement>
+```
+
+Then declare the dependencies without a version:
+
 ```xml
 <dependency>
   <groupId>ch.lazymaple.f4j</groupId>
   <artifactId>fluent-sql-4j-core</artifactId>
-  <version>2.0.0</version>
 </dependency>
 <!-- Add dialect plugins as needed -->
 <dependency>
   <groupId>ch.lazymaple.f4j</groupId>
   <artifactId>fluent-sql-4j-mysql</artifactId>
-  <version>2.0.0</version>
 </dependency>
 ```
 

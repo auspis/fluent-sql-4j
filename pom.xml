@@ -29,6 +29,7 @@
   <modules>
     <module>core</module>
     <module>plugins</module>
+    <module>bom</module>
   </modules>
 
   <scm>
@@ -64,6 +65,8 @@
     <sonar.organization>auspis</sonar.organization>
     <sonar.projectKey>auspis_fluent-sql-4j</sonar.projectKey>
     <maven.sonatype-central-publishing.plugin.version>0.12.0</maven.sonatype-central-publishing.plugin.version>
+
+    <maven.flatten.plugin.version>1.10.2</maven.flatten.plugin.version>
 
     <!-- Release-only plugin versions -->
     <maven.source.plugin.version>3.4.0</maven.source.plugin.version>

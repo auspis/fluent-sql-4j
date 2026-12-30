@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>ch.lazymaple.f4j</groupId>
+    <artifactId>fluent-sql-4j-parent</artifactId>
+    <version>1.4.4</version>
+  </parent>
+
+  <artifactId>fluent-sql-4j-bom</artifactId>
+  <packaging>pom</packaging>
+  <name>fluent-sql-4j BOM</name>
+  <description>The versions of fluent-sql-4j and of its plugins, to import once.</description>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>ch.lazymaple.f4j</groupId>
+        <artifactId>fluent-sql-4j-core</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>ch.lazymaple.f4j</groupId>
+        <artifactId>fluent-sql-4j-core</artifactId>
+        <version>${project.version}</version>
+        <type>test-jar</type>
+      </dependency>
+      <dependency>
+        <groupId>ch.lazymaple.f4j</groupId>
+        <artifactId>fluent-sql-4j-mysql</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>ch.lazymaple.f4j</groupId>
+        <artifactId>fluent-sql-4j-postgresql</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <build>
+    <plugins>
+      <!-- Publishes this POM without its parent, whose third-party versions must not reach the importers -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>flatten-maven-plugin</artifactId>
+        <version>${maven.flatten.plugin.version}</version>
+        <configuration>
+          <flattenMode>bom</flattenMode>
+          <updatePomFile>true</updatePomFile>
+          <pomElements>
+            <dependencies>remove</dependencies>
+            <properties>remove</properties>
+          </pomElements>
+        </configuration>
+        <executions>
+          <execution>
+            <id>flatten-bom</id>
+            <goals>
+              <goal>flatten</goal>
+            </goals>
+            <phase>process-resources</phase>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

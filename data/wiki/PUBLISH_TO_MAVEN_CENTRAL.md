@@ -90,6 +90,7 @@ The release publishes these modules and attached artifacts:
 - `fluent-sql-4j-core`: main JAR, `-sources.jar`, `-javadoc.jar`, `-tests.jar` (the test helpers), module POM, and GPG signature (`.asc`).
 - `fluent-sql-4j-mysql`: main JAR, `-sources.jar`, `-javadoc.jar`, module POM, and GPG signature (`.asc`).
 - `fluent-sql-4j-postgresql`: main JAR, `-sources.jar`, `-javadoc.jar`, module POM, and GPG signature (`.asc`).
+- `fluent-sql-4j-bom`: POM, without its parent, and GPG signature (`.asc`).
 
 **Why `packaging = pom` modules publish only a POM**
 
