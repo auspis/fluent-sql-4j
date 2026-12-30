@@ -25,7 +25,7 @@ class SelectBuilderGroupByTest {
 
     @Test
     void singleColumn() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("orders")
                 .groupBy()
                 .column("customer_id")
@@ -36,7 +36,7 @@ class SelectBuilderGroupByTest {
 
     @Test
     void multipleColumns() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("orders")
                 .groupBy()
                 .column("customer_id")
@@ -48,7 +48,7 @@ class SelectBuilderGroupByTest {
 
     @Test
     void withTableAlias() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("orders")
                 .as("o")
                 .groupBy()
@@ -62,7 +62,7 @@ class SelectBuilderGroupByTest {
 
     @Test
     void withQualifiedColumns() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("orders")
                 .groupBy()
                 .column("orders", "customer_id")
@@ -74,7 +74,7 @@ class SelectBuilderGroupByTest {
 
     @Test
     void withAliasAndQualifiedColumns() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("orders")
                 .as("o")
                 .groupBy()
@@ -88,7 +88,7 @@ class SelectBuilderGroupByTest {
 
     @Test
     void withWhere() throws SQLException {
-        PreparedStatement result = new SelectBuilder(specFactory, "*")
+        PreparedStatement result = new FromBuilder(specFactory, "*")
                 .from("orders")
                 .where()
                 .column("status")
@@ -106,7 +106,7 @@ class SelectBuilderGroupByTest {
 
     @Test
     void withOrderBy() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("orders")
                 .groupBy()
                 .column("customer_id")
@@ -120,7 +120,7 @@ class SelectBuilderGroupByTest {
 
     @Test
     void withJoin() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("orders")
                 .as("o")
                 .innerJoin("customers")
@@ -138,7 +138,7 @@ class SelectBuilderGroupByTest {
 
     @Test
     void withJoinWhereAndOrderBy() throws SQLException {
-        PreparedStatement result = new SelectBuilder(specFactory, "*")
+        PreparedStatement result = new FromBuilder(specFactory, "*")
                 .from("orders")
                 .as("o")
                 .innerJoin("customers")
@@ -162,7 +162,7 @@ class SelectBuilderGroupByTest {
 
     @Test
     void withFetchAndOffset() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("orders")
                 .groupBy()
                 .column("customer_id")
@@ -176,7 +176,7 @@ class SelectBuilderGroupByTest {
 
     @Test
     void manyColumns() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("orders")
                 .groupBy()
                 .column("customer_id")
@@ -193,7 +193,7 @@ class SelectBuilderGroupByTest {
 
     @Test
     void complexQuery() throws SQLException {
-        PreparedStatement result = new SelectBuilder(specFactory, "customer_id", "product_id", "total")
+        PreparedStatement result = new FromBuilder(specFactory, "customer_id", "product_id", "total")
                 .from("orders")
                 .as("o")
                 .innerJoin("customers")

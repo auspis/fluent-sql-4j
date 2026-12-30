@@ -399,7 +399,7 @@ public class SelectProjectionBuilder<SELF extends SelectProjectionBuilder<SELF>>
                 self(), "", WindowFunctionBuilder.WindowFunctionType.LEAD, table, column, offset);
     }
 
-    public SelectBuilder from(String tableName) {
+    public TableSelectBuilder from(String tableName) {
         finalizePendingProjection();
 
         if (projections.isEmpty()) {
@@ -407,8 +407,7 @@ public class SelectProjectionBuilder<SELF extends SelectProjectionBuilder<SELF>>
         }
 
         Select select = Select.of(projections.toArray(new Projection[0]));
-        SelectBuilder selectBuilder = new SelectBuilder(specFactory, select);
-        return selectBuilder.from(tableName);
+        return new FromBuilder(specFactory, select).from(tableName);
     }
 
     protected void finalizePendingProjection() {

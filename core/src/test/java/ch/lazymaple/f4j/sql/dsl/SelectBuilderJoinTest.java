@@ -29,7 +29,7 @@ class SelectBuilderJoinTest {
 
     @Test
     void innerJoin() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("users")
                 .innerJoin("orders")
                 .on("users", "id", "orders", "user_id")
@@ -42,7 +42,7 @@ class SelectBuilderJoinTest {
 
     @Test
     void leftJoin() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("users")
                 .leftJoin("profiles")
                 .on("users", "id", "profiles", "user_id")
@@ -55,7 +55,7 @@ class SelectBuilderJoinTest {
 
     @Test
     void rightJoin() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("users")
                 .rightJoin("departments")
                 .on("users", "dept_id", "departments", "id")
@@ -68,7 +68,7 @@ class SelectBuilderJoinTest {
 
     @Test
     void fullJoin() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("users")
                 .fullJoin("roles")
                 .on("users", "role_id", "roles", "id")
@@ -80,14 +80,14 @@ class SelectBuilderJoinTest {
 
     @Test
     void crossJoin() throws SQLException {
-        new SelectBuilder(specFactory, "*").from("users").crossJoin("settings").build(sqlCaptureHelper.getConnection());
+        new FromBuilder(specFactory, "*").from("users").crossJoin("settings").build(sqlCaptureHelper.getConnection());
 
         assertThatSql(sqlCaptureHelper).isEqualTo("SELECT * FROM \"users\" CROSS JOIN \"settings\"");
     }
 
     @Test
     void innerJoinWithAlias() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("users")
                 .as("u")
                 .innerJoin("orders")
@@ -102,7 +102,7 @@ class SelectBuilderJoinTest {
 
     @Test
     void multipleJoins() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("users")
                 .as("u")
                 .innerJoin("orders")
@@ -120,7 +120,7 @@ class SelectBuilderJoinTest {
 
     @Test
     void joinWithSelectedColumns() throws SQLException {
-        new SelectBuilder(specFactory, "name", "email", "order_id")
+        new FromBuilder(specFactory, "name", "email", "order_id")
                 .from("users")
                 .as("u")
                 .innerJoin("orders")
@@ -135,7 +135,7 @@ class SelectBuilderJoinTest {
 
     @Test
     void joinWithWhereClause() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("users")
                 .as("u")
                 .innerJoin("orders")
@@ -154,7 +154,7 @@ class SelectBuilderJoinTest {
 
     @Test
     void joinWithOrderBy() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("users")
                 .innerJoin("orders")
                 .on("users", "id", "orders", "user_id")
@@ -170,7 +170,7 @@ class SelectBuilderJoinTest {
 
     @Test
     void joinWithFetchAndOffset() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("users")
                 .innerJoin("orders")
                 .on("users", "id", "orders", "user_id")
@@ -185,7 +185,7 @@ class SelectBuilderJoinTest {
 
     @Test
     void complexJoinQuery() throws SQLException {
-        new SelectBuilder(specFactory, "name", "email", "order_total")
+        new FromBuilder(specFactory, "name", "email", "order_total")
                 .from("users")
                 .as("u")
                 .innerJoin("orders")
@@ -219,7 +219,7 @@ class SelectBuilderJoinTest {
                 new ScalarExpressionProjection(ColumnReference.of("u", "name")),
                 new AggregateCallProjection(AggregateCall.sum(ColumnReference.of("o", "total"))));
 
-        new SelectBuilder(specFactory, select)
+        new FromBuilder(specFactory, select)
                 .from("users")
                 .as("u")
                 .innerJoin("orders")
@@ -236,17 +236,9 @@ class SelectBuilderJoinTest {
     }
 
     @Test
-    void joinWithoutFromThrowsException() {
-        SelectBuilder builder = new SelectBuilder(specFactory, "*");
-        assertThatThrownBy(() -> builder.innerJoin("orders"))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessage("FROM table must be specified before adding a join");
-    }
-
-    @Test
     void joinWithEmptyLeftColumnThrowsException() {
         JoinSpecBuilder joinSpec =
-                new SelectBuilder(specFactory, "*").from("users").innerJoin("orders");
+                new FromBuilder(specFactory, "*").from("users").innerJoin("orders");
         assertThatThrownBy(() -> joinSpec.on("users", "", "orders", "user_id"))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Column name cannot be null or empty");
@@ -255,7 +247,7 @@ class SelectBuilderJoinTest {
     @Test
     void joinWithEmptyRightColumnThrowsException() {
         JoinSpecBuilder joinSpec =
-                new SelectBuilder(specFactory, "*").from("users").innerJoin("orders");
+                new FromBuilder(specFactory, "*").from("users").innerJoin("orders");
         assertThatThrownBy(() -> joinSpec.on("users", "id", "orders", ""))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Column name cannot be null or empty");
@@ -264,7 +256,7 @@ class SelectBuilderJoinTest {
     @Test
     void joinWithEmptyAliasThrowsException() {
         JoinSpecBuilder joinSpec =
-                new SelectBuilder(specFactory, "*").from("users").innerJoin("orders");
+                new FromBuilder(specFactory, "*").from("users").innerJoin("orders");
         assertThatThrownBy(() -> joinSpec.as(""))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Alias cannot be null or empty");

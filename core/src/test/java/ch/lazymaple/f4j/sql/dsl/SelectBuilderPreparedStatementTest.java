@@ -26,7 +26,7 @@ class SelectBuilderPreparedStatementTest {
 
     @Test
     void buildRequiresConnection() {
-        SelectBuilder builder = new SelectBuilder(specFactory, "*")
+        SelectBuilder builder = new FromBuilder(specFactory, "*")
                 .from("users")
                 .where()
                 .column("age")
@@ -37,7 +37,7 @@ class SelectBuilderPreparedStatementTest {
 
     @Test
     void buildCompilesWithoutError() throws SQLException {
-        PreparedStatement result = new SelectBuilder(specFactory, "name", "email")
+        PreparedStatement result = new FromBuilder(specFactory, "name", "email")
                 .from("users")
                 .where()
                 .column("age")
@@ -56,7 +56,7 @@ class SelectBuilderPreparedStatementTest {
 
     @Test
     void buildWithJoinCompilesWithoutError() throws SQLException {
-        PreparedStatement result = new SelectBuilder(specFactory, "name", "email")
+        PreparedStatement result = new FromBuilder(specFactory, "name", "email")
                 .from("users")
                 .as("u")
                 .innerJoin("orders")

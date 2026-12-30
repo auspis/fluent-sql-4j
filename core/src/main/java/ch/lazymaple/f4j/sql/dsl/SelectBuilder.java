@@ -39,98 +39,55 @@ public class SelectBuilder implements SupportsWhere<SelectBuilder>, StatementBui
     private FromSource currentFromSource;
     private TableIdentifier baseTable;
 
-    SelectBuilder(PreparedStatementSpecFactory specFactory, String... columns) {
-        this.specFactory = specFactory;
-        if (columns != null && columns.length > 0) {
-            statementBuilder = statementBuilder.select(Select.of(java.util.Arrays.stream(columns)
-                    .map(column ->
-                            new ScalarExpressionProjection(ColumnReferenceUtil.createWithTableReference("", column)))
-                    .toArray(ScalarExpressionProjection[]::new)));
-        }
+    SelectBuilder(PreparedStatementSpecFactory specFactory, Select select, TableIdentifier table) {
+        this(specFactory, select);
+        selectFrom(table);
     }
 
-    public SelectBuilder(PreparedStatementSpecFactory specFactory, Select select) {
+    SelectBuilder(PreparedStatementSpecFactory specFactory, Select select, SelectBuilder subquery, String alias) {
+        this(specFactory, select);
+        currentFromSource = FromSubquery.of(subquery.getCurrentStatement(), alias);
+        // The alias stands for the table, so that the columns of the other clauses can refer to the subquery
+        baseTable = new TableIdentifier(alias);
+        statementBuilder = statementBuilder.from(From.of(currentFromSource));
+    }
+
+    private SelectBuilder(PreparedStatementSpecFactory specFactory, Select select) {
         this.specFactory = specFactory;
         if (select != null) {
             statementBuilder = statementBuilder.select(select);
         }
     }
 
-    public SelectBuilder from(String tableName) {
-        if (tableName == null || tableName.trim().isEmpty()) {
-            throw new IllegalArgumentException("TableIdentifier name cannot be null or empty");
-        }
+    SelectBuilder aliasTable(String alias) {
+        selectFrom(new TableIdentifier(baseTable.name(), alias));
+        return this;
+    }
 
-        TableIdentifier table = new TableIdentifier(tableName);
+    private void selectFrom(TableIdentifier table) {
         baseTable = table;
         currentFromSource = table;
         statementBuilder = statementBuilder.from(From.of(table));
-
         updateSelectClauseWithTable(table);
-        return this;
-    }
-
-    public SelectBuilder from(SelectBuilder subquery, String alias) {
-        if (subquery == null) {
-            throw new IllegalArgumentException("Subquery cannot be null");
-        }
-        if (alias == null || alias.trim().isEmpty()) {
-            throw new IllegalArgumentException("Alias cannot be null or empty for subquery");
-        }
-
-        FromSubquery fromSubquery = FromSubquery.of(subquery.getCurrentStatement(), alias);
-        currentFromSource = fromSubquery;
-
-        // Create a dummy TableIdentifier with the alias as the table reference
-        // This allows WHERE clauses to properly reference columns from the subquery
-        baseTable = new TableIdentifier(alias);
-
-        statementBuilder = statementBuilder.from(From.of(fromSubquery));
-        return this;
-    }
-
-    public SelectBuilder as(String alias) {
-        if (alias == null || alias.trim().isEmpty()) {
-            throw new IllegalArgumentException("Alias cannot be null or empty");
-        }
-
-        From currentFrom = getCurrentStatement().from();
-        if (currentFrom == null || currentFrom.sources().isEmpty()) {
-            throw new IllegalStateException("Cannot set alias before specifying table with from()");
-        }
-
-        TableIdentifier currentTable = (TableIdentifier) currentFrom.sources().get(0);
-        TableIdentifier tableWithAlias = new TableIdentifier(currentTable.name(), alias);
-
-        baseTable = tableWithAlias;
-        currentFromSource = tableWithAlias;
-        statementBuilder = statementBuilder.from(From.of(tableWithAlias));
-        updateSelectClauseWithTable(tableWithAlias);
-        return this;
     }
 
     public JoinSpecBuilder innerJoin(String tableName) {
-        validateFromExists();
         return new JoinSpecBuilder(this, currentFromSource, OnJoin.JoinType.INNER, tableName);
     }
 
     public JoinSpecBuilder leftJoin(String tableName) {
-        validateFromExists();
         return new JoinSpecBuilder(this, currentFromSource, OnJoin.JoinType.LEFT, tableName);
     }
 
     public JoinSpecBuilder rightJoin(String tableName) {
-        validateFromExists();
         return new JoinSpecBuilder(this, currentFromSource, OnJoin.JoinType.RIGHT, tableName);
     }
 
     public JoinSpecBuilder fullJoin(String tableName) {
-        validateFromExists();
         return new JoinSpecBuilder(this, currentFromSource, OnJoin.JoinType.FULL, tableName);
     }
 
     public SelectBuilder crossJoin(String tableName) {
-        validateFromExists();
         TableIdentifier rightTable = new TableIdentifier(tableName);
         OnJoin join = new OnJoin(currentFromSource, OnJoin.JoinType.CROSS, rightTable, null);
         return addJoin(join);
@@ -142,19 +99,13 @@ public class SelectBuilder implements SupportsWhere<SelectBuilder>, StatementBui
         return this;
     }
 
-    private void validateFromExists() {
-        if (currentFromSource == null) {
-            throw new IllegalStateException("FROM table must be specified before adding a join");
-        }
-    }
-
     public SelectStatement getCurrentStatement() {
         return statementBuilder.build();
     }
 
     @Override
     public String getTableReference() {
-        return baseTable != null ? baseTable.getTableReference() : "";
+        return baseTable.getTableReference();
     }
 
     private void updateSelectClauseWithTable(TableIdentifier table) {
@@ -420,16 +371,8 @@ public class SelectBuilder implements SupportsWhere<SelectBuilder>, StatementBui
     }
 
     public PreparedStatement build(Connection connection) throws SQLException {
-        validateState();
         SelectStatement statement = getCurrentStatement();
         PreparedStatementSpec spec = specFactory.create(statement);
         return PsUtil.preparedStatement(spec, connection);
-    }
-
-    private void validateState() {
-        From from = getCurrentStatement().from();
-        if (from == null || from.sources().isEmpty()) {
-            throw new IllegalStateException("FROM table must be specified");
-        }
     }
 }

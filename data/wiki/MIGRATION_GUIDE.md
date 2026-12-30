@@ -90,10 +90,30 @@ ones. Logger names follow the packages: update your logging configuration too.
 Some types are no longer public:
 
 - the builders are created through `DSL` (`dsl.select(...)`, `dsl.insertInto(...)`), not with `new`; only
-  `SelectBuilder(PreparedStatementSpecFactory, Select)` is still public. Only `SelectBuilder` and
+  `FromBuilder(PreparedStatementSpecFactory, Select)` is still public, to start a query from a `Select` node. Only
   `SelectProjectionBuilder` can still be extended: `MysqlSelectProjectionBuilder`, for example, cannot;
 - `PsUtil`, `LiteralUtil`, `SelectClauseHelper` and `SemVerUtil` are internal;
 - `ResultSetUtil` is now part of the test helpers, in the test JAR.
+
+Each step of a SELECT now has its own type, so calls in the wrong order no longer compile:
+
+- `dsl.select(...)` and `dsl.selectAll()` return a `FromBuilder`, which only offers `from(...)`: `where()`, the joins
+  and `build(...)` come after it;
+- `as(alias)` is only offered right after `from(table)`, by `TableSelectBuilder`. On a reference to it kept for later,
+  `as(alias)` throws once another step has been added;
+- a table joined with `innerJoin`, `leftJoin`, `rightJoin` or `fullJoin` takes its alias from the `as(alias)` of its
+  join; `crossJoin` offers no alias.
+
+A variable that holds the result of `select(...)` before `from(...)` changes its type:
+
+```java
+FromBuilder fromBuilder = dsl.select("name");
+SelectBuilder selectBuilder = fromBuilder.from("users");
+```
+
+A query built up in steps is declared as a `SelectBuilder`, not with `var`: `from(table)` returns a
+`TableSelectBuilder`, which the later steps cannot be assigned to. For the same reason, a subclass of
+`SelectProjectionBuilder` that overrides `from(String)` returns `TableSelectBuilder`.
 
 `SelectStatement` and `MergeStatement` are now records: their accessors lose the `get` prefix (`select()` instead
 of `getSelect()`).

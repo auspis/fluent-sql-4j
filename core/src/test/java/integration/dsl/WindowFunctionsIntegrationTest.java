@@ -8,7 +8,7 @@ import ch.lazymaple.f4j.sql.ast.function.WindowFunction;
 import ch.lazymaple.f4j.sql.ast.query.ScalarExpressionProjection;
 import ch.lazymaple.f4j.sql.ast.query.Select;
 import ch.lazymaple.f4j.sql.ast.query.Sorting;
-import ch.lazymaple.f4j.sql.dsl.SelectBuilder;
+import ch.lazymaple.f4j.sql.dsl.FromBuilder;
 import ch.lazymaple.f4j.sql.plugin.StandardSqlUtil;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
 import ch.lazymaple.f4j.sql.testsupport.TestDatabaseUtil;
@@ -53,7 +53,7 @@ class WindowFunctionsIntegrationTest {
                 .build();
 
         PreparedStatement ps =
-                new SelectBuilder(specFactory, select).from("employees").build(connection);
+                new FromBuilder(specFactory, select).from("employees").build(connection);
 
         List<List<Object>> rows = ch.lazymaple.f4j.sql.testsupport.ResultSetUtil.list(
                 ps, rs -> List.of(rs.getString("name"), rs.getInt("row_num")));
@@ -77,7 +77,7 @@ class WindowFunctionsIntegrationTest {
                 .build();
 
         PreparedStatement ps =
-                new SelectBuilder(specFactory, select).from("employees").build(connection);
+                new FromBuilder(specFactory, select).from("employees").build(connection);
 
         List<List<Object>> rows = ch.lazymaple.f4j.sql.testsupport.ResultSetUtil.list(
                 ps, rs -> List.of(rs.getString("department"), rs.getString("name"), rs.getInt("dept_row_num")));

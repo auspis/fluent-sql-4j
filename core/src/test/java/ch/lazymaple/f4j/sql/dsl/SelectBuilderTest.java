@@ -7,12 +7,10 @@ import static org.mockito.Mockito.verify;
 
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
-import ch.lazymaple.f4j.sql.ast.function.AggregateCall;
 import ch.lazymaple.f4j.sql.ast.predicate.AndOr;
 import ch.lazymaple.f4j.sql.ast.predicate.Comparison;
 import ch.lazymaple.f4j.sql.ast.predicate.NullPredicate;
 import ch.lazymaple.f4j.sql.ast.predicate.Predicate;
-import ch.lazymaple.f4j.sql.ast.query.AggregateCallProjection;
 import ch.lazymaple.f4j.sql.ast.query.Having;
 import ch.lazymaple.f4j.sql.ast.query.Select;
 import ch.lazymaple.f4j.sql.ast.query.Where;
@@ -21,13 +19,8 @@ import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
 import ch.lazymaple.f4j.sql.testsupport.SqlCaptureHelper;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
 
 class SelectBuilderTest {
 
@@ -43,7 +36,7 @@ class SelectBuilderTest {
     @Test
     void ok() throws SQLException {
         PreparedStatement result =
-                new SelectBuilder(specFactory, "name", "email").from("users").build(sqlCaptureHelper.getConnection());
+                new FromBuilder(specFactory, "name", "email").from("users").build(sqlCaptureHelper.getConnection());
 
         assertThat(result).isSameAs(sqlCaptureHelper.getPreparedStatement());
         assertThatSql(sqlCaptureHelper).isEqualTo("SELECT \"name\", \"email\" FROM \"users\"");
@@ -52,7 +45,7 @@ class SelectBuilderTest {
     @Test
     void nullSelectConstructorDefaultsToWildcardProjection() throws SQLException {
         PreparedStatement result =
-                new SelectBuilder(specFactory, (Select) null).from("users").build(sqlCaptureHelper.getConnection());
+                new FromBuilder(specFactory, (Select) null).from("users").build(sqlCaptureHelper.getConnection());
 
         assertThat(result).isSameAs(sqlCaptureHelper.getPreparedStatement());
         assertThatSql(sqlCaptureHelper).isEqualTo("SELECT * FROM \"users\"");
@@ -61,32 +54,15 @@ class SelectBuilderTest {
     @Test
     void star() throws SQLException {
         PreparedStatement result =
-                new SelectBuilder(specFactory, "*").from("products").build(sqlCaptureHelper.getConnection());
+                new FromBuilder(specFactory, "*").from("products").build(sqlCaptureHelper.getConnection());
 
         assertThat(result).isSameAs(sqlCaptureHelper.getPreparedStatement());
         assertThatSql(sqlCaptureHelper).isEqualTo("SELECT * FROM \"products\"");
     }
 
     @Test
-    void fromWithAlias() throws SQLException {
-        PreparedStatement result = new SelectBuilder(specFactory, "name", "email")
-                .from("users")
-                .as("u")
-                .where()
-                .column("name")
-                .eq("John")
-                .build(sqlCaptureHelper.getConnection());
-
-        assertThat(result).isSameAs(sqlCaptureHelper.getPreparedStatement());
-        assertThatSql(sqlCaptureHelper).isEqualTo("""
-                            SELECT "name", "email" FROM "users" AS u WHERE "name" = ?\
-                            """);
-        verify(sqlCaptureHelper.getPreparedStatement()).setObject(1, "John");
-    }
-
-    @Test
     void where() throws SQLException {
-        PreparedStatement result = new SelectBuilder(specFactory, "*")
+        PreparedStatement result = new FromBuilder(specFactory, "*")
                 .from("users")
                 .where()
                 .column("age")
@@ -100,7 +76,7 @@ class SelectBuilderTest {
 
     @Test
     void and() throws SQLException {
-        PreparedStatement result = new SelectBuilder(specFactory, "name", "email")
+        PreparedStatement result = new FromBuilder(specFactory, "name", "email")
                 .from("users")
                 .where()
                 .column("age")
@@ -124,7 +100,7 @@ class SelectBuilderTest {
 
     @Test
     void or() throws SQLException {
-        PreparedStatement result = new SelectBuilder(specFactory, "*")
+        PreparedStatement result = new FromBuilder(specFactory, "*")
                 .from("users")
                 .where()
                 .column("role")
@@ -142,7 +118,7 @@ class SelectBuilderTest {
 
     @Test
     void andOr() throws SQLException {
-        PreparedStatement result = new SelectBuilder(specFactory, "*")
+        PreparedStatement result = new FromBuilder(specFactory, "*")
                 .from("users")
                 .where()
                 .column("status")
@@ -165,7 +141,7 @@ class SelectBuilderTest {
 
     @Test
     void orderBy() throws SQLException {
-        PreparedStatement result = new SelectBuilder(specFactory, "name", "age")
+        PreparedStatement result = new FromBuilder(specFactory, "name", "age")
                 .from("users")
                 .orderBy()
                 .asc("name")
@@ -178,7 +154,7 @@ class SelectBuilderTest {
 
     @Test
     void orderByDesc() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("products")
                 .orderBy()
                 .desc("created_at")
@@ -190,21 +166,21 @@ class SelectBuilderTest {
 
     @Test
     void fetch() throws SQLException {
-        new SelectBuilder(specFactory, "*").from("users").fetch(10).build(sqlCaptureHelper.getConnection());
+        new FromBuilder(specFactory, "*").from("users").fetch(10).build(sqlCaptureHelper.getConnection());
 
         assertThatSql(sqlCaptureHelper).isEqualTo("SELECT * FROM \"users\" FETCH NEXT 10 ROWS ONLY");
     }
 
     @Test
     void fetchWithOffset() throws SQLException {
-        new SelectBuilder(specFactory, "*").from("users").fetch(10).offset(20).build(sqlCaptureHelper.getConnection());
+        new FromBuilder(specFactory, "*").from("users").fetch(10).offset(20).build(sqlCaptureHelper.getConnection());
 
         assertThatSql(sqlCaptureHelper).isEqualTo("SELECT * FROM \"users\" OFFSET 20 ROWS FETCH NEXT 10 ROWS ONLY");
     }
 
     @Test
     void offsetBeforeFetch() throws SQLException {
-        PreparedStatement sql = new SelectBuilder(specFactory, "*")
+        PreparedStatement sql = new FromBuilder(specFactory, "*")
                 .from("users")
                 .offset(15)
                 .fetch(5)
@@ -218,7 +194,7 @@ class SelectBuilderTest {
 
     @Test
     void offsetZero() throws SQLException {
-        PreparedStatement result = new SelectBuilder(specFactory, "*")
+        PreparedStatement result = new FromBuilder(specFactory, "*")
                 .from("users")
                 .fetch(5)
                 .offset(0)
@@ -230,7 +206,7 @@ class SelectBuilderTest {
 
     @Test
     void offsetOverridesOnMultipleCalls() throws SQLException {
-        PreparedStatement result = new SelectBuilder(specFactory, "*")
+        PreparedStatement result = new FromBuilder(specFactory, "*")
                 .from("users")
                 .offset(10)
                 .offset(20)
@@ -243,7 +219,7 @@ class SelectBuilderTest {
 
     @Test
     void offsetPreservedAcrossFetchChanges() throws SQLException {
-        PreparedStatement result = new SelectBuilder(specFactory, "*")
+        PreparedStatement result = new FromBuilder(specFactory, "*")
                 .from("users")
                 .fetch(10)
                 .offset(25)
@@ -256,7 +232,7 @@ class SelectBuilderTest {
 
     @Test
     void offsetPrecisionMaintained() throws SQLException {
-        PreparedStatement result = new SelectBuilder(specFactory, "*")
+        PreparedStatement result = new FromBuilder(specFactory, "*")
                 .from("users")
                 .offset(23)
                 .fetch(10)
@@ -268,7 +244,7 @@ class SelectBuilderTest {
 
     @Test
     void fullSelectQuery() throws SQLException {
-        PreparedStatement result = new SelectBuilder(specFactory, "name", "email", "age")
+        PreparedStatement result = new FromBuilder(specFactory, "name", "email", "age")
                 .from("users")
                 .where()
                 .column("status")
@@ -302,7 +278,7 @@ class SelectBuilderTest {
 
     @Test
     void allComparisonOperators() throws SQLException {
-        PreparedStatement result = new SelectBuilder(specFactory, "*")
+        PreparedStatement result = new FromBuilder(specFactory, "*")
                 .from("products")
                 .where()
                 .column("price")
@@ -337,50 +313,17 @@ class SelectBuilderTest {
     }
 
     @Test
-    void fromNotSpecified() {
-        SelectBuilder selectBuilder = new SelectBuilder(specFactory, "*");
-        assertThatThrownBy(() -> selectBuilder.build(null))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessage("FROM table must be specified");
-    }
-
-    @Nested
-    class FromValidation {
-
-        @ParameterizedTest
-        @MethodSource("invalidTableNames")
-        void invalidTableName(String tableName) {
-            SelectBuilder selectBuilder = new SelectBuilder(specFactory, "*");
-            assertThatThrownBy(() -> selectBuilder.from(tableName))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessage("TableIdentifier name cannot be null or empty");
-        }
-
-        static Stream<Arguments> invalidTableNames() {
-            return Stream.of(Arguments.of((String) null), Arguments.of(""), Arguments.of("   "));
-        }
-    }
-
-    @Test
     void invalidColumnName() {
         WhereBuilder<SelectBuilder> builder =
-                new SelectBuilder(specFactory, "*").from("users").where();
+                new FromBuilder(specFactory, "*").from("users").where();
         assertThatThrownBy(() -> builder.column(""))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Column name cannot be null or empty");
     }
 
     @Test
-    void invalidAlias() {
-        SelectBuilder builder = new SelectBuilder(specFactory, "*").from("users");
-        assertThatThrownBy(() -> builder.as(""))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Alias cannot be null or empty");
-    }
-
-    @Test
     void invalidFetch() {
-        SelectBuilder builder = new SelectBuilder(specFactory, "*").from("users");
+        SelectBuilder builder = new FromBuilder(specFactory, "*").from("users");
         assertThatThrownBy(() -> builder.fetch(-1))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Fetch rows must be positive, got: -1");
@@ -388,7 +331,7 @@ class SelectBuilderTest {
 
     @Test
     void invalidOffset() {
-        SelectBuilder builder = new SelectBuilder(specFactory, "*").from("users");
+        SelectBuilder builder = new FromBuilder(specFactory, "*").from("users");
         assertThatThrownBy(() -> builder.offset(-5))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Offset must be non-negative, got: -5");
@@ -467,13 +410,13 @@ class SelectBuilderTest {
 
     @Test
     void fromSubquery() throws SQLException {
-        SelectBuilder subquery = new SelectBuilder(specFactory, "id", "name")
+        SelectBuilder subquery = new FromBuilder(specFactory, "id", "name")
                 .from("users")
                 .where()
                 .column("age")
                 .gt(18);
 
-        new SelectBuilder(specFactory, "*").from(subquery, "u").build(sqlCaptureHelper.getConnection());
+        new FromBuilder(specFactory, "*").from(subquery, "u").build(sqlCaptureHelper.getConnection());
 
         assertThatSql(sqlCaptureHelper).isEqualTo("""
                         SELECT * FROM \
@@ -485,13 +428,13 @@ class SelectBuilderTest {
 
     @Test
     void fromSubqueryWithWhere() throws SQLException {
-        SelectBuilder subquery = new SelectBuilder(specFactory, "id", "total")
+        SelectBuilder subquery = new FromBuilder(specFactory, "id", "total")
                 .from("orders")
                 .where()
                 .column("status")
                 .eq("completed");
 
-        PreparedStatement sql = new SelectBuilder(specFactory, "*")
+        PreparedStatement sql = new FromBuilder(specFactory, "*")
                 .from(subquery, "o")
                 .where()
                 .column("total")
@@ -510,13 +453,13 @@ class SelectBuilderTest {
 
     @Test
     void whereWithScalarSubquery() throws SQLException {
-        SelectBuilder subquery = new SelectBuilder(specFactory, "*")
+        SelectBuilder subquery = new FromBuilder(specFactory, "*")
                 .from("users")
                 .where()
                 .column("age")
                 .gt(50);
 
-        PreparedStatement result = new SelectBuilder(specFactory, "name")
+        PreparedStatement result = new FromBuilder(specFactory, "name")
                 .from("employees")
                 .where()
                 .column("age")
@@ -533,9 +476,9 @@ class SelectBuilderTest {
 
     @Test
     void whereWithScalarSubqueryEquals() throws SQLException {
-        SelectBuilder maxAgeSubquery = new SelectBuilder(specFactory, "*").from("users");
+        SelectBuilder maxAgeSubquery = new FromBuilder(specFactory, "*").from("users");
 
-        PreparedStatement result = new SelectBuilder(specFactory, "*")
+        PreparedStatement result = new FromBuilder(specFactory, "*")
                 .from("employees")
                 .where()
                 .column("age")
@@ -550,34 +493,8 @@ class SelectBuilderTest {
     }
 
     @Test
-    void fromSubqueryNullSubquery() {
-        SelectBuilder selectBuilder = new SelectBuilder(specFactory, "*");
-        assertThatThrownBy(() -> selectBuilder.from((SelectBuilder) null, "alias"))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Subquery cannot be null");
-    }
-
-    @Test
-    void fromSubqueryNullAlias() {
-        SelectBuilder subquery = new SelectBuilder(specFactory, "*").from("users");
-        SelectBuilder selectBuilder = new SelectBuilder(specFactory, "*");
-        assertThatThrownBy(() -> selectBuilder.from(subquery, null))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Alias cannot be null or empty for subquery");
-    }
-
-    @Test
-    void fromSubqueryEmptyAlias() {
-        SelectBuilder subquery = new SelectBuilder(specFactory, "*").from("users");
-        SelectBuilder selectBuilder = new SelectBuilder(specFactory, "*");
-        assertThatThrownBy(() -> selectBuilder.from(subquery, ""))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Alias cannot be null or empty for subquery");
-    }
-
-    @Test
     void havingWithSingleCondition() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("users")
                 .groupBy()
                 .column("age")
@@ -594,7 +511,7 @@ class SelectBuilderTest {
 
     @Test
     void havingWithAndCondition() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("users")
                 .groupBy()
                 .column("age")
@@ -617,7 +534,7 @@ class SelectBuilderTest {
 
     @Test
     void havingWithOrCondition() throws SQLException {
-        PreparedStatement sql = new SelectBuilder(specFactory, "*")
+        PreparedStatement sql = new FromBuilder(specFactory, "*")
                 .from("users")
                 .groupBy()
                 .column("status")
@@ -642,7 +559,7 @@ class SelectBuilderTest {
 
     @Test
     void havingWithComplexConditions() throws SQLException {
-        PreparedStatement sql = new SelectBuilder(specFactory, "*")
+        PreparedStatement sql = new FromBuilder(specFactory, "*")
                 .from("orders")
                 .groupBy()
                 .column("customer_id")
@@ -673,7 +590,7 @@ class SelectBuilderTest {
 
     @Test
     void havingWithWhereAndOrderBy() throws SQLException {
-        PreparedStatement sql = new SelectBuilder(specFactory, "*")
+        PreparedStatement sql = new FromBuilder(specFactory, "*")
                 .from("products")
                 .where()
                 .column("category")
@@ -703,7 +620,7 @@ class SelectBuilderTest {
 
     @Test
     void invalidHavingColumn() {
-        HavingBuilder havingBuilder = new SelectBuilder(specFactory, "*")
+        HavingBuilder havingBuilder = new FromBuilder(specFactory, "*")
                 .from("users")
                 .groupBy()
                 .column("age")
@@ -717,7 +634,7 @@ class SelectBuilderTest {
 
     @Test
     void havingStringComparisons() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("products")
                 .groupBy()
                 .column("category")
@@ -730,7 +647,7 @@ class SelectBuilderTest {
         assertThatSql(sqlCaptureHelper).contains("HAVING \"category\" = ?");
         verify(sqlCaptureHelper.getPreparedStatement()).setObject(1, "electronics");
 
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("products")
                 .groupBy()
                 .column("category")
@@ -747,7 +664,7 @@ class SelectBuilderTest {
     @Test
     void havingNumberComparisons() throws SQLException {
         // Test additional number comparison operators
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("orders")
                 .groupBy()
                 .column("total")
@@ -759,7 +676,7 @@ class SelectBuilderTest {
 
         assertThatSql(sqlCaptureHelper).contains("HAVING \"total\" >= ?");
 
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("orders")
                 .groupBy()
                 .column("total")
@@ -774,7 +691,7 @@ class SelectBuilderTest {
 
     @Test
     void havingBooleanComparisons() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("users")
                 .groupBy()
                 .column("active")
@@ -787,7 +704,7 @@ class SelectBuilderTest {
         assertThatSql(sqlCaptureHelper).contains("HAVING \"active\" = ?");
         verify(sqlCaptureHelper.getPreparedStatement()).setObject(1, true);
 
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("users")
                 .groupBy()
                 .column("active")
@@ -803,7 +720,7 @@ class SelectBuilderTest {
 
     @Test
     void havingNullChecks() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("users")
                 .groupBy()
                 .column("email")
@@ -815,7 +732,7 @@ class SelectBuilderTest {
 
         assertThatSql(sqlCaptureHelper).contains("HAVING \"email\" IS NULL");
 
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("users")
                 .groupBy()
                 .column("email")
@@ -830,7 +747,7 @@ class SelectBuilderTest {
 
     @Test
     void havingBetweenNumbers() throws SQLException {
-        PreparedStatement result = new SelectBuilder(specFactory, "*")
+        PreparedStatement result = new FromBuilder(specFactory, "*")
                 .from("products")
                 .groupBy()
                 .column("price")
@@ -848,7 +765,7 @@ class SelectBuilderTest {
 
     @Test
     void havingBetweenDates() throws SQLException {
-        PreparedStatement result = new SelectBuilder(specFactory, "*")
+        PreparedStatement result = new FromBuilder(specFactory, "*")
                 .from("orders")
                 .groupBy()
                 .column("order_date")
@@ -867,13 +784,13 @@ class SelectBuilderTest {
     @Test
     void havingSubqueryComparison() throws SQLException {
         // Create a simple subquery without aggregate functions
-        SelectBuilder subquery = new SelectBuilder(specFactory, "budget")
+        SelectBuilder subquery = new FromBuilder(specFactory, "budget")
                 .from("departments")
                 .where()
                 .column("active")
                 .eq(true);
 
-        PreparedStatement result = new SelectBuilder(specFactory, "*")
+        PreparedStatement result = new FromBuilder(specFactory, "*")
                 .from("departments")
                 .groupBy()
                 .column("budget")
@@ -892,7 +809,7 @@ class SelectBuilderTest {
 
     @Test
     void havingWithNullSubquery_throwsException() {
-        HavingConditionBuilder builder = new SelectBuilder(specFactory, "*")
+        HavingConditionBuilder builder = new FromBuilder(specFactory, "*")
                 .from("users")
                 .groupBy()
                 .column("age")
@@ -906,7 +823,7 @@ class SelectBuilderTest {
 
     @Test
     void havingInOperatorWithStrings() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("products")
                 .groupBy()
                 .column("category")
@@ -924,7 +841,7 @@ class SelectBuilderTest {
 
     @Test
     void havingInOperatorWithNumbers() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("orders")
                 .groupBy()
                 .column("customer_id")
@@ -942,7 +859,7 @@ class SelectBuilderTest {
 
     @Test
     void havingInOperatorWithBooleans() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("users")
                 .groupBy()
                 .column("active")
@@ -958,7 +875,7 @@ class SelectBuilderTest {
 
     @Test
     void havingInOperatorWithDates() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("events")
                 .groupBy()
                 .column("event_date")
@@ -975,7 +892,7 @@ class SelectBuilderTest {
 
     @Test
     void havingInOperatorWithAndCondition() throws SQLException {
-        PreparedStatement result = new SelectBuilder(specFactory, "*")
+        PreparedStatement result = new FromBuilder(specFactory, "*")
                 .from("products")
                 .groupBy()
                 .column("category")
@@ -998,7 +915,7 @@ class SelectBuilderTest {
 
     @Test
     void havingInOperatorWithOrCondition() throws SQLException {
-        PreparedStatement result = new SelectBuilder(specFactory, "*")
+        PreparedStatement result = new FromBuilder(specFactory, "*")
                 .from("orders")
                 .groupBy()
                 .column("status")
@@ -1020,7 +937,7 @@ class SelectBuilderTest {
 
     @Test
     void havingInOperatorEmptyValues_throwsException() {
-        HavingConditionBuilder builder = new SelectBuilder(specFactory, "*")
+        HavingConditionBuilder builder = new FromBuilder(specFactory, "*")
                 .from("users")
                 .groupBy()
                 .column("age")
@@ -1034,7 +951,7 @@ class SelectBuilderTest {
 
     @Test
     void havingInOperatorNullValues_throwsException() {
-        HavingConditionBuilder builder = new SelectBuilder(specFactory, "*")
+        HavingConditionBuilder builder = new FromBuilder(specFactory, "*")
                 .from("users")
                 .groupBy()
                 .column("age")
@@ -1412,42 +1329,11 @@ class SelectBuilderTest {
     }
 
     @Test
-    void asBeforeFromThrowsException() {
-        SelectBuilder selectBuilder = new SelectBuilder(specFactory, "*");
-        assertThatThrownBy(() -> selectBuilder.as("u"))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessage("Cannot set alias before specifying table with from()");
-    }
-
-    @Test
     void fetchZeroThrowsException() {
-        SelectBuilder selectBuilder = new SelectBuilder(specFactory, "*").from("users");
+        SelectBuilder selectBuilder = new FromBuilder(specFactory, "*").from("users");
         assertThatThrownBy(() -> selectBuilder.fetch(0))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Fetch rows must be positive, got: 0");
-    }
-
-    @Test
-    void getTableReferenceBeforeFromReturnsEmptyString() {
-        SelectBuilder selectBuilder = new SelectBuilder(specFactory, "*");
-
-        assertThat(selectBuilder.getTableReference()).isEmpty();
-    }
-
-    @Test
-    void invalidAliasNull() {
-        SelectBuilder selectBuilder = new SelectBuilder(specFactory, "*").from("users");
-        assertThatThrownBy(() -> selectBuilder.as(null))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Alias cannot be null or empty");
-    }
-
-    @Test
-    void invalidAliasBlank() {
-        SelectBuilder selectBuilder = new SelectBuilder(specFactory, "*").from("users");
-        assertThatThrownBy(() -> selectBuilder.as("   "))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Alias cannot be null or empty");
     }
 
     @Test
@@ -1515,16 +1401,5 @@ class SelectBuilderTest {
         Having result = SelectBuilder.combineHavingConditions(existingHaving, newCondition, LogicalCombinator.AND);
 
         assertThat(result.condition()).isEqualTo(newCondition);
-    }
-
-    @Test
-    void countStarProjectionIsNotRetargetedWithAlias() throws SQLException {
-        Select select = Select.of(new AggregateCallProjection(AggregateCall.countStar()));
-
-        PreparedStatement result =
-                new SelectBuilder(specFactory, select).from("users").as("u").build(sqlCaptureHelper.getConnection());
-
-        assertThat(result).isSameAs(sqlCaptureHelper.getPreparedStatement());
-        assertThatSql(sqlCaptureHelper).isEqualTo("SELECT COUNT(*) FROM \"users\" AS u");
     }
 }

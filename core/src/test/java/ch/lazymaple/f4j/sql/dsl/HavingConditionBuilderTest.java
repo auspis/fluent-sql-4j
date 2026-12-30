@@ -26,7 +26,7 @@ class HavingConditionBuilderTest {
     // String comparisons
     @Test
     void stringEqualComparison() throws SQLException {
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("products")
                 .groupBy()
                 .column("category")
@@ -41,7 +41,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void stringNotEqualComparison() throws SQLException {
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("products")
                 .groupBy()
                 .column("category")
@@ -56,7 +56,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void stringGreaterThanComparison() throws SQLException {
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("products")
                 .groupBy()
                 .column("name")
@@ -71,7 +71,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void stringLessThanComparison() throws SQLException {
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("products")
                 .groupBy()
                 .column("name")
@@ -86,7 +86,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void stringGreaterThanOrEqualComparison() throws SQLException {
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("products")
                 .groupBy()
                 .column("code")
@@ -101,7 +101,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void stringLessThanOrEqualComparison() throws SQLException {
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("products")
                 .groupBy()
                 .column("code")
@@ -117,7 +117,7 @@ class HavingConditionBuilderTest {
     // Number comparisons
     @Test
     void numberEqualComparison() throws SQLException {
-        new SelectBuilder(specFactory, "SUM(amount)")
+        new FromBuilder(specFactory, "SUM(amount)")
                 .from("orders")
                 .groupBy()
                 .column("customer_id")
@@ -132,7 +132,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void numberNotEqualComparison() throws SQLException {
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("orders")
                 .groupBy()
                 .column("total")
@@ -147,7 +147,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void numberGreaterThanComparison() throws SQLException {
-        new SelectBuilder(specFactory, "SUM(amount)")
+        new FromBuilder(specFactory, "SUM(amount)")
                 .from("orders")
                 .groupBy()
                 .column("customer_id")
@@ -162,7 +162,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void numberLessThanComparison() throws SQLException {
-        new SelectBuilder(specFactory, "AVG(price)")
+        new FromBuilder(specFactory, "AVG(price)")
                 .from("products")
                 .groupBy()
                 .column("category_id")
@@ -177,7 +177,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void numberGreaterThanOrEqualComparison() throws SQLException {
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("orders")
                 .groupBy()
                 .column("total")
@@ -192,7 +192,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void numberLessThanOrEqualComparison() throws SQLException {
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("orders")
                 .groupBy()
                 .column("total")
@@ -208,7 +208,7 @@ class HavingConditionBuilderTest {
     // Boolean comparisons
     @Test
     void booleanEqualComparison() throws SQLException {
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("users")
                 .groupBy()
                 .column("active")
@@ -223,7 +223,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void booleanNotEqualComparison() throws SQLException {
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("users")
                 .groupBy()
                 .column("verified")
@@ -240,7 +240,7 @@ class HavingConditionBuilderTest {
     @Test
     void localDateEqualComparison() throws SQLException {
         LocalDate testDate = LocalDate.of(2025, 12, 20);
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("events")
                 .groupBy()
                 .column("event_date")
@@ -256,7 +256,7 @@ class HavingConditionBuilderTest {
     @Test
     void localDateNotEqualComparison() throws SQLException {
         LocalDate testDate = LocalDate.of(2024, 1, 1);
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("events")
                 .groupBy()
                 .column("event_date")
@@ -272,7 +272,7 @@ class HavingConditionBuilderTest {
     @Test
     void localDateGreaterThanComparison() throws SQLException {
         LocalDate testDate = LocalDate.of(2020, 1, 1);
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("events")
                 .groupBy()
                 .column("event_date")
@@ -288,7 +288,7 @@ class HavingConditionBuilderTest {
     @Test
     void localDateLessThanComparison() throws SQLException {
         LocalDate testDate = LocalDate.of(2030, 12, 31);
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("events")
                 .groupBy()
                 .column("event_date")
@@ -304,7 +304,7 @@ class HavingConditionBuilderTest {
     @Test
     void localDateGreaterThanOrEqualComparison() throws SQLException {
         LocalDate testDate = LocalDate.of(2025, 1, 1);
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("events")
                 .groupBy()
                 .column("event_date")
@@ -320,7 +320,7 @@ class HavingConditionBuilderTest {
     @Test
     void localDateLessThanOrEqualComparison() throws SQLException {
         LocalDate testDate = LocalDate.of(2025, 12, 31);
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("events")
                 .groupBy()
                 .column("event_date")
@@ -337,7 +337,7 @@ class HavingConditionBuilderTest {
     @Test
     void localDateTimeEqualComparison() throws SQLException {
         LocalDateTime testDateTime = LocalDateTime.of(2025, 12, 20, 10, 30, 45);
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("events")
                 .groupBy()
                 .column("event_time")
@@ -353,7 +353,7 @@ class HavingConditionBuilderTest {
     @Test
     void localDateTimeNotEqualComparison() throws SQLException {
         LocalDateTime testDateTime = LocalDateTime.of(2024, 1, 1, 0, 0, 0);
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("events")
                 .groupBy()
                 .column("event_time")
@@ -369,7 +369,7 @@ class HavingConditionBuilderTest {
     @Test
     void localDateTimeGreaterThanComparison() throws SQLException {
         LocalDateTime testDateTime = LocalDateTime.of(2020, 1, 1, 12, 0, 0);
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("events")
                 .groupBy()
                 .column("event_time")
@@ -385,7 +385,7 @@ class HavingConditionBuilderTest {
     @Test
     void localDateTimeLessThanComparison() throws SQLException {
         LocalDateTime testDateTime = LocalDateTime.of(2030, 12, 31, 23, 59, 59);
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("events")
                 .groupBy()
                 .column("event_time")
@@ -401,7 +401,7 @@ class HavingConditionBuilderTest {
     @Test
     void localDateTimeGreaterThanOrEqualComparison() throws SQLException {
         LocalDateTime testDateTime = LocalDateTime.of(2025, 1, 1, 0, 0, 0);
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("events")
                 .groupBy()
                 .column("event_time")
@@ -417,7 +417,7 @@ class HavingConditionBuilderTest {
     @Test
     void localDateTimeLessThanOrEqualComparison() throws SQLException {
         LocalDateTime testDateTime = LocalDateTime.of(2025, 12, 31, 23, 59, 59);
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("events")
                 .groupBy()
                 .column("event_time")
@@ -433,7 +433,7 @@ class HavingConditionBuilderTest {
     // NULL checks
     @Test
     void isNullCheck() throws SQLException {
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("users")
                 .groupBy()
                 .column("email")
@@ -447,7 +447,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void isNotNullCheck() throws SQLException {
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("users")
                 .groupBy()
                 .column("email")
@@ -462,7 +462,7 @@ class HavingConditionBuilderTest {
     // LIKE operator
     @Test
     void likeOperatorPattern() throws SQLException {
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("products")
                 .groupBy()
                 .column("name")
@@ -477,7 +477,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void likeOperatorStartsWith() throws SQLException {
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("products")
                 .groupBy()
                 .column("name")
@@ -493,7 +493,7 @@ class HavingConditionBuilderTest {
     // IN operator
     @Test
     void inOperatorStrings() throws SQLException {
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("products")
                 .groupBy()
                 .column("category")
@@ -510,7 +510,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void inOperatorNumbers() throws SQLException {
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("orders")
                 .groupBy()
                 .column("status_id")
@@ -529,7 +529,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void inOperatorBooleans() throws SQLException {
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("users")
                 .groupBy()
                 .column("status")
@@ -548,7 +548,7 @@ class HavingConditionBuilderTest {
         LocalDate date1 = LocalDate.of(2025, 1, 1);
         LocalDate date2 = LocalDate.of(2025, 6, 15);
         LocalDate date3 = LocalDate.of(2025, 12, 31);
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("events")
                 .groupBy()
                 .column("event_date")
@@ -567,7 +567,7 @@ class HavingConditionBuilderTest {
     void inOperatorDateTimes() throws SQLException {
         LocalDateTime dt1 = LocalDateTime.of(2025, 1, 1, 10, 0, 0);
         LocalDateTime dt2 = LocalDateTime.of(2025, 6, 15, 15, 30, 0);
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("events")
                 .groupBy()
                 .column("event_time")
@@ -584,7 +584,7 @@ class HavingConditionBuilderTest {
     // BETWEEN operator
     @Test
     void betweenNumbers() throws SQLException {
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("orders")
                 .groupBy()
                 .column("total")
@@ -600,7 +600,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void betweenDecimalNumbers() throws SQLException {
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("orders")
                 .groupBy()
                 .column("total")
@@ -618,7 +618,7 @@ class HavingConditionBuilderTest {
     void betweenDates() throws SQLException {
         LocalDate startDate = LocalDate.of(2025, 1, 1);
         LocalDate endDate = LocalDate.of(2025, 12, 31);
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("events")
                 .groupBy()
                 .column("event_date")
@@ -636,7 +636,7 @@ class HavingConditionBuilderTest {
     void betweenDateTimes() throws SQLException {
         LocalDateTime startDateTime = LocalDateTime.of(2025, 1, 1, 0, 0, 0);
         LocalDateTime endDateTime = LocalDateTime.of(2025, 12, 31, 23, 59, 59);
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("events")
                 .groupBy()
                 .column("event_time")
@@ -653,8 +653,8 @@ class HavingConditionBuilderTest {
     // Subquery comparisons
     @Test
     void subqueryEqualComparison() throws SQLException {
-        SelectBuilder subquery = new SelectBuilder(specFactory, "MAX(salary)").from("employees");
-        new SelectBuilder(specFactory, "COUNT(*)")
+        SelectBuilder subquery = new FromBuilder(specFactory, "MAX(salary)").from("employees");
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("departments")
                 .groupBy()
                 .column("dept_id")
@@ -672,8 +672,8 @@ class HavingConditionBuilderTest {
 
     @Test
     void subqueryNotEqualComparison() throws SQLException {
-        SelectBuilder subquery = new SelectBuilder(specFactory, "MIN(salary)").from("employees");
-        new SelectBuilder(specFactory, "COUNT(*)")
+        SelectBuilder subquery = new FromBuilder(specFactory, "MIN(salary)").from("employees");
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("departments")
                 .groupBy()
                 .column("dept_id")
@@ -691,8 +691,8 @@ class HavingConditionBuilderTest {
 
     @Test
     void subqueryGreaterThanComparison() throws SQLException {
-        SelectBuilder subquery = new SelectBuilder(specFactory, "AVG(salary)").from("employees");
-        new SelectBuilder(specFactory, "COUNT(*)")
+        SelectBuilder subquery = new FromBuilder(specFactory, "AVG(salary)").from("employees");
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("departments")
                 .groupBy()
                 .column("avg_salary")
@@ -710,8 +710,8 @@ class HavingConditionBuilderTest {
 
     @Test
     void subqueryLessThanComparison() throws SQLException {
-        SelectBuilder subquery = new SelectBuilder(specFactory, "AVG(salary)").from("employees");
-        new SelectBuilder(specFactory, "COUNT(*)")
+        SelectBuilder subquery = new FromBuilder(specFactory, "AVG(salary)").from("employees");
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("departments")
                 .groupBy()
                 .column("avg_salary")
@@ -729,8 +729,8 @@ class HavingConditionBuilderTest {
 
     @Test
     void subqueryGreaterThanOrEqualComparison() throws SQLException {
-        SelectBuilder subquery = new SelectBuilder(specFactory, "SUM(amount)").from("transactions");
-        new SelectBuilder(specFactory, "COUNT(*)")
+        SelectBuilder subquery = new FromBuilder(specFactory, "SUM(amount)").from("transactions");
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("accounts")
                 .groupBy()
                 .column("account_id")
@@ -748,8 +748,8 @@ class HavingConditionBuilderTest {
 
     @Test
     void subqueryLessThanOrEqualComparison() throws SQLException {
-        SelectBuilder subquery = new SelectBuilder(specFactory, "SUM(amount)").from("transactions");
-        new SelectBuilder(specFactory, "COUNT(*)")
+        SelectBuilder subquery = new FromBuilder(specFactory, "SUM(amount)").from("transactions");
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("accounts")
                 .groupBy()
                 .column("account_id")
@@ -768,7 +768,7 @@ class HavingConditionBuilderTest {
     // Multiple HAVING conditions with AND
     @Test
     void multipleHavingConditionsWithAnd() throws SQLException {
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("orders")
                 .groupBy()
                 .column("customer_id")
@@ -786,7 +786,7 @@ class HavingConditionBuilderTest {
     // Multiple HAVING conditions with OR
     @Test
     void multipleHavingConditionsWithOr() throws SQLException {
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("orders")
                 .groupBy()
                 .column("status")
@@ -804,7 +804,7 @@ class HavingConditionBuilderTest {
     // Complex combinations
     @Test
     void complexHavingWithMultipleConditions() throws SQLException {
-        new SelectBuilder(specFactory, "COUNT(*), SUM(amount)")
+        new FromBuilder(specFactory, "COUNT(*), SUM(amount)")
                 .from("orders")
                 .groupBy()
                 .column("customer_id")
@@ -827,7 +827,7 @@ class HavingConditionBuilderTest {
     void complexHavingWithDateRangeAndInList() throws SQLException {
         LocalDate startDate = LocalDate.of(2025, 1, 1);
         LocalDate endDate = LocalDate.of(2025, 12, 31);
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("events")
                 .groupBy()
                 .column("event_date")
@@ -849,7 +849,7 @@ class HavingConditionBuilderTest {
     // Cross-table HAVING conditions (multi-table context)
     @Test
     void crossTableHavingWithExplicitAliasAndColumn() throws SQLException {
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("orders")
                 .as("o")
                 .innerJoin("customers")
@@ -878,7 +878,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void crossTableHavingWithMultipleConditions() throws SQLException {
-        new SelectBuilder(specFactory, "SUM(amount)")
+        new FromBuilder(specFactory, "SUM(amount)")
                 .from("transactions")
                 .as("t")
                 .innerJoin("accounts")
@@ -910,7 +910,7 @@ class HavingConditionBuilderTest {
     void crossTableHavingWithDateComparisons() throws SQLException {
         LocalDate cutoffDate = LocalDate.of(2024, 6, 1);
 
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("orders")
                 .as("o")
                 .innerJoin("customers")
@@ -933,7 +933,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void crossTableHavingWithNullChecks() throws SQLException {
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("products")
                 .as("p")
                 .leftJoin("categories")
@@ -956,7 +956,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void crossTableHavingWithInOperator() throws SQLException {
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("sales")
                 .as("s")
                 .innerJoin("regions")
@@ -985,7 +985,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void crossTableHavingWithBetween() throws SQLException {
-        new SelectBuilder(specFactory, "AVG(price)")
+        new FromBuilder(specFactory, "AVG(price)")
                 .from("orders")
                 .as("o")
                 .innerJoin("products")
@@ -1012,7 +1012,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void crossTableHavingWithLike() throws SQLException {
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("users")
                 .as("u")
                 .innerJoin("subscriptions")
@@ -1036,7 +1036,7 @@ class HavingConditionBuilderTest {
     // Validation tests for cross-table HAVING
     @Test
     void crossTableHavingRejectsNullAlias() {
-        assertThatThrownBy(() -> new SelectBuilder(specFactory, "COUNT(*)")
+        assertThatThrownBy(() -> new FromBuilder(specFactory, "COUNT(*)")
                         .from("orders")
                         .groupBy()
                         .column("customer_id")
@@ -1049,7 +1049,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void crossTableHavingRejectsEmptyAlias() {
-        assertThatThrownBy(() -> new SelectBuilder(specFactory, "COUNT(*)")
+        assertThatThrownBy(() -> new FromBuilder(specFactory, "COUNT(*)")
                         .from("orders")
                         .groupBy()
                         .column("customer_id")
@@ -1062,7 +1062,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void crossTableHavingRejectsAliasWithDot() {
-        assertThatThrownBy(() -> new SelectBuilder(specFactory, "COUNT(*)")
+        assertThatThrownBy(() -> new FromBuilder(specFactory, "COUNT(*)")
                         .from("orders")
                         .groupBy()
                         .column("customer_id")
@@ -1075,7 +1075,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void crossTableHavingRejectsNullColumn() {
-        assertThatThrownBy(() -> new SelectBuilder(specFactory, "COUNT(*)")
+        assertThatThrownBy(() -> new FromBuilder(specFactory, "COUNT(*)")
                         .from("orders")
                         .as("o")
                         .groupBy()
@@ -1089,7 +1089,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void crossTableHavingRejectsEmptyColumn() {
-        assertThatThrownBy(() -> new SelectBuilder(specFactory, "COUNT(*)")
+        assertThatThrownBy(() -> new FromBuilder(specFactory, "COUNT(*)")
                         .from("orders")
                         .as("o")
                         .groupBy()
@@ -1103,7 +1103,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void crossTableHavingRejectsColumnWithDot() {
-        assertThatThrownBy(() -> new SelectBuilder(specFactory, "COUNT(*)")
+        assertThatThrownBy(() -> new FromBuilder(specFactory, "COUNT(*)")
                         .from("orders")
                         .as("o")
                         .groupBy()
@@ -1117,7 +1117,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void singleTableHavingRejectsDotNotation() {
-        assertThatThrownBy(() -> new SelectBuilder(specFactory, "COUNT(*)")
+        assertThatThrownBy(() -> new FromBuilder(specFactory, "COUNT(*)")
                         .from("orders")
                         .groupBy()
                         .column("customer_id")
@@ -1131,7 +1131,7 @@ class HavingConditionBuilderTest {
     // Column-to-column comparisons (new feature)
     @Test
     void columnToColumnComparisonInHavingWithEq() throws SQLException {
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("orders")
                 .as("o")
                 .innerJoin("targets")
@@ -1150,7 +1150,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void columnToColumnComparisonInHavingWithGt() throws SQLException {
-        new SelectBuilder(specFactory, "SUM(amount)")
+        new FromBuilder(specFactory, "SUM(amount)")
                 .from("sales")
                 .as("s")
                 .innerJoin("quotas")
@@ -1169,7 +1169,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void columnToColumnComparisonInHavingWithLt() throws SQLException {
-        new SelectBuilder(specFactory, "AVG(price)")
+        new FromBuilder(specFactory, "AVG(price)")
                 .from("items")
                 .as("i")
                 .innerJoin("benchmarks")
@@ -1188,7 +1188,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void columnToColumnComparisonInHavingWithGte() throws SQLException {
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("events")
                 .as("e")
                 .innerJoin("thresholds")
@@ -1207,7 +1207,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void columnToColumnComparisonInHavingWithLte() throws SQLException {
-        new SelectBuilder(specFactory, "MAX(duration)")
+        new FromBuilder(specFactory, "MAX(duration)")
                 .from("tasks")
                 .as("t")
                 .innerJoin("limits")
@@ -1226,7 +1226,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void columnToColumnComparisonInHavingWithNe() throws SQLException {
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("current_data")
                 .as("c")
                 .innerJoin("previous_data")
@@ -1245,7 +1245,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void columnToColumnComparisonInHavingWithAndCondition() throws SQLException {
-        new SelectBuilder(specFactory, "SUM(revenue)")
+        new FromBuilder(specFactory, "SUM(revenue)")
                 .from("sales")
                 .as("s")
                 .innerJoin("projections")
@@ -1270,7 +1270,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void columnToColumnComparisonInHavingWithOrCondition() throws SQLException {
-        new SelectBuilder(specFactory, "COUNT(*)")
+        new FromBuilder(specFactory, "COUNT(*)")
                 .from("orders")
                 .as("o")
                 .innerJoin("rules")
@@ -1295,7 +1295,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void columnToColumnComparisonInHavingRejectsNullAliasInRightColumn() {
-        assertThatThrownBy(() -> new SelectBuilder(specFactory, "SUM(amount)")
+        assertThatThrownBy(() -> new FromBuilder(specFactory, "SUM(amount)")
                         .from("sales")
                         .as("s")
                         .groupBy()
@@ -1310,7 +1310,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void columnToColumnComparisonInHavingRejectsEmptyAliasInRightColumn() {
-        assertThatThrownBy(() -> new SelectBuilder(specFactory, "COUNT(*)")
+        assertThatThrownBy(() -> new FromBuilder(specFactory, "COUNT(*)")
                         .from("events")
                         .as("e")
                         .groupBy()
@@ -1325,7 +1325,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void columnToColumnComparisonInHavingRejectsAliasWithDotInRightColumn() {
-        assertThatThrownBy(() -> new SelectBuilder(specFactory, "AVG(price)")
+        assertThatThrownBy(() -> new FromBuilder(specFactory, "AVG(price)")
                         .from("items")
                         .as("i")
                         .groupBy()
@@ -1340,7 +1340,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void columnToColumnComparisonInHavingRejectsNullColumnInRightColumn() {
-        assertThatThrownBy(() -> new SelectBuilder(specFactory, "COUNT(*)")
+        assertThatThrownBy(() -> new FromBuilder(specFactory, "COUNT(*)")
                         .from("orders")
                         .as("o")
                         .groupBy()
@@ -1355,7 +1355,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void columnToColumnComparisonInHavingRejectsEmptyColumnInRightColumn() {
-        assertThatThrownBy(() -> new SelectBuilder(specFactory, "MAX(duration)")
+        assertThatThrownBy(() -> new FromBuilder(specFactory, "MAX(duration)")
                         .from("tasks")
                         .as("t")
                         .groupBy()
@@ -1370,7 +1370,7 @@ class HavingConditionBuilderTest {
 
     @Test
     void columnToColumnComparisonInHavingRejectsColumnWithDotInRightColumn() {
-        assertThatThrownBy(() -> new SelectBuilder(specFactory, "SUM(revenue)")
+        assertThatThrownBy(() -> new FromBuilder(specFactory, "SUM(revenue)")
                         .from("sales")
                         .as("s")
                         .groupBy()

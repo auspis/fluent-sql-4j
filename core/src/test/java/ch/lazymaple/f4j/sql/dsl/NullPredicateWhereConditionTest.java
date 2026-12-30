@@ -23,7 +23,7 @@ class NullPredicateWhereConditionTest {
 
     @Test
     void nullPredicateAsSoleConditionProducesNoWhereClause() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("users")
                 .addWhereCondition(new NullPredicate(), LogicalCombinator.AND)
                 .build(sqlCaptureHelper.getConnection());
@@ -33,7 +33,7 @@ class NullPredicateWhereConditionTest {
 
     @Test
     void realConditionThenNullPredicateWithAndPreservesRealCondition() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("users")
                 .where()
                 .column("status")
@@ -46,7 +46,7 @@ class NullPredicateWhereConditionTest {
 
     @Test
     void realConditionThenNullPredicateWithOrPreservesRealCondition() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("users")
                 .where()
                 .column("status")
@@ -59,7 +59,7 @@ class NullPredicateWhereConditionTest {
 
     @Test
     void nullPredicateFirstThenRealConditionProducesOnlyRealCondition() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("users")
                 .addWhereCondition(new NullPredicate(), LogicalCombinator.AND)
                 .where()
@@ -72,7 +72,7 @@ class NullPredicateWhereConditionTest {
 
     @Test
     void twoNullPredicatesProduceNoWhereClause() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("users")
                 .addWhereCondition(new NullPredicate(), LogicalCombinator.AND)
                 .addWhereCondition(new NullPredicate(), LogicalCombinator.OR)
@@ -83,7 +83,7 @@ class NullPredicateWhereConditionTest {
 
     @Test
     void twoRealConditionsThenNullPredicatePreservesBothRealConditions() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("users")
                 .where()
                 .column("status")

@@ -68,12 +68,12 @@ public class DSL {
         return new SelectProjectionBuilder<>(specFactory);
     }
 
-    public SelectBuilder select(String... columns) {
-        return new SelectBuilder(specFactory, columns);
+    public FromBuilder select(String... columns) {
+        return new FromBuilder(specFactory, columns);
     }
 
-    public SelectBuilder selectAll() {
-        return new SelectBuilder(specFactory, "*");
+    public FromBuilder selectAll() {
+        return new FromBuilder(specFactory, "*");
     }
 
     public InsertBuilder insertInto(String tableName) {

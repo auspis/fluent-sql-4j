@@ -23,7 +23,7 @@ class WhereJsonFunctionBuilderSelectTest {
 
     @Test
     void jsonValueStringComparison() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("users")
                 .where()
                 .jsonValue("info", "$.city")
@@ -38,7 +38,7 @@ class WhereJsonFunctionBuilderSelectTest {
 
     @Test
     void jsonValueNumberComparison() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("users")
                 .where()
                 .jsonValue("info", "$.age")
@@ -53,7 +53,7 @@ class WhereJsonFunctionBuilderSelectTest {
 
     @Test
     void jsonExistsCondition() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("users")
                 .where()
                 .jsonExists("info", "$.email")
@@ -68,7 +68,7 @@ class WhereJsonFunctionBuilderSelectTest {
 
     @Test
     void jsonNotExistsCondition() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("users")
                 .where()
                 .jsonExists("info", "$.phone")
@@ -83,7 +83,7 @@ class WhereJsonFunctionBuilderSelectTest {
 
     @Test
     void jsonQueryIsNotNull() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("products")
                 .where()
                 .jsonQuery("data", "$.tags")
@@ -97,7 +97,7 @@ class WhereJsonFunctionBuilderSelectTest {
 
     @Test
     void jsonValueWithMultipleConditions() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("users")
                 .where()
                 .jsonValue("info", "$.city")
@@ -116,7 +116,7 @@ class WhereJsonFunctionBuilderSelectTest {
 
     @Test
     void jsonValueWithOrCondition() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("users")
                 .where()
                 .jsonValue("info", "$.status")
@@ -136,7 +136,7 @@ class WhereJsonFunctionBuilderSelectTest {
 
     @Test
     void jsonMixedConditionsNormalAndJson() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("orders")
                 .where()
                 .column("status")
@@ -163,7 +163,7 @@ class WhereJsonFunctionBuilderSelectTest {
 
     @Test
     void jsonValueIsNull() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("products")
                 .where()
                 .jsonValue("data", "$.discount")
@@ -177,7 +177,7 @@ class WhereJsonFunctionBuilderSelectTest {
 
     @Test
     void jsonValueWithTableAlias() throws SQLException {
-        new SelectBuilder(specFactory, "*")
+        new FromBuilder(specFactory, "*")
                 .from("users")
                 .as("u")
                 .where()
