@@ -8,14 +8,12 @@ import ch.lazymaple.f4j.sql.ast.query.OnJoin;
 
 public class JoinSpecBuilder {
     private final SelectBuilder parent;
-    private final FromSource left;
     private final OnJoin.JoinType joinType;
     private final String rightTableName;
     private String rightTableAlias;
 
-    JoinSpecBuilder(SelectBuilder parent, FromSource left, OnJoin.JoinType joinType, String rightTableName) {
+    JoinSpecBuilder(SelectBuilder parent, OnJoin.JoinType joinType, String rightTableName) {
         this.parent = parent;
-        this.left = left;
         this.joinType = joinType;
         this.rightTableName = rightTableName;
     }
@@ -37,7 +35,7 @@ public class JoinSpecBuilder {
                 ? new TableIdentifier(rightTableName, rightTableAlias)
                 : new TableIdentifier(rightTableName);
 
-        JoinBuilder joinBuilder = new JoinBuilder(parent, left, joinType, right);
+        JoinBuilder joinBuilder = new JoinBuilder(parent, parent.currentFromSource(), joinType, right);
         return joinBuilder.on(leftColRef, rightColRef);
     }
 }

@@ -72,25 +72,29 @@ public class SelectBuilder implements SupportsWhere<SelectBuilder>, StatementBui
     }
 
     public JoinSpecBuilder innerJoin(String tableName) {
-        return new JoinSpecBuilder(this, currentFromSource, OnJoin.JoinType.INNER, tableName);
+        return new JoinSpecBuilder(this, OnJoin.JoinType.INNER, tableName);
     }
 
     public JoinSpecBuilder leftJoin(String tableName) {
-        return new JoinSpecBuilder(this, currentFromSource, OnJoin.JoinType.LEFT, tableName);
+        return new JoinSpecBuilder(this, OnJoin.JoinType.LEFT, tableName);
     }
 
     public JoinSpecBuilder rightJoin(String tableName) {
-        return new JoinSpecBuilder(this, currentFromSource, OnJoin.JoinType.RIGHT, tableName);
+        return new JoinSpecBuilder(this, OnJoin.JoinType.RIGHT, tableName);
     }
 
     public JoinSpecBuilder fullJoin(String tableName) {
-        return new JoinSpecBuilder(this, currentFromSource, OnJoin.JoinType.FULL, tableName);
+        return new JoinSpecBuilder(this, OnJoin.JoinType.FULL, tableName);
     }
 
     public SelectBuilder crossJoin(String tableName) {
         TableIdentifier rightTable = new TableIdentifier(tableName);
         OnJoin join = new OnJoin(currentFromSource, OnJoin.JoinType.CROSS, rightTable, null);
         return addJoin(join);
+    }
+
+    FromSource currentFromSource() {
+        return currentFromSource;
     }
 
     SelectBuilder addJoin(OnJoin join) {
