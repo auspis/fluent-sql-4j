@@ -8,7 +8,7 @@ A type-safe SQL builder for Java with multi-dialect support through a plugin sys
 [![Reliability](https://sonarcloud.io/api/project_badges/measure?project=auspis_fluent-sql-4j&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=auspis_fluent-sql-4j)
 [![Maintainability](https://sonarcloud.io/api/project_badges/measure?project=auspis_fluent-sql-4j&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=auspis_fluent-sql-4j)
 
-[![Maven Central](https://img.shields.io/maven-central/v/io.github.auspis.fluentsql4j/api)](https://central.sonatype.com/artifact/io.github.auspis.fluentsql4j/api)
+[![Maven Central](https://img.shields.io/maven-central/v/ch.lazymaple.f4j/fluent-sql-4j-core)](https://central.sonatype.com/artifact/ch.lazymaple.f4j/fluent-sql-4j-core)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://github.com/auspis/fluent-sql-4j/blob/main/LICENSE)
 
 [![CI](https://github.com/auspis/fluent-sql-4j/actions/workflows/ci.yml/badge.svg)](https://github.com/auspis/fluent-sql-4j/actions?query=workflow%3ACI)
@@ -32,8 +32,8 @@ A type-safe SQL builder for Java with multi-dialect support through a plugin sys
 ### Basic SELECT Query
 
 ```java
-import io.github.auspis.fluentsql4j.dsl.DSL;
-import io.github.auspis.fluentsql4j.dsl.DSLRegistry;
+import ch.lazymaple.f4j.sql.dsl.DSL;
+import ch.lazymaple.f4j.sql.dsl.DSLRegistry;
 
 // Get a DSL instance for your database
 DSLRegistry registry = DSLRegistry.createWithServiceLoader();
@@ -78,47 +78,26 @@ For more examples, see the [DSL Usage Guide](data/wiki/DSL_USAGE_GUIDE.md).
 
 ## Project Structure
 
-The project is organized as a multi-module Maven project with two main artifacts for users:
+The project is a multi-module Maven project.
 
-### Published Artifacts
+### Modules
 
-- **[`api/`](api/)**: **Public API for DSL users**
-  - Use this dependency in your application to build SQL queries
-  - Provides DSL, builders (SELECT, INSERT, UPDATE, DELETE, MERGE, TRUNCATE, CREATE TABLE), and PreparedStatement support
+- **[`core/`](core/)**: the library
+  - Use this dependency to build SQL queries and to develop custom SQL dialect plugins
+  - Provides DSL, builders (SELECT, INSERT, UPDATE, DELETE, MERGE, TRUNCATE, CREATE TABLE), PreparedStatement
+    support, AST, visitors, rendering strategies and plugin registry
   - Maven dependency:
 
     ```xml
     <dependency>
-      <groupId>io.github.auspis.fluentsql4j</groupId>
-      <artifactId>api</artifactId>
-      <version>1.3.4</version>
+      <groupId>ch.lazymaple.f4j</groupId>
+      <artifactId>fluent-sql-4j-core</artifactId>
+      <version>2.0.0</version>
     </dependency>
     ```
-- **[`spi/`](spi/)**: **Service Provider Interface for plugin developers**
-  - Use this dependency to develop custom SQL dialect plugins
-  - Provides AST interfaces, Visitor pattern, rendering strategies, and plugin registry
-  - Maven dependency:
-
-    ```xml
-    <dependency>
-      <groupId>io.github.auspis.fluentsql4j</groupId>
-      <artifactId>spi</artifactId>
-      <version>1.3.4</version>
-    </dependency>
-    ```
-
-### Internal Modules
-
-- **[`core/`](core/)**: Internal implementation (AST, DSL builders, plugin system)
-  - Not intended for direct use - access via `api` or `spi`
-  - Contains all implementation code
 - **[`plugins/`](plugins/)**: Dialect-specific plugins
   - **[`plugins/plugin-mysql/`](plugins/plugin-mysql/)**: MySQL dialect plugin
   - **[`plugins/plugin-postgresql/`](plugins/plugin-postgresql/)**: PostgreSQL dialect plugin
-- **[`test-support/`](test-support/)**: Shared test utilities and helpers
-- **[`test-real-deps/`](test-real-deps/)**: Test-only module for tests that require concrete runtime dependencies we do not want in the production module graph or published artifacts
-
-Use `test-real-deps` only for tests whose realism requires concrete runtime dependencies intentionally excluded from production modules.
 
 ### Usage Patterns
 
@@ -126,15 +105,15 @@ Use `test-real-deps` only for tests whose realism requires concrete runtime depe
 
 ```xml
 <dependency>
-  <groupId>io.github.auspis.fluentsql4j</groupId>
-  <artifactId>api</artifactId>
-  <version>1.3.4</version>
+  <groupId>ch.lazymaple.f4j</groupId>
+  <artifactId>fluent-sql-4j-core</artifactId>
+  <version>2.0.0</version>
 </dependency>
 <!-- Add dialect plugins as needed -->
 <dependency>
-  <groupId>io.github.auspis.fluentsql4j</groupId>
-  <artifactId>plugin-mysql</artifactId>
-  <version>1.3.4</version>
+  <groupId>ch.lazymaple.f4j</groupId>
+  <artifactId>fluent-sql-4j-mysql</artifactId>
+  <version>2.0.0</version>
 </dependency>
 ```
 
@@ -142,9 +121,17 @@ Use `test-real-deps` only for tests whose realism requires concrete runtime depe
 
 ```xml
 <dependency>
-  <groupId>io.github.auspis.fluentsql4j</groupId>
-  <artifactId>spi</artifactId>
-  <version>1.3.4</version>
+  <groupId>ch.lazymaple.f4j</groupId>
+  <artifactId>fluent-sql-4j-core</artifactId>
+  <version>2.0.0</version>
+</dependency>
+<!-- Test helpers. JUnit, AssertJ, Mockito and jackson-databind (for JsonAssert) are not brought in: declare the ones you use -->
+<dependency>
+  <groupId>ch.lazymaple.f4j</groupId>
+  <artifactId>fluent-sql-4j-core</artifactId>
+  <version>2.0.0</version>
+  <type>test-jar</type>
+  <scope>test</scope>
 </dependency>
 ```
 
@@ -176,6 +163,7 @@ To run all tests including integration and E2E tests:
 
 ## Documentation
 
+- **[Migration Guide](data/wiki/MIGRATION_GUIDE.md)**: How to move from 1.4.4 to 2.0.0
 - **[DSL Usage Guide](data/wiki/DSL_USAGE_GUIDE.md)**: Comprehensive examples for all DSL operations (SELECT, INSERT, UPDATE, DELETE, MERGE, TRUNCATE, CREATE TABLE)
 - **[Developer Guide](data/wiki/DEVELOPER_GUIDE.md)**: Testing strategies, code coverage, formatting guidelines
 - **[Plugin Development Guide](data/wiki/PLUGIN_DEVELOPMENT.md)**: How to create custom dialect plugins

@@ -5,7 +5,6 @@ This guide explains how to:
 1. Enable SQL build logging.
 2. Configure hooks programmatically (without system properties).
 3. Create and activate custom `BuildHook` providers.
-4. Validate discovery on both module-path and classpath (Spring Boot style runtime).
 
 ## Overview
 
@@ -38,20 +37,20 @@ Use this when you want environment-driven configuration.
 
 Supported properties:
 
-- `fluentsql.hooks.build.logging.enabled` (default: `false`)
-- `fluentsql.hooks.build.logging.level` (default: `DEBUG`)
-- `fluentsql.hooks.build.logging.includeParams` (default: `false`)
-- `fluentsql.hooks.build.internal-errors.enabled` (default: `false`)
+- `f4j.sql.hooks.build.logging.enabled` (default: `false`)
+- `f4j.sql.hooks.build.logging.level` (default: `DEBUG`)
+- `f4j.sql.hooks.build.logging.includeParams` (default: `false`)
+- `f4j.sql.hooks.build.internal-errors.enabled` (default: `false`)
   - When `true`, internal exceptions thrown by hook callbacks are logged at `ERROR`
     from the `BuildHook` template base class.
 
 ### Example (JVM args)
 
 ```bash
--Dfluentsql.hooks.build.logging.enabled=true \
--Dfluentsql.hooks.build.logging.level=INFO \
--Dfluentsql.hooks.build.logging.includeParams=true \
--Dfluentsql.hooks.build.internal-errors.enabled=true
+-Df4j.sql.hooks.build.logging.enabled=true \
+-Df4j.sql.hooks.build.logging.level=INFO \
+-Df4j.sql.hooks.build.logging.includeParams=true \
+-Df4j.sql.hooks.build.internal-errors.enabled=true
 ```
 
 Example with `System.setProperty(...)`:
@@ -59,10 +58,10 @@ Example with `System.setProperty(...)`:
 Set properties before creating DSL/registry instances:
 
 ```java
-System.setProperty("fluentsql.hooks.build.logging.enabled", "true");
-System.setProperty("fluentsql.hooks.build.logging.level", "INFO");
-System.setProperty("fluentsql.hooks.build.logging.includeParams", "true");
-System.setProperty("fluentsql.hooks.build.internal-errors.enabled", "true");
+System.setProperty("f4j.sql.hooks.build.logging.enabled", "true");
+System.setProperty("f4j.sql.hooks.build.logging.level", "INFO");
+System.setProperty("f4j.sql.hooks.build.logging.includeParams", "true");
+System.setProperty("f4j.sql.hooks.build.internal-errors.enabled", "true");
 
 DSLRegistry registry = DSLRegistry.createWithServiceLoader();
 DSL dsl = registry.dslFor("mysql", "8.0.35").orElseThrow();
@@ -77,11 +76,11 @@ the factory/registry.
 Use this when the host application wants explicit in-code wiring.
 
 ```java
-import io.github.auspis.fluentsql4j.dsl.DSL;
-import io.github.auspis.fluentsql4j.dsl.DSLRegistry;
-import io.github.auspis.fluentsql4j.hook.build.BuildHookFactory;
-import io.github.auspis.fluentsql4j.hook.build.logging.LoggingBuildHook;
-import io.github.auspis.fluentsql4j.plugin.builtin.sql2016.StandardSQLDialectPlugin;
+import ch.lazymaple.f4j.sql.dsl.DSL;
+import ch.lazymaple.f4j.sql.dsl.DSLRegistry;
+import ch.lazymaple.f4j.sql.hook.BuildHookFactory;
+import ch.lazymaple.f4j.sql.hook.LoggingBuildHook;
+import ch.lazymaple.f4j.sql.plugin.standard.StandardSQLDialectPlugin;
 import org.slf4j.LoggerFactory;
 import org.slf4j.event.Level;
 
@@ -98,9 +97,9 @@ DSL dsl = registry.dslFor(StandardSQLDialectPlugin.DIALECT_NAME).orElseThrow();
 ### Option C: Combine SPI hooks and programmatic hooks
 
 ```java
-import io.github.auspis.fluentsql4j.dsl.DSLRegistry;
-import io.github.auspis.fluentsql4j.hook.build.BuildHookFactory;
-import io.github.auspis.fluentsql4j.hook.build.ServiceLoaderBuildHookFactory;
+import ch.lazymaple.f4j.sql.dsl.DSLRegistry;
+import ch.lazymaple.f4j.sql.hook.BuildHookFactory;
+import ch.lazymaple.f4j.sql.hook.ServiceLoaderBuildHookFactory;
 
 BuildHookFactory combined = BuildHookFactory.composite(
     new ServiceLoaderBuildHookFactory(),
@@ -117,9 +116,9 @@ DSLRegistry registry = DSLRegistry.create(combined);
 ```java
 package com.example.hooks;
 
-import io.github.auspis.fluentsql4j.ast.core.statement.Statement;
-import io.github.auspis.fluentsql4j.hook.build.BuildHook;
-import io.github.auspis.fluentsql4j.ast.visitor.ps.PreparedStatementSpec;
+import ch.lazymaple.f4j.sql.ast.Statement;
+import ch.lazymaple.f4j.sql.hook.BuildHook;
+import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 
 public final class AuditBuildHook extends BuildHook {
 
@@ -145,8 +144,8 @@ public final class AuditBuildHook extends BuildHook {
 ```java
 package com.example.hooks;
 
-import io.github.auspis.fluentsql4j.hook.build.BuildHook;
-import io.github.auspis.fluentsql4j.hook.build.BuildHookProvider;
+import ch.lazymaple.f4j.sql.hook.BuildHook;
+import ch.lazymaple.f4j.sql.hook.BuildHookProvider;
 import java.util.Properties;
 
 public final class AuditBuildHookProvider implements BuildHookProvider {
@@ -166,7 +165,7 @@ public final class AuditBuildHookProvider implements BuildHookProvider {
     @Override
     public BuildHookProvider configure(Properties properties) {
         this.enabled = Boolean.parseBoolean(
-                properties.getProperty("fluentsql.hooks.build.audit.enabled", "false"));
+                properties.getProperty("f4j.sql.hooks.build.audit.enabled", "false"));
         return this;
     }
 
@@ -197,7 +196,7 @@ DSLRegistry registry = DSLRegistry.create(factory);
 
 Create this file in your module/JAR:
 
-`META-INF/services/io.github.auspis.fluentsql4j.hook.build.BuildHookProvider`
+`META-INF/services/ch.lazymaple.f4j.sql.hook.BuildHookProvider`
 
 With content:
 
@@ -205,29 +204,12 @@ With content:
 com.example.hooks.AuditBuildHookProvider
 ```
 
-### 5. Register provider for JPMS (module-path)
-
-In `module-info.java`:
-
-```java
-uses io.github.auspis.fluentsql4j.hook.build.BuildHookProvider;
-
-provides io.github.auspis.fluentsql4j.hook.build.BuildHookProvider with
-        com.example.hooks.AuditBuildHookProvider;
-```
-
 ## Automatic Discovery
 
-Yes: once your provider is correctly registered and your JAR is on the runtime classpath/module-path, it is discovered automatically via `ServiceLoader`.
+Yes: once your provider is correctly registered and your JAR is on the runtime classpath, it is discovered automatically via `ServiceLoader`.
 
 No manual registry wiring is required.
 
-## Validation
+On the **module path**, a provider in a module with its own `module-info.java` is loaded only if your application
+`requires` that module, or Java is started with `--add-modules`.
 
-Run strict classpath SPI checks:
-
-```bash
-./mvnw test -Pclasspath-strict -Dsurefire.failIfNoSpecifiedTests=false
-```
-
-This validates classpath mode behavior (common in Spring Boot deployments).

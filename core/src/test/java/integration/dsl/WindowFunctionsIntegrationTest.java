@@ -2,17 +2,17 @@ package integration.dsl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.github.auspis.fluentsql4j.ast.core.expression.scalar.ColumnReference;
-import io.github.auspis.fluentsql4j.ast.core.expression.window.OverClause;
-import io.github.auspis.fluentsql4j.ast.core.expression.window.WindowFunction;
-import io.github.auspis.fluentsql4j.ast.dql.clause.Select;
-import io.github.auspis.fluentsql4j.ast.dql.clause.Sorting;
-import io.github.auspis.fluentsql4j.ast.dql.projection.ScalarExpressionProjection;
-import io.github.auspis.fluentsql4j.ast.visitor.PreparedStatementSpecFactory;
-import io.github.auspis.fluentsql4j.dsl.select.SelectBuilder;
-import io.github.auspis.fluentsql4j.plugin.util.StandardSqlUtil;
-import io.github.auspis.fluentsql4j.test.util.annotation.IntegrationTest;
-import io.github.auspis.fluentsql4j.test.util.database.TestDatabaseUtil;
+import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
+import ch.lazymaple.f4j.sql.ast.function.OverClause;
+import ch.lazymaple.f4j.sql.ast.function.WindowFunction;
+import ch.lazymaple.f4j.sql.ast.query.ScalarExpressionProjection;
+import ch.lazymaple.f4j.sql.ast.query.Select;
+import ch.lazymaple.f4j.sql.ast.query.Sorting;
+import ch.lazymaple.f4j.sql.dsl.SelectBuilder;
+import ch.lazymaple.f4j.sql.plugin.StandardSqlUtil;
+import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
+import ch.lazymaple.f4j.sql.testsupport.TestDatabaseUtil;
+import ch.lazymaple.f4j.sql.testsupport.annotation.IntegrationTest;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
@@ -55,7 +55,7 @@ class WindowFunctionsIntegrationTest {
         PreparedStatement ps =
                 new SelectBuilder(specFactory, select).from("employees").build(connection);
 
-        List<List<Object>> rows = io.github.auspis.fluentsql4j.dsl.util.ResultSetUtil.list(
+        List<List<Object>> rows = ch.lazymaple.f4j.sql.testsupport.ResultSetUtil.list(
                 ps, rs -> List.of(rs.getString("name"), rs.getInt("row_num")));
 
         assertThat(rows)
@@ -79,7 +79,7 @@ class WindowFunctionsIntegrationTest {
         PreparedStatement ps =
                 new SelectBuilder(specFactory, select).from("employees").build(connection);
 
-        List<List<Object>> rows = io.github.auspis.fluentsql4j.dsl.util.ResultSetUtil.list(
+        List<List<Object>> rows = ch.lazymaple.f4j.sql.testsupport.ResultSetUtil.list(
                 ps, rs -> List.of(rs.getString("department"), rs.getString("name"), rs.getInt("dept_row_num")));
 
         assertThat(rows)

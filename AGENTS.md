@@ -6,17 +6,14 @@ with pluggable SQL dialects. It is a multi-module Maven project on Java 21. Alwa
 
 ## Modules
 
-|            Module            |                                                 Role                                                 |
-|------------------------------|------------------------------------------------------------------------------------------------------|
-| `api/`                       | Published artifact for DSL users (re-exports `core`)                                                 |
-| `spi/`                       | Published artifact for dialect plugin developers                                                     |
-| `core/`                      | Implementation: AST, DSL builders, plugin system, hooks                                              |
-| `plugins/plugin-mysql/`      | MySQL dialect plugin                                                                                 |
-| `plugins/plugin-postgresql/` | PostgreSQL dialect plugin                                                                            |
-| `test-support/`              | Shared test helpers (`SqlCaptureHelper`, `SqlAssert`, `TestDatabaseUtil`, test annotations)          |
-| `test-real-deps/`            | Tests that need runtime dependencies intentionally kept out of production and of published artifacts |
+|            Module            |                              Role                              |
+|------------------------------|----------------------------------------------------------------|
+| `core/`                      | The published library: AST, DSL builders, plugin system, hooks |
+| `plugins/plugin-mysql/`      | MySQL dialect plugin                                           |
+| `plugins/plugin-postgresql/` | PostgreSQL dialect plugin                                      |
 
-Do not create additional test modules. To add a module, create its directory with a `pom.xml` and register it
+Shared test helpers (`SqlCaptureHelper`, `SqlAssert`, `TestDatabaseUtil`, test annotations) are in the
+`testsupport` package of the tests of `core`, published as its test JAR. Do not create test modules. To add a module, create its directory with a `pom.xml` and register it
 under `<modules>` in the root `pom.xml`.
 
 More documentation is in `data/wiki/` and `core/data/`.
@@ -31,8 +28,6 @@ More documentation is in `data/wiki/` and `core/data/`.
 ./mvnw test -am -pl core -Dgroups=component   # component tests only
 ./mvnw verify -am -pl core -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dtest.groups.slow=integration  # integration tests only
 ./mvnw verify -am -pl core -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dtest.groups.slow=e2e          # E2E tests only
-./mvnw test -am -pl test-real-deps            # tests with real backends
-./mvnw test -Pclasspath-strict -am -pl core -Dsurefire.failIfNoSpecifiedTests=false  # SPI discovery on the classpath
 ```
 
 `-Dgroups` does not filter the integration and E2E tests, whose groups the POM sets through
@@ -53,7 +48,6 @@ Spotless formats Java and Markdown and sorts POMs. The build installs a git hook
 - Prefer immutable data structures.
 - Keep modules decoupled and reusable.
 - Use a builder for AST nodes with more than two fields, otherwise an all-args constructor.
-- Classes in a `*.helper` package are left out of the published Javadoc.
 
 ## DSL builder API
 
@@ -81,13 +75,12 @@ PreparedStatement preparedStatement = dsl.select("id", "name")
 
 New code is covered by tests, written with JUnit 5, AssertJ and Mockito.
 
-|  Category   |            Location (in `src/test/java/`)             |                 Marker                 |          Infrastructure           |
-|-------------|-------------------------------------------------------|----------------------------------------|-----------------------------------|
-| Unit        | the package of the class under test                   | none                                   | none                              |
-| Component   | `io/github/auspis/fluentsql4j/dsl/`, `…ComponentTest` | `@ComponentTest` (tag `component`)     | real classes, mocked JDBC         |
-| Integration | `integration/`                                        | `@IntegrationTest` (tag `integration`) | H2 in memory or Testcontainers    |
-| E2E         | `e2e/`                                                | `@E2ETest` (tag `e2e`)                 | real databases via Testcontainers |
-| Real deps   | the `test-real-deps` module                           | none                                   | real runtime dependencies         |
+|  Category   |        Location (in `src/test/java/`)         |                 Marker                 |          Infrastructure           |
+|-------------|-----------------------------------------------|----------------------------------------|-----------------------------------|
+| Unit        | the package of the class under test           | none                                   | none                              |
+| Component   | `ch/lazymaple/f4j/sql/dsl/`, `…ComponentTest` | `@ComponentTest` (tag `component`)     | real classes, mocked JDBC         |
+| Integration | `integration/`                                | `@IntegrationTest` (tag `integration`) | H2 in memory or Testcontainers    |
+| E2E         | `e2e/`                                        | `@E2ETest` (tag `e2e`)                 | real databases via Testcontainers |
 
 - `SqlCaptureHelper` creates the mocked `Connection` and `PreparedStatement` and captures the SQL, for unit and
   component tests. With a real database use `TestDatabaseUtil`.

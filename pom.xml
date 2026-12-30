@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
-  <groupId>io.github.auspis.fluentsql4j</groupId>
-  <artifactId>fluentsql4j-parent</artifactId>
+  <groupId>ch.lazymaple.f4j</groupId>
+  <artifactId>fluent-sql-4j-parent</artifactId>
   <version>1.4.4</version>
   <packaging>pom</packaging>
 
@@ -27,11 +27,7 @@
   </developers>
 
   <modules>
-    <module>test-support</module>
-    <module>test-real-deps</module>
     <module>core</module>
-    <module>api</module>
-    <module>spi</module>
     <module>plugins</module>
   </modules>
 
@@ -57,6 +53,7 @@
     <maven.surefire.plugin.version>3.6.0</maven.surefire.plugin.version>
     <maven.failsafe.plugin.version>3.6.0</maven.failsafe.plugin.version>
     <maven.spotless.plugin.version>3.10.4</maven.spotless.plugin.version>
+    <maven.jar.plugin.version>3.5.0</maven.jar.plugin.version>
     <maven.resource.plugin.version>3.5.0</maven.resource.plugin.version>
     <maven.exec.plugin.version>3.6.4</maven.exec.plugin.version>
     <maven.versions.plugin.version>2.26.0</maven.versions.plugin.version>
@@ -74,7 +71,6 @@
     <maven.gpg.plugin.version>3.2.8</maven.gpg.plugin.version>
     <nexus.staging.plugin.version>1.7.0</nexus.staging.plugin.version>
 
-    <dep.lombok.version>1.18.48</dep.lombok.version>
     <dep.jackson-core.version>2.23.1</dep.jackson-core.version>
     <dep.semver4j.version>6.2.0</dep.semver4j.version>
     <dep.slf4j.version>2.0.17</dep.slf4j.version>
@@ -97,42 +93,21 @@
   <dependencyManagement>
     <dependencies>
       <dependency>
-        <groupId>io.github.auspis.fluentsql4j</groupId>
-        <artifactId>core</artifactId>
+        <groupId>ch.lazymaple.f4j</groupId>
+        <artifactId>fluent-sql-4j-core</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.github.auspis.fluentsql4j</groupId>
-        <artifactId>api</artifactId>
+        <groupId>ch.lazymaple.f4j</groupId>
+        <artifactId>fluent-sql-4j-mysql</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.github.auspis.fluentsql4j</groupId>
-        <artifactId>spi</artifactId>
-        <version>${project.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>io.github.auspis.fluentsql4j</groupId>
-        <artifactId>test-support</artifactId>
-        <version>${project.version}</version>
-        <scope>test</scope>
-      </dependency>
-      <dependency>
-        <groupId>io.github.auspis.fluentsql4j</groupId>
-        <artifactId>plugin-mysql</artifactId>
-        <version>${project.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>io.github.auspis.fluentsql4j</groupId>
-        <artifactId>plugin-postgresql</artifactId>
+        <groupId>ch.lazymaple.f4j</groupId>
+        <artifactId>fluent-sql-4j-postgresql</artifactId>
         <version>${project.version}</version>
       </dependency>
 
-      <dependency>
-        <groupId>org.projectlombok</groupId>
-        <artifactId>lombok</artifactId>
-        <version>${dep.lombok.version}</version>
-      </dependency>
       <dependency>
         <groupId>com.fasterxml.jackson.core</groupId>
         <artifactId>jackson-core</artifactId>
@@ -232,11 +207,6 @@
 
   <dependencies>
     <dependency>
-      <groupId>org.projectlombok</groupId>
-      <artifactId>lombok</artifactId>
-      <scope>provided</scope>
-    </dependency>
-    <dependency>
       <groupId>org.slf4j</groupId>
       <artifactId>slf4j-api</artifactId>
     </dependency>
@@ -256,6 +226,11 @@
     <pluginManagement>
       <plugins>
         <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-jar-plugin</artifactId>
+          <version>${maven.jar.plugin.version}</version>
+        </plugin>
+        <plugin>
           <groupId>org.sonarsource.scanner.maven</groupId>
           <artifactId>sonar-maven-plugin</artifactId>
           <version>${maven.sonar-scanner.plugin.version}</version>
@@ -268,13 +243,6 @@
             <source>${java.version}</source>
             <target>${java.version}</target>
             <release>${java.version}</release>
-            <annotationProcessorPaths>
-              <path>
-                <groupId>org.projectlombok</groupId>
-                <artifactId>lombok</artifactId>
-                <version>${dep.lombok.version}</version>
-              </path>
-            </annotationProcessorPaths>
           </configuration>
         </plugin>
         <plugin>
@@ -499,24 +467,6 @@
 
   <profiles>
     <profile>
-      <id>classpath-strict</id>
-      <build>
-        <plugins>
-          <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-surefire-plugin</artifactId>
-            <version>${maven.surefire.plugin.version}</version>
-            <configuration>
-              <useModulePath>false</useModulePath>
-              <systemPropertyVariables>
-                <fluentsql.classpath.strict>true</fluentsql.classpath.strict>
-              </systemPropertyVariables>
-            </configuration>
-          </plugin>
-        </plugins>
-      </build>
-    </profile>
-    <profile>
       <id>release</id>
       <activation>
         <property>
@@ -547,7 +497,6 @@
             <configuration>
               <doclint>none</doclint>
               <failOnError>false</failOnError>
-              <excludePackageNames>*.helper</excludePackageNames>
             </configuration>
             <executions>
               <execution>
@@ -583,7 +532,6 @@
               <publishingServerId>central</publishingServerId>
               <autoPublish>false</autoPublish>
               <waitUntil>validated</waitUntil>
-              <excludeArtifacts>test-real-deps</excludeArtifacts>
             </configuration>
           </plugin>
         </plugins>

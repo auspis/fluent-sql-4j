@@ -1,22 +1,22 @@
 package e2e;
 
-import static io.github.auspis.fluentsql4j.plugin.builtin.sql2016.StandardSQLDialectPlugin.DIALECT_NAME;
-import static io.github.auspis.fluentsql4j.plugin.builtin.sql2016.StandardSQLDialectPlugin.DIALECT_VERSION;
+import static ch.lazymaple.f4j.sql.plugin.standard.StandardSQLDialectPlugin.DIALECT_NAME;
+import static ch.lazymaple.f4j.sql.plugin.standard.StandardSQLDialectPlugin.DIALECT_VERSION;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
-import io.github.auspis.fluentsql4j.ast.core.expression.scalar.ColumnReference;
-import io.github.auspis.fluentsql4j.ast.visitor.PreparedStatementSpecFactory;
-import io.github.auspis.fluentsql4j.dsl.DSL;
-import io.github.auspis.fluentsql4j.dsl.util.ResultSetUtil;
-import io.github.auspis.fluentsql4j.functional.Result;
-import io.github.auspis.fluentsql4j.hook.build.BuildHookFactory;
-import io.github.auspis.fluentsql4j.plugin.SqlDialectPlugin;
-import io.github.auspis.fluentsql4j.plugin.SqlDialectPluginRegistry;
-import io.github.auspis.fluentsql4j.plugin.SqlDialectResolver;
-import io.github.auspis.fluentsql4j.plugin.builtin.sql2016.StandardSQLDialectPlugin;
-import io.github.auspis.fluentsql4j.test.util.annotation.E2ETest;
-import io.github.auspis.fluentsql4j.test.util.database.TestDatabaseUtil;
+import ch.lazymaple.f4j.sql.Result;
+import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
+import ch.lazymaple.f4j.sql.dsl.DSL;
+import ch.lazymaple.f4j.sql.hook.BuildHookFactory;
+import ch.lazymaple.f4j.sql.plugin.SqlDialectPlugin;
+import ch.lazymaple.f4j.sql.plugin.SqlDialectPluginRegistry;
+import ch.lazymaple.f4j.sql.plugin.SqlDialectResolver;
+import ch.lazymaple.f4j.sql.plugin.standard.StandardSQLDialectPlugin;
+import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
+import ch.lazymaple.f4j.sql.testsupport.ResultSetUtil;
+import ch.lazymaple.f4j.sql.testsupport.TestDatabaseUtil;
+import ch.lazymaple.f4j.sql.testsupport.annotation.E2ETest;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;

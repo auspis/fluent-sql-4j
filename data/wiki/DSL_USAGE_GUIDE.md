@@ -1,6 +1,6 @@
 # DSL Usage Guide
 
-This guide provides comprehensive examples of using the JDSQL DSL to build SQL statements programmatically with type safety and compile-time validation.
+This guide provides comprehensive examples of using the fluent-sql-4j DSL to build SQL statements programmatically with type safety and compile-time validation.
 
 ## Table of Contents
 
@@ -26,8 +26,8 @@ This guide provides comprehensive examples of using the JDSQL DSL to build SQL s
 The DSL provides a fluent API for building SQL statements. Get started by obtaining a DSL instance for your target database:
 
 ```java
-import io.github.auspis.fluentsql4j.dsl.DSL;
-import io.github.auspis.fluentsql4j.dsl.DSLRegistry;
+import ch.lazymaple.f4j.sql.dsl.DSL;
+import ch.lazymaple.f4j.sql.dsl.DSLRegistry;
 
 // Create a registry and get a DSL instance for your database
 DSLRegistry registry = DSLRegistry.createWithServiceLoader();
@@ -644,9 +644,9 @@ PreparedStatement ps = dsl.truncateTable("orders")
 ## MERGE Statements
 
 ```java
-import io.github.auspis.fluentsql4j.dsl.DSL;
-import io.github.auspis.fluentsql4j.dsl.DSLRegistry;
-import io.github.auspis.fluentsql4j.ast.core.expression.scalar.ColumnReference;
+import ch.lazymaple.f4j.sql.dsl.DSL;
+import ch.lazymaple.f4j.sql.dsl.DSLRegistry;
+import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 
 // Get a DSL instance
 DSLRegistry registry = DSLRegistry.createWithServiceLoader();

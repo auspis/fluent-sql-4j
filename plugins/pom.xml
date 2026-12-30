@@ -2,11 +2,11 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <parent>
-    <groupId>io.github.auspis.fluentsql4j</groupId>
-    <artifactId>fluentsql4j-parent</artifactId>
+    <groupId>ch.lazymaple.f4j</groupId>
+    <artifactId>fluent-sql-4j-parent</artifactId>
     <version>1.4.4</version>
   </parent>
-  <artifactId>plugins</artifactId>
+  <artifactId>fluent-sql-4j-plugins</artifactId>
   <packaging>pom</packaging>
   <name>fluent-sql-4j plugins</name>
 

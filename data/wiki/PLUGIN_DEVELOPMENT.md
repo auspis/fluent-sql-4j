@@ -1,6 +1,6 @@
 # Plugin Development Guide
 
-This guide explains how to create custom SQL dialect plugins for JDSQL, extending the DSL to support database-specific features.
+This guide explains how to create custom SQL dialect plugins for fluent-sql-4j, extending the DSL to support database-specific features.
 
 ## Table of Contents
 
@@ -14,7 +14,7 @@ This guide explains how to create custom SQL dialect plugins for JDSQL, extendin
 
 ## Plugin Architecture Overview
 
-The JDSQL plugin system uses Java's ServiceLoader (SPI) mechanism for automatic discovery and registration of SQL dialect plugins.
+The fluent-sql-4j plugin system uses Java's ServiceLoader (SPI) mechanism for automatic discovery and registration of SQL dialect plugins.
 
 ### Architecture Diagram
 
@@ -96,23 +96,21 @@ plugins/
     └── src/
         ├── main/
         │   ├── java/
-        │   │   └── io/github/auspis/fluentsql4j/plugin/builtin/postgresql/
+        │   │   └── ch/lazymaple/f4j/sql/postgresql/
         │   │       ├── PostgreSqlDialectPluginProvider.java
         │   │       ├── PostgreSqlDialectPlugin.java
-        │   │       ├── renderer/
-        │   │       │   ├── PostgreSqlPostgreSqlAstToPreparedStatementSpecVisitorFactory.java
-        │   │       │   └── PostgreSqlCustomFunctionRenderStrategy.java
-        │   │       └── dsl/
-        │   │           └── PostgreSqlDSL.java
+        │   │       ├── PostgreSqlDSL.java
+        │   │       └── render/
+        │   │           └── PostgreSqlCustomFunctionCallPsStrategy.java
         │   └── resources/
         │       └── META-INF/
         │           └── services/
-        │               └── io.github.auspis.fluentsql4j.plugin.SqlDialectPluginProvider
+        │               └── ch.lazymaple.f4j.sql.plugin.SqlDialectPluginProvider
         └── test/
             └── java/
-                └── io/github/auspis/fluentsql4j/plugin/builtin/postgresql/
+                └── ch/lazymaple/f4j/sql/postgresql/
                     ├── PostgreSqlDialectPluginProviderTest.java
-                    └── PostgreSqlCustomFunctionRenderStrategyTest.java
+                    └── PostgreSqlCustomFunctionCallPsStrategyTest.java
 ```
 
 ### Step 2: Implement SqlDialectPluginProvider
@@ -120,13 +118,13 @@ plugins/
 Create the provider that ServiceLoader will discover:
 
 ```java
-package io.github.auspis.fluentsql4j.plugin.builtin.postgresql;
+package ch.lazymaple.f4j.sql.postgresql;
 
-import io.github.auspis.fluentsql4j.ast.visitor.PreparedStatementSpecFactory;
-import io.github.auspis.fluentsql4j.ast.visitor.ps.AstToPreparedStatementSpecVisitor;
-import io.github.auspis.fluentsql4j.plugin.SqlDialectPlugin;
-import io.github.auspis.fluentsql4j.plugin.SqlDialectPluginProvider;
-import io.github.auspis.fluentsql4j.plugin.builtin.postgre.dsl.PostgreSqlDSL;
+import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
+import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
+import ch.lazymaple.f4j.sql.plugin.SqlDialectPlugin;
+import ch.lazymaple.f4j.sql.plugin.SqlDialectPluginProvider;
+import ch.lazymaple.f4j.sql.postgresql.PostgreSqlDSL;
 
 /**
  * Service provider for PostgreSQL dialect plugin.
@@ -157,41 +155,37 @@ public final class PostgreSqlDialectPluginProvider implements SqlDialectPluginPr
 
 Create the ServiceLoader configuration file:
 
-**File**: `src/main/resources/META-INF/services/io.github.auspis.fluentsql4j.plugin.SqlDialectPluginProvider`
+**File**: `src/main/resources/META-INF/services/ch.lazymaple.f4j.sql.plugin.SqlDialectPluginProvider`
 
 ```
-io.github.auspis.fluentsql4j.plugin.builtin.postgresql.PostgreSqlDialectPluginProvider
+ch.lazymaple.f4j.sql.postgresql.PostgreSqlDialectPluginProvider
 ```
 
 **CRITICAL**: File path and content must be exact:
 - Directory: `META-INF/services/`
-- Filename: `io.github.auspis.fluentsql4j.plugin.SqlDialectPluginProvider` (SPI interface FQN)
+- Filename: `ch.lazymaple.f4j.sql.plugin.SqlDialectPluginProvider` (SPI interface FQN)
 - Content: Fully qualified class name of your provider implementation (one per line)
 
 This descriptor enables automatic discovery when your plugin JAR is on the **classpath** (default, Spring Boot, standard enterprise deployments).
 
-**Requirements Summary**:
-- ✅ Steps 3a **and** 3b are **required** for universal compatibility
-- ✅ JPMS (module-path): uses `module-info.java` `provides` directive
-- ✅ Classpath (Spring/enterprise): uses `META-INF/services` descriptor
-- ⚠️ Both must declare the **same provider class**
-- 🛡️ No double-loading risk (Java spec prevents it)
+On the **module path**, a provider in a module with its own `module-info.java` is loaded only if your application
+`requires` that module, or Java is started with `--add-modules`.
 
 ### Step 4: Create Custom Rendering Strategy
 
 Implement dialect-specific SQL rendering for prepared statements:
 
 ```java
-package io.github.auspis.fluentsql4j.plugin.builtin.postgresql.visitor.ps.strategy;
+package ch.lazymaple.f4j.sql.postgresql.render;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
-import io.github.auspis.fluentsql4j.ast.core.expression.function.CustomFunctionCall;
-import io.github.auspis.fluentsql4j.ast.visitor.AstContext;
-import io.github.auspis.fluentsql4j.ast.visitor.ps.AstToPreparedStatementSpecVisitor;
-import io.github.auspis.fluentsql4j.ast.visitor.ps.PreparedStatementSpec;
-import io.github.auspis.fluentsql4j.ast.visitor.ps.strategy.CustomFunctionCallPsStrategy;
+import ch.lazymaple.f4j.sql.ast.function.CustomFunctionCall;
+import ch.lazymaple.f4j.sql.ast.AstContext;
+import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
+import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
+import ch.lazymaple.f4j.sql.render.strategy.CustomFunctionCallPsStrategy;
 
 public class PostgreSqlCustomFunctionCallPsStrategy implements CustomFunctionCallPsStrategy {
 
@@ -247,10 +241,10 @@ public class PostgreSqlCustomFunctionCallPsStrategy implements CustomFunctionCal
 Create dialect-specific DSL extensions:
 
 ```java
-package io.github.auspis.fluentsql4j.plugin.builtin.postgresql.dsl;
+package ch.lazymaple.f4j.sql.postgresql;
 
-import io.github.auspis.fluentsql4j.dsl.DSL;
-import io.github.auspis.fluentsql4j.ast.visitor.PreparedStatementSpecFactory;
+import ch.lazymaple.f4j.sql.dsl.DSL;
+import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
 
 public class PostgreSqlDSL extends DSL {
     
@@ -491,7 +485,7 @@ try {
 - src/META-INF/services/
 
 ✅ CORRECT path:
-- src/main/resources/META-INF/services/io.github.auspis.fluentsql4j.plugin.SqlDialectPluginProvider
+- src/main/resources/META-INF/services/ch.lazymaple.f4j.sql.plugin.SqlDialectPluginProvider
 ```
 
 ### 2. Non-Thread-Safe Strategy
@@ -546,7 +540,7 @@ public class MyStrategy implements CustomFunctionCallPsStrategy {
 com.example.MyProvider  (class doesn't exist or typo)
 
 ✅ File content:
-io.github.auspis.fluentsql4j.plugin.builtin.postgresql.PostgreSqlDialectPluginProvider
+ch.lazymaple.f4j.sql.postgresql.PostgreSqlDialectPluginProvider
 (fully qualified, correct class name)
 ```
 
@@ -716,7 +710,7 @@ See the MySQL plugin implementation as a reference:
 
 ## See Also
 
-- [DSL Usage Guide](DSL_USAGE_GUIDE.md) - Examples of using the JDSQL DSL
+- [DSL Usage Guide](DSL_USAGE_GUIDE.md) - Examples of using the fluent-sql-4j DSL
 - [Developer Guide](DEVELOPER_GUIDE.md) - Testing and development workflow
 - [core README](../../core/README.md) - Core architecture and AST
 

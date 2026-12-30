@@ -1,0 +1,28 @@
+package ch.lazymaple.f4j.sql.ast.function;
+
+import ch.lazymaple.f4j.sql.ast.AstContext;
+import ch.lazymaple.f4j.sql.ast.Visitor;
+import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Stream;
+
+public record Concat(String separator, List<ScalarExpression> stringExpressions) implements FunctionCall {
+
+    public Concat(List<ScalarExpression> list) {
+        this("", Collections.unmodifiableList(list));
+    }
+
+    public static Concat concat(ScalarExpression... expressions) {
+        return new Concat(Stream.of(expressions).toList());
+    }
+
+    public static Concat concatWithSeparator(String separator, ScalarExpression... expressions) {
+        return new Concat(separator, Stream.of(expressions).toList());
+    }
+
+    @Override
+    public <T> T accept(Visitor<T> visitor, AstContext ctx) {
+        return visitor.visit(this, ctx);
+    }
+}

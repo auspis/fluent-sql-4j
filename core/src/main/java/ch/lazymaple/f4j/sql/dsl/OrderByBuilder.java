@@ -1,0 +1,177 @@
+package ch.lazymaple.f4j.sql.dsl;
+
+import ch.lazymaple.f4j.sql.ast.expression.ColumnReferenceUtil;
+import ch.lazymaple.f4j.sql.ast.query.OrderBy;
+import ch.lazymaple.f4j.sql.ast.query.Sorting;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Fluent builder for ORDER BY clauses with support for both single-table and multi-table contexts.
+ *
+ * <p>Supports explicit table aliases for multi-table queries (JOINs) and simple column names
+ * for single-table queries. Each column can be sorted in ascending or descending order.
+ *
+ * <p>The order of method calls determines the SQL ORDER BY column order, which is semantically
+ * significant in SQL.
+ *
+ * <p>Example usage:
+ * <pre>{@code
+ * dsl.select()
+ *     .column("u", "name")
+ *     .column("o", "total")
+ *     .from("users").as("u")
+ *     .innerJoin("orders").as("o").on("u", "id", "o", "user_id")
+ *     .orderBy()
+ *         .asc("u", "name")        // First sort: users.name ascending
+ *         .desc("o", "total")      // Then sort: orders.total descending
+ *     .build(connection);
+ * }</pre>
+ */
+public class OrderByBuilder implements StatementBuilder {
+    private final SelectBuilder parent;
+    private final List<Sorting> sortings;
+
+    OrderByBuilder(SelectBuilder parent) {
+        this.parent = parent;
+        this.sortings = new ArrayList<>();
+    }
+
+    /**
+     * Add a column from the base table to the ORDER BY clause in ascending order.
+     *
+     * @param column the column name (simple name, no table qualifier)
+     * @return this builder for method chaining
+     * @throws IllegalArgumentException if column is null, empty, or contains dot notation
+     */
+    public OrderByBuilder asc(String column) {
+        if (column == null || column.trim().isEmpty()) {
+            throw new IllegalArgumentException("ORDER BY column cannot be null or empty");
+        }
+        if (column.contains(".")) {
+            throw new IllegalArgumentException("ORDER BY column must not contain dot notation. "
+                    + "Use asc(alias, column) for qualified references: '"
+                    + column
+                    + "'");
+        }
+        sortings.add(Sorting.asc(ColumnReferenceUtil.createWithTableReference(parent.getTableReference(), column)));
+        return this;
+    }
+
+    /**
+     * Add a column with explicit table alias to the ORDER BY clause in ascending order.
+     *
+     * <p>Use this for multi-table queries where you need to specify which table the column belongs to.
+     *
+     * @param alias the table alias
+     * @param column the column name
+     * @return this builder for method chaining
+     * @throws IllegalArgumentException if alias or column is null, empty, or contains dot notation
+     */
+    public OrderByBuilder asc(String alias, String column) {
+        sortings.add(Sorting.asc(ColumnReferenceUtil.createValidated(alias, column)));
+        return this;
+    }
+
+    /**
+     * Add a column from the base table to the ORDER BY clause in descending order.
+     *
+     * @param column the column name (simple name, no table qualifier)
+     * @return this builder for method chaining
+     * @throws IllegalArgumentException if column is null, empty, or contains dot notation
+     */
+    public OrderByBuilder desc(String column) {
+        if (column == null || column.trim().isEmpty()) {
+            throw new IllegalArgumentException("ORDER BY column cannot be null or empty");
+        }
+        if (column.contains(".")) {
+            throw new IllegalArgumentException("ORDER BY column must not contain dot notation. "
+                    + "Use desc(alias, column) for qualified references: '"
+                    + column
+                    + "'");
+        }
+        sortings.add(Sorting.desc(ColumnReferenceUtil.createWithTableReference(parent.getTableReference(), column)));
+        return this;
+    }
+
+    /**
+     * Add a column with explicit table alias to the ORDER BY clause in descending order.
+     *
+     * <p>Use this for multi-table queries where you need to specify which table the column belongs to.
+     *
+     * @param alias the table alias
+     * @param column the column name
+     * @return this builder for method chaining
+     * @throws IllegalArgumentException if alias or column is null, empty, or contains dot notation
+     */
+    public OrderByBuilder desc(String alias, String column) {
+        sortings.add(Sorting.desc(ColumnReferenceUtil.createValidated(alias, column)));
+        return this;
+    }
+
+    /**
+     * Complete the ORDER BY clause and return to the parent SelectBuilder.
+     *
+     * <p>Internal method - use delegation methods (fetch, offset, build(Connection)) for fluent API.
+     *
+     * @return the parent SelectBuilder for continued query building
+     * @throws IllegalStateException if no sortings were added
+     */
+    SelectBuilder build() {
+        if (sortings.isEmpty()) {
+            throw new IllegalStateException("ORDER BY must contain at least one sorting column");
+        }
+        return parent.updateOrderBy(OrderBy.of(sortings.toArray(new Sorting[0])));
+    }
+
+    /**
+     * Complete the ORDER BY clause and build the prepared statement with parameters bound.
+     *
+     * <p>This is a convenience method that chains both {@link #build()} (which completes the
+     * ORDER BY clause and returns the parent SelectBuilder) and
+     * {@link SelectBuilder#build(Connection)} (the terminal operation that creates the
+     * PreparedStatement). This allows direct statement creation from the ORDER BY builder
+     * without explicit intermediate steps.
+     *
+     * @param connection the database connection used to create the PreparedStatement
+     * @return a PreparedStatement with all parameters bound
+     * @throws SQLException if an error occurs while creating the PreparedStatement
+     * @throws IllegalStateException if no sortings were added
+     */
+    public java.sql.PreparedStatement build(java.sql.Connection connection) throws java.sql.SQLException {
+        return build().build(connection);
+    }
+
+    /**
+     * Alias for {@link #build()} to maintain fluent method chaining.
+     *
+     * @return the parent SelectBuilder
+     */
+    public SelectBuilder fetch(long rows) {
+        return build().fetch(rows);
+    }
+
+    /**
+     * Alias for {@link #build()} to maintain fluent method chaining.
+     *
+     * @return the parent SelectBuilder
+     */
+    public SelectBuilder offset(long offset) {
+        return build().offset(offset);
+    }
+
+    /**
+     * Commits the ORDER BY clause and returns the parent {@link SelectBuilder}
+     * for further chaining (e.g. adding FETCH / OFFSET later, or building directly).
+     *
+     * <p>Use this method when you need to continue configuring the SELECT query
+     * after specifying ORDER BY columns, without immediately adding FETCH or OFFSET.
+     *
+     * @return the parent SelectBuilder with ORDER BY applied
+     */
+    public SelectBuilder done() {
+        return build();
+    }
+}

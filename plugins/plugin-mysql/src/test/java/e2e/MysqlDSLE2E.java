@@ -2,17 +2,17 @@ package e2e;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.github.auspis.fluentsql4j.ast.core.expression.scalar.ColumnReference;
-import io.github.auspis.fluentsql4j.dsl.DSL;
-import io.github.auspis.fluentsql4j.dsl.DSLRegistry;
-import io.github.auspis.fluentsql4j.dsl.select.OrderByBuilder;
-import io.github.auspis.fluentsql4j.dsl.util.ResultSetUtil;
-import io.github.auspis.fluentsql4j.dsl.util.ResultSetUtil.RowMapper;
-import io.github.auspis.fluentsql4j.functional.Result;
-import io.github.auspis.fluentsql4j.plugin.builtin.mysql.MysqlDialectPlugin;
-import io.github.auspis.fluentsql4j.plugin.builtin.mysql.dsl.MysqlDSL;
-import io.github.auspis.fluentsql4j.test.util.annotation.E2ETest;
-import io.github.auspis.fluentsql4j.test.util.database.TestDatabaseUtil;
+import ch.lazymaple.f4j.sql.Result;
+import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
+import ch.lazymaple.f4j.sql.dsl.DSL;
+import ch.lazymaple.f4j.sql.dsl.DSLRegistry;
+import ch.lazymaple.f4j.sql.dsl.OrderByBuilder;
+import ch.lazymaple.f4j.sql.mysql.MysqlDSL;
+import ch.lazymaple.f4j.sql.mysql.MysqlDialectPlugin;
+import ch.lazymaple.f4j.sql.testsupport.ResultSetUtil;
+import ch.lazymaple.f4j.sql.testsupport.ResultSetUtil.RowMapper;
+import ch.lazymaple.f4j.sql.testsupport.TestDatabaseUtil;
+import ch.lazymaple.f4j.sql.testsupport.annotation.E2ETest;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;

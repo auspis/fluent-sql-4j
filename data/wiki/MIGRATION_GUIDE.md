@@ -1,0 +1,136 @@
+# Migrating from 1.4.4 to 2.0.0
+
+2.0.0 is a new start: coordinates, packages and configuration names change, and the old names are not kept as
+aliases. The way you write queries does not change.
+
+## 1. Dependencies
+
+The groupId goes from `io.github.auspis.fluentsql4j` to `ch.lazymaple.f4j`.
+
+|    1.4.4 artifactId    |           2.0.0 artifactId            |
+|------------------------|---------------------------------------|
+| `api`, `core` or `spi` | `fluent-sql-4j-core`                  |
+| `plugin-mysql`         | `fluent-sql-4j-mysql`                 |
+| `plugin-postgresql`    | `fluent-sql-4j-postgresql`            |
+| `test-support`         | `fluent-sql-4j-core`, type `test-jar` |
+
+```xml
+<dependency>
+  <groupId>ch.lazymaple.f4j</groupId>
+  <artifactId>fluent-sql-4j-core</artifactId>
+  <version>2.0.0</version>
+</dependency>
+```
+
+The test helpers are now the test JAR of the library. It does not bring in JUnit, AssertJ, Mockito or Jackson
+(`jackson-databind`, used by `JsonAssert`): declare the ones you use.
+
+```xml
+<dependency>
+  <groupId>ch.lazymaple.f4j</groupId>
+  <artifactId>fluent-sql-4j-core</artifactId>
+  <version>2.0.0</version>
+  <type>test-jar</type>
+  <scope>test</scope>
+</dependency>
+```
+
+## 2. Packages and classes
+
+The root package goes from `io.github.auspis.fluentsql4j` to `ch.lazymaple.f4j.sql`, and the classes below it are
+reorganized. Class names do not change. In the table, packages are relative to the root and `*` stands for the
+package and its subpackages.
+
+|                               1.4.4                                |          2.0.0           |
+|--------------------------------------------------------------------|--------------------------|
+| `functional`                                                       | the root package         |
+| `dsl.*`, except the two utilities below                            | `dsl`                    |
+| `ast.core.clause`, `ast.core.statement`, `ast.core.identifier`     | `ast`                    |
+| `ast.visitor`: `Visitor`, `Visitable`, `AstContext`                | `ast`                    |
+| `ast.core.expression`, `...expression.scalar`, `...expression.set` | `ast.expression`         |
+| `dsl.util.ColumnReferenceUtil`                                     | `ast.expression`         |
+| `ast.core.expression.aggregate`, `...function.*`, `...window`      | `ast.function`           |
+| `ast.core.predicate`                                               | `ast.predicate`          |
+| `ast.dql.*`                                                        | `ast.query`              |
+| `ast.dml.*`                                                        | `ast.dml`                |
+| `ast.ddl.*`                                                        | `ast.ddl`                |
+| the other classes of `ast.visitor`, and `ast.visitor.ps`           | `render`                 |
+| `ast.visitor.ps.strategy`                                          | `render.strategy`        |
+| `plugin.builtin.sql2016.ast.visitor.ps.strategy`                   | `render.standard`        |
+| `plugin.builtin.sql2016.data`                                      | `render.standard`        |
+| `plugin.builtin.sql2016`                                           | `plugin.standard`        |
+| `hook.build.*`                                                     | `hook`                   |
+| `plugin.builtin.mysql`, `...mysql.dsl.*`                           | `mysql`                  |
+| `plugin.builtin.mysql.ast.visitor.ps.strategy.*`, `...mysql.data`  | `mysql.render`           |
+| `plugin.builtin.postgre`, `...postgre.dsl`                         | `postgresql`             |
+| `plugin.builtin.postgre.ast.visitor.ps.strategy`, `...data`        | `postgresql.render`      |
+| `test.util.annotation`                                             | `testsupport.annotation` |
+| the rest of `test.*`, and `dsl.util.ResultSetUtil`                 | `testsupport`            |
+
+As many packages are split or merged, the quickest way is to delete the old imports and let your IDE add the new
+ones. Logger names follow the packages: update your logging configuration too.
+
+Some types are no longer public:
+
+- the builders are created through `DSL` (`dsl.select(...)`, `dsl.insertInto(...)`), not with `new`; only
+  `SelectBuilder(PreparedStatementSpecFactory, Select)` is still public. Only `SelectBuilder` and
+  `SelectProjectionBuilder` can still be extended: `MysqlSelectProjectionBuilder`, for example, cannot;
+- `PsUtil`, `LiteralUtil`, `SelectClauseHelper` and `SemVerUtil` are internal;
+- `ResultSetUtil` is now part of the test helpers, in the test JAR.
+
+`SelectStatement` and `MergeStatement` are now records: their accessors lose the `get` prefix (`select()` instead
+of `getSelect()`).
+
+The library no longer uses Lombok. `builder()` works as before, but the builder type of
+`AstToPreparedStatementSpecVisitor` is now its nested `Builder` class. `LoggingBuildHook.canEqual` and the
+`toString()` of the builders, which Lombok generated, are gone.
+
+## 3. Your own plugins and build hooks
+
+Rename the provider files in `META-INF/services`, and the class names they contain:
+
+|                             1.4.4                              |                         2.0.0                          |
+|----------------------------------------------------------------|--------------------------------------------------------|
+| `io.github.auspis.fluentsql4j.plugin.SqlDialectPluginProvider` | `ch.lazymaple.f4j.sql.plugin.SqlDialectPluginProvider` |
+| `io.github.auspis.fluentsql4j.hook.build.BuildHookProvider`    | `ch.lazymaple.f4j.sql.hook.BuildHookProvider`          |
+
+If you registered a provider only with `provides` in `module-info.java`, add its file in `META-INF/services` when
+your JAR is used on the classpath.
+
+## 4. System properties
+
+|                1.4.4                 |              2.0.0               |
+|--------------------------------------|----------------------------------|
+| `fluentsql.hooks.build.*`            | `f4j.sql.hooks.build.*`          |
+| `fluentsql4j.test.database.password` | `f4j.sql.test.database.password` |
+
+The id of the logging build hook provider changes in the same way, to `f4j.sql.hooks.build.logging`.
+
+An old property is ignored without any warning.
+
+## 5. Module path
+
+The JARs have no module descriptor any more. Each one is an automatic module:
+
+|                        1.4.4                        |               2.0.0               |
+|-----------------------------------------------------|-----------------------------------|
+| `io.github.auspis.fluentsql4j.api`, `.core`, `.spi` | `ch.lazymaple.f4j.sql`            |
+| `io.github.auspis.fluentsql4j.plugin.mysql`         | `ch.lazymaple.f4j.sql.mysql`      |
+| `io.github.auspis.fluentsql4j.plugin.postgresql`    | `ch.lazymaple.f4j.sql.postgresql` |
+
+An automatic module declares no dependencies, so your module declares what the library needs at run time:
+
+```java
+module com.example.app {
+    requires ch.lazymaple.f4j.sql;
+    requires java.sql;
+    requires org.slf4j;
+}
+```
+
+The library cannot declare which services it uses any more. A provider in a module with its own `module-info.java`
+is therefore not loaded just because it is on the module path, and nothing warns you: add
+`requires com.example.dialect;` to your module, or start Java with `--add-modules com.example.dialect`. The MySQL
+and PostgreSQL plugins need neither.
+
+On the classpath nothing changes.

@@ -1,6 +1,6 @@
-# JDSQL MySQL Plugin
+# fluent-sql-4j MySQL Plugin
 
-Dialect plugin providing MySQL-specific functionality for the JDSQL SQL builder.
+Dialect plugin providing MySQL-specific functionality for the fluent-sql-4j SQL builder.
 
 ## Supported Versions
 
@@ -12,9 +12,9 @@ Add the dependency to your `pom.xml`:
 
 ```xml
 <dependency>
-    <groupId>io.github.auspis.fluentsql4j</groupId>
-    <artifactId>plugin-mysql</artifactId>
-    <version>${fluentsql4j.version}</version>
+    <groupId>ch.lazymaple.f4j</groupId>
+    <artifactId>fluent-sql-4j-mysql</artifactId>
+    <version>${fluent-sql-4j.version}</version>
 </dependency>
 ```
 
@@ -25,8 +25,8 @@ The plugin is automatically discovered via Java ServiceLoader.
 ### Getting the MySQL DSL
 
 ```java
-import io.github.auspis.fluentsql4j.dsl.DSLRegistry;
-import io.github.auspis.fluentsql4j.plugin.builtin.mysql.dsl.MysqlDSL;
+import ch.lazymaple.f4j.sql.dsl.DSLRegistry;
+import ch.lazymaple.f4j.sql.mysql.MysqlDSL;
 
 DSLRegistry registry = DSLRegistry.createWithServiceLoader();
 MysqlDSL mysql = registry.dslFor("mysql", "8.0.35", MysqlDSL.class).orElseThrow();

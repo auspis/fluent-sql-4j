@@ -1,15 +1,15 @@
 package integration.dsl;
 
-import static io.github.auspis.fluentsql4j.test.JsonAssert.assertThatJson;
+import static ch.lazymaple.f4j.sql.testsupport.JsonAssert.assertThatJson;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
-import io.github.auspis.fluentsql4j.dsl.DSL;
-import io.github.auspis.fluentsql4j.dsl.select.SelectBuilder;
-import io.github.auspis.fluentsql4j.dsl.util.ResultSetUtil;
-import io.github.auspis.fluentsql4j.plugin.util.StandardSqlUtil;
-import io.github.auspis.fluentsql4j.test.util.annotation.IntegrationTest;
-import io.github.auspis.fluentsql4j.test.util.database.TestDatabaseUtil;
+import ch.lazymaple.f4j.sql.dsl.DSL;
+import ch.lazymaple.f4j.sql.dsl.SelectBuilder;
+import ch.lazymaple.f4j.sql.plugin.StandardSqlUtil;
+import ch.lazymaple.f4j.sql.testsupport.ResultSetUtil;
+import ch.lazymaple.f4j.sql.testsupport.TestDatabaseUtil;
+import ch.lazymaple.f4j.sql.testsupport.annotation.IntegrationTest;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;

@@ -1,8 +1,18 @@
 # Notes
 
-Wrong information still to fix. A point that is done is deleted.
+What is still to do. A point that is done is deleted.
 
-## `data/wiki/DEVELOPER_GUIDE.md`
+## Before releasing 2.0.0
+
+- Maven relocation: for each published artifact of `io.github.auspis.fluentsql4j` that users depend on (`core`,
+  `api`, `spi`, `test-support`, `plugin-mysql`, `plugin-postgresql`), publish a relocation POM, version 2.0.0,
+  that points to the new coordinates under `ch.lazymaple.f4j` (`test-support` points to `fluent-sql-4j-core`, whose test
+  JAR has the helpers). The old namespace belongs to the old Maven Central
+  account: publishing them needs its token, the new artifacts need that of the new account.
+
+## Wrong information
+
+### `data/wiki/DEVELOPER_GUIDE.md`
 
 - "CI CD Pipeline" describes three stages, while `.github/workflows/ci.yml` runs all the tests with one
   `./mvnw verify`.
@@ -10,15 +20,9 @@ Wrong information still to fix. A point that is done is deleted.
 - The table of the test categories names `AstToPreparedStatementSpecVisitorTest` as the end-to-end example: it
   is an integration test (the end-to-end one is `StandardSQLDialectPluginE2E`). It also names
   `MysqlDialectPluginIntegrationTest`, which does not exist.
-- A commented command runs `StrictSpiDiscoveryClasspathTest`, which does not exist.
 - The integration test example calls `TestDatabaseUtil.createH2Connection()`, which does not exist.
 
-## Old project name
-
-- `JDSQL` is still in `data/wiki/DEVELOPER_GUIDE.md`, `DSL_USAGE_GUIDE.md`, `PLUGIN_DEVELOPMENT.md` and in
-  `plugins/plugin-mysql/README.md`.
-
-## Examples that do not compile
+### Examples that do not compile
 
 - `build()` without a `Connection`: Javadoc of `DSLRegistry` and `SqlDialectPlugin`,
   `data/wiki/PLUGIN_DEVELOPMENT.md`.
@@ -26,7 +30,7 @@ Wrong information still to fix. A point that is done is deleted.
   `StandardSQLDialectPluginProvider` and `MysqlDialectPluginProvider`, and of the two
   `StandardSQLDialectPlugin` integration and end-to-end tests.
 
-## Language
+### Language
 
 - `core/data/COMPONENT_TEST_REFACTORING_GUIDE.md` is in Italian: project documentation is in English.
 

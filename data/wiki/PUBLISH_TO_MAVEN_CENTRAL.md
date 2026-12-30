@@ -6,13 +6,14 @@ As of June 30, 2025, OSSRH (Sonatype Open Source Repository Hosting) has reached
 
 ### 1. Generate a Central Portal User Token
 
-1. Log in to [Central Portal](https://central.sonatype.com/) with your OSSRH credentials (same account)
+1. Log in to [Central Portal](https://central.sonatype.com/) with the account that owns the `ch.lazymaple.f4j` namespace
 2. Go to "View Account" → "Generate User Token"
 3. Save the token username and password
 
 ### 2. Set Repository Secrets in GitHub
 
-Set these secrets in *Settings → Secrets and variables → Actions*:
+Set these secrets in *Settings → Secrets and variables → Actions*. The token must be of the account that owns the
+namespace: replace the old secrets before tagging 2.0.0.
 
 - `CENTRAL_TOKEN_USERNAME` - User token username from step 1
 - `CENTRAL_TOKEN_PASSWORD` - User token password from step 1
@@ -86,14 +87,9 @@ Optional: run a build/verify in CI before creating the release tag.
 
 The release publishes these modules and attached artifacts:
 
-- `core`: main JAR, `-sources.jar`, `-javadoc.jar`, module POM, and GPG signature (`.asc`).
-- `api`: main JAR, `-sources.jar`, `-javadoc.jar`, module POM, and GPG signature (`.asc`).
-- `spi`: main JAR, `-sources.jar`, `-javadoc.jar`, module POM, and GPG signature (`.asc`).
-- `test-support`: main JAR, `-sources.jar`, `-javadoc.jar`, module POM, and GPG signature (`.asc`).
-- `plugin-mysql`: main JAR, `-sources.jar`, `-javadoc.jar`, module POM, and GPG signature (`.asc`).
-- `plugin-postgresql`: main JAR, `-sources.jar`, `-javadoc.jar`, module POM, and GPG signature (`.asc`).
-
-`test-real-deps` is built in the reactor but excluded from the published bundle via `<excludeArtifacts>` in the `central-publishing-maven-plugin`. It is reserved for tests that require concrete runtime dependencies we do not want in the production module graph or published artifacts.
+- `fluent-sql-4j-core`: main JAR, `-sources.jar`, `-javadoc.jar`, `-tests.jar` (the test helpers), module POM, and GPG signature (`.asc`).
+- `fluent-sql-4j-mysql`: main JAR, `-sources.jar`, `-javadoc.jar`, module POM, and GPG signature (`.asc`).
+- `fluent-sql-4j-postgresql`: main JAR, `-sources.jar`, `-javadoc.jar`, module POM, and GPG signature (`.asc`).
 
 **Why `packaging = pom` modules publish only a POM**
 
@@ -109,18 +105,16 @@ You can verify this locally:
 ./mvnw -P release -DskipTests clean install
 
 # Check module target artifacts (replace '1.0' with the actual version if different)
-ls -l api/target/api-*.jar api/target/api-*-sources.jar api/target/api-*-javadoc.jar
-ls -l spi/target/spi-*.jar spi/target/spi-*-sources.jar spi/target/spi-*-javadoc.jar
-ls -l test-support/target/test-support-*.jar
-ls -l plugins/plugin-mysql/target/plugin-mysql-*.jar plugins/plugin-postgresql/target/plugin-postgresql-*.jar
+ls -l core/target/fluent-sql-4j-core-*.jar
+ls -l plugins/plugin-mysql/target/fluent-sql-4j-mysql-*.jar plugins/plugin-postgresql/target/fluent-sql-4j-postgresql-*.jar
 
 # After 'install' verify local repository coordinates
-ls -l ~/.m2/repository/io/github/auspis/fluentsql4j/api/* ~/.m2/repository/io/github/auspis/fluentsql4j/spi/*
+ls -l ~/.m2/repository/ch/lazymaple/f4j/fluent-sql-4j-core/*
 
 # Verify packaging=pom modules produce a POM and no JAR
-ls -l plugins/target/plugins-*.pom
-test -f plugins/target/plugins-1.0.pom && echo "plugins POM present" || echo "plugins POM missing"
-test -f plugins/target/plugins-1.0.jar && echo "unexpected JAR for plugins" || echo "no JAR for plugins (expected)"
+ls -l plugins/target/fluent-sql-4j-plugins-*.pom
+test -f plugins/target/fluent-sql-4j-plugins-1.0.pom && echo "plugins POM present" || echo "plugins POM missing"
+test -f plugins/target/fluent-sql-4j-plugins-1.0.jar && echo "unexpected JAR for plugins" || echo "no JAR for plugins (expected)"
 ```
 
 **Notes**

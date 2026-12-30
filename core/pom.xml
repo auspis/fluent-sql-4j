@@ -2,19 +2,14 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <parent>
-    <groupId>io.github.auspis.fluentsql4j</groupId>
-    <artifactId>fluentsql4j-parent</artifactId>
+    <groupId>ch.lazymaple.f4j</groupId>
+    <artifactId>fluent-sql-4j-parent</artifactId>
     <version>1.4.4</version>
   </parent>
-  <artifactId>core</artifactId>
+  <artifactId>fluent-sql-4j-core</artifactId>
   <name>fluent-sql-4j core</name>
 
   <dependencies>
-    <dependency>
-      <groupId>io.github.auspis.fluentsql4j</groupId>
-      <artifactId>test-support</artifactId>
-      <scope>test</scope>
-    </dependency>
     <dependency>
       <groupId>org.semver4j</groupId>
       <artifactId>semver4j</artifactId>
@@ -60,6 +55,16 @@
       <artifactId>postgresql</artifactId>
       <scope>test</scope>
     </dependency>
+    <dependency>
+      <groupId>ch.qos.logback</groupId>
+      <artifactId>logback-classic</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.mockito</groupId>
+      <artifactId>mockito-core</artifactId>
+      <scope>test</scope>
+    </dependency>
     <!-- JSON support for test data -->
     <dependency>
       <groupId>com.fasterxml.jackson.core</groupId>
@@ -67,4 +72,47 @@
       <scope>test</scope>
     </dependency>
   </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>default-jar</id>
+            <configuration>
+              <archive>
+                <manifestEntries>
+                  <Automatic-Module-Name>ch.lazymaple.f4j.sql</Automatic-Module-Name>
+                </manifestEntries>
+              </archive>
+            </configuration>
+          </execution>
+          <execution>
+            <!-- the shared support of the tests, for the tests of the plugins -->
+            <id>package-testsupport</id>
+            <goals>
+              <goal>test-jar</goal>
+            </goals>
+            <configuration>
+              <!-- packaged also with maven.test.skip, or the build of the plugins does not find it -->
+              <skip>false</skip>
+              <includes>
+                <include>ch/lazymaple/f4j/sql/testsupport/**</include>
+              </includes>
+              <!-- the tests of the helpers; the annotations, such as E2ETest, are in testsupport/annotation -->
+              <excludes>
+                <exclude>ch/lazymaple/f4j/sql/testsupport/*Test.class</exclude>
+              </excludes>
+              <archive>
+                <manifestEntries>
+                  <Automatic-Module-Name>ch.lazymaple.f4j.sql.testsupport</Automatic-Module-Name>
+                </manifestEntries>
+              </archive>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
 </project>

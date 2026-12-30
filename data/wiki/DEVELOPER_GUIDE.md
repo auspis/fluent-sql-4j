@@ -1,6 +1,6 @@
 # Developer Guide
 
-This guide covers the development workflow, testing strategies, code coverage, and maintenance tasks for JDSQL.
+This guide covers the development workflow, testing strategies, code coverage, and maintenance tasks for fluent-sql-4j.
 
 ## Table of Contents
 
@@ -50,7 +50,7 @@ DSLRegistry registry = DSLRegistry.createWithServiceLoader();
 DSL dsl = registry.dslFor("mysql", "8.0.35").orElseThrow();
 ```
 
-This project uses a structured approach to test execution with standard test categories organized within the `core` module. The only exception is `test-real-deps`, a test-only module reserved for tests that require concrete runtime dependencies intentionally excluded from the production module graph and published artifacts.
+This project uses a structured approach to test execution with standard test categories organized within the `core` module.
 
 ### Test Categories
 
@@ -69,13 +69,11 @@ All standard tests are consolidated within the `core` module with the following 
 
 ```
 core/src/test/java/
-├── io/github/auspis/fluentsql4j/                    # Unit tests (~200)
-├── io/github/auspis/fluentsql4j/dsl/*ComponentTest  # Component tests (~50)
+├── ch/lazymaple/f4j/sql/                    # Unit tests (~200)
+├── ch/lazymaple/f4j/sql/dsl/*ComponentTest  # Component tests (~50)
 ├── integration/                           # Integration tests (~20)
 └── e2e/system/                            # E2E tests (~3)
 ```
-
-`test-real-deps/` is reserved for realistic tests that need concrete runtime backends not wanted in published production modules.
 
 ### Basic Commands
 
@@ -88,9 +86,6 @@ core/src/test/java/
 
 # Run tests with dependencies
 ./mvnw clean verify -am -pl core
-
-# Run realistic backend tests kept outside core
-./mvnw test -pl test-real-deps -am
 ```
 
 ### Selective Test Execution
@@ -113,12 +108,6 @@ core/src/test/java/
 
 # Run integration + e2e (skip unit + component)
 ./mvnw verify -am -pl core -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false
-
-# Verify SPI discovery on classpath across all modules (strict test, disables module-path)
-./mvnw test -Pclasspath-strict -Dsurefire.failIfNoSpecifiedTests=false
-
-# (Optional) Run only the strict SPI check test under classpath-strict
-# ./mvnw test -Pclasspath-strict -Dtest=StrictSpiDiscoveryClasspathTest
 ```
 
 `-Dgroups` does not filter the integration and e2e tests, whose groups the POM sets through `test.groups.slow`;
@@ -175,7 +164,7 @@ class SelectDSLComponentTest {
     @Test
     void shouldGenerateCorrectSQL() throws SQLException {
         // Test DSL API with mocked JDBC (real components, mocked database)
-        PreparedStatement result = new SelectBuilder(specFactory, "id", "name")
+        PreparedStatement result = new DSL(specFactory).select("id", "name")
                 .from("users")
                 .where()
                 .column("age")
@@ -224,7 +213,7 @@ class AstToPreparedStatementSpecVisitorE2E {
 
 ### Test Annotations
 
-Custom test annotations are located in `io.github.auspis.fluentsql4j.test.util.annotation`:
+Custom test annotations are located in `ch.lazymaple.f4j.sql.testsupport.annotation`:
 
 - `@ComponentTest` - Marks component tests (tagged with `component`)
 - `@IntegrationTest` - Marks integration tests (tagged with `integration`)
@@ -341,6 +330,6 @@ This script displays available updates for all Maven plugins.
 
 ## See Also
 
-- [DSL Usage Guide](DSL_USAGE_GUIDE.md) - Examples of using the JDSQL DSL
+- [DSL Usage Guide](DSL_USAGE_GUIDE.md) - Examples of using the fluent-sql-4j DSL
 - [Plugin Development Guide](PLUGIN_DEVELOPMENT.md) - Creating custom dialect plugins
 

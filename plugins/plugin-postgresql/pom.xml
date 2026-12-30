@@ -2,22 +2,24 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <parent>
-    <groupId>io.github.auspis.fluentsql4j</groupId>
-    <artifactId>plugins</artifactId>
+    <groupId>ch.lazymaple.f4j</groupId>
+    <artifactId>fluent-sql-4j-plugins</artifactId>
     <version>1.4.4</version>
   </parent>
-  <artifactId>plugin-postgresql</artifactId>
+  <artifactId>fluent-sql-4j-postgresql</artifactId>
   <name>fluent-sql-4j PostgreSQL DSL plugin</name>
   <description>PostgreSQL DSL plugin</description>
 
   <dependencies>
     <dependency>
-      <groupId>io.github.auspis.fluentsql4j</groupId>
-      <artifactId>spi</artifactId>
+      <groupId>ch.lazymaple.f4j</groupId>
+      <artifactId>fluent-sql-4j-core</artifactId>
     </dependency>
     <dependency>
-      <groupId>io.github.auspis.fluentsql4j</groupId>
-      <artifactId>test-support</artifactId>
+      <groupId>ch.lazymaple.f4j</groupId>
+      <artifactId>fluent-sql-4j-core</artifactId>
+      <version>${project.version}</version>
+      <type>test-jar</type>
       <scope>test</scope>
     </dependency>
     <dependency>
@@ -49,4 +51,19 @@
       <scope>test</scope>
     </dependency>
   </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <configuration>
+          <archive>
+            <manifestEntries>
+              <Automatic-Module-Name>ch.lazymaple.f4j.sql.postgresql</Automatic-Module-Name>
+            </manifestEntries>
+          </archive>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
 </project>
