@@ -10,6 +10,11 @@ What is still to do. A point that is done is deleted.
   JAR has the helpers). The old namespace belongs to the old Maven Central
   account: publishing them needs its token, the new artifacts need that of the new account.
 
+## After merging main-v2 into main
+
+- Remove `main-v2` from the triggers of `.github/workflows/ci.yml` and the "Integration branch of 2.0.0" section of
+  `AGENTS.md`, then delete the branch.
+
 ## Wrong information
 
 ### `data/wiki/DEVELOPER_GUIDE.md`

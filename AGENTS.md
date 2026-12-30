@@ -4,6 +4,15 @@
 with pluggable SQL dialects. It is a multi-module Maven project on Java 21. Always use the Maven wrapper
 (`./mvnw`) from the repository root.
 
+## Integration branch of 2.0.0
+
+Until 2.0.0 is ready, `main-v2` takes the place of `main`: each branch starts from it and is merged back into it.
+A fix made on `main` is brought into `main-v2` right away. When 2.0.0 is ready, `main` is advanced to `main-v2`
+without squashing its commits.
+
+Once `main-v2` is merged into `main`, remove this section, and `main-v2` from the triggers of
+`.github/workflows/ci.yml`.
+
 ## Modules
 
 |            Module            |                              Role                              |
