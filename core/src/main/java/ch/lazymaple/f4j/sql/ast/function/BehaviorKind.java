@@ -1,5 +1,7 @@
 package ch.lazymaple.f4j.sql.ast.function;
 
+import ch.lazymaple.f4j.sql.ast.SqlSyntax;
+
 /**
  * Represents the behavior options for JSON functions when handling empty or error conditions.
  * <p>
@@ -15,7 +17,7 @@ package ch.lazymaple.f4j.sql.ast.function;
  *
  * @since 1.0
  */
-public enum BehaviorKind {
+public enum BehaviorKind implements SqlSyntax {
     /**
      * Returns NONE when the condition (empty or error) occurs.
      * This is typically the default behavior for most JSON functions.
@@ -32,5 +34,10 @@ public enum BehaviorKind {
      * Returns a default value when the condition (empty or error) occurs.
      * When using this behavior, a default value expression must be provided.
      */
-    DEFAULT
+    DEFAULT;
+
+    @Override
+    public String sql() {
+        return name();
+    }
 }

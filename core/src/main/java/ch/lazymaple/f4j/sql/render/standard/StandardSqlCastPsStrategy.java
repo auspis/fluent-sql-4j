@@ -1,5 +1,9 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.AS;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CAST;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CLOSE;
+
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.expression.Cast;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
@@ -11,14 +15,13 @@ public class StandardSqlCastPsStrategy implements CastPsStrategy {
     @Override
     public PreparedStatementSpec handle(
             Cast cast, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
-        // Visit the inner expression to get its SQL and parameters
-        PreparedStatementSpec expressionDto = cast.expression().accept(astToPsSpecVisitor, ctx);
-
-        // Build the CAST SQL syntax
-        String sql = "CAST(" + expressionDto.sql() + " AS "
-                + cast.dataType().accept(astToPsSpecVisitor, ctx).sql() + ")";
-
-        // Return the parameters from the inner expression
-        return new PreparedStatementSpec(sql, expressionDto.parameters());
+        return astToPsSpecVisitor
+                .spec()
+                .syntax(CAST)
+                .append(cast.expression().accept(astToPsSpecVisitor, ctx))
+                .syntax(AS)
+                .append(cast.dataType().accept(astToPsSpecVisitor, ctx))
+                .syntax(CLOSE)
+                .build();
     }
 }

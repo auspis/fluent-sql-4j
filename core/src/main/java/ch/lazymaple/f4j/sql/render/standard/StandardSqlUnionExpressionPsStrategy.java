@@ -1,7 +1,9 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
-import java.util.ArrayList;
-import java.util.List;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CLOSE;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.OPEN;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.UNION;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.UNION_ALL;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.expression.UnionExpression;
@@ -14,20 +16,17 @@ public class StandardSqlUnionExpressionPsStrategy implements UnionExpressionPsSt
     @Override
     public PreparedStatementSpec handle(
             UnionExpression expression, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
-
-        PreparedStatementSpec leftPart = expression.left().accept(astToPsSpecVisitor, ctx);
-        PreparedStatementSpec rightPart = expression.right().accept(astToPsSpecVisitor, ctx);
-
-        String sql = String.format(
-                "((%s) %s (%s))",
-                leftPart.sql(),
-                (expression.type() == UnionType.UNION_DISTINCT ? "UNION" : "UNION ALL"),
-                rightPart.sql());
-
-        List<Object> parameters = new ArrayList<>();
-        parameters.addAll(leftPart.parameters());
-        parameters.addAll(rightPart.parameters());
-
-        return new PreparedStatementSpec(sql, parameters);
+        return astToPsSpecVisitor
+                .spec()
+                .syntax(OPEN)
+                .syntax(OPEN)
+                .append(expression.left().accept(astToPsSpecVisitor, ctx))
+                .syntax(CLOSE)
+                .syntax(expression.type() == UnionType.UNION_DISTINCT ? UNION : UNION_ALL)
+                .syntax(OPEN)
+                .append(expression.right().accept(astToPsSpecVisitor, ctx))
+                .syntax(CLOSE)
+                .syntax(CLOSE)
+                .build();
     }
 }

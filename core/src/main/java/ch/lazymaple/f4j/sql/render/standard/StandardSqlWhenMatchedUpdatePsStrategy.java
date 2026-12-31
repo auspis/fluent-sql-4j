@@ -1,7 +1,9 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
-import java.util.ArrayList;
-import java.util.List;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.AND;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.COMMA;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.THEN_UPDATE_SET;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.WHEN_MATCHED;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.dml.MergeAction.WhenMatchedUpdate;
@@ -14,27 +16,16 @@ public class StandardSqlWhenMatchedUpdatePsStrategy implements WhenMatchedUpdate
     @Override
     public PreparedStatementSpec handle(
             WhenMatchedUpdate item, AstToPreparedStatementSpecVisitor visitor, AstContext ctx) {
-        List<Object> allParameters = new ArrayList<>();
-        StringBuilder sql = new StringBuilder("WHEN MATCHED");
-
+        PreparedStatementSpec.Builder spec = visitor.spec().syntax(WHEN_MATCHED);
         if (item.condition() != null) {
-            PreparedStatementSpec conditionDto = item.condition().accept(visitor, ctx);
-            allParameters.addAll(conditionDto.parameters());
-            sql.append(" AND ").append(conditionDto.sql());
+            spec.syntax(AND).append(item.condition().accept(visitor, ctx));
         }
-
-        sql.append(" THEN UPDATE SET ");
-
-        String updates = item.updateItems().stream()
-                .map(updateItem -> {
-                    PreparedStatementSpec updateDto = updateItem.accept(visitor, ctx);
-                    allParameters.addAll(updateDto.parameters());
-                    return updateDto.sql();
-                })
-                .collect(java.util.stream.Collectors.joining(", "));
-
-        sql.append(updates);
-
-        return new PreparedStatementSpec(sql.toString(), allParameters);
+        return spec.syntax(THEN_UPDATE_SET)
+                .join(
+                        COMMA,
+                        item.updateItems().stream()
+                                .map(updateItem -> updateItem.accept(visitor, ctx))
+                                .toList())
+                .build();
     }
 }

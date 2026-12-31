@@ -1,7 +1,8 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
-import java.util.ArrayList;
-import java.util.List;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CLOSE;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.OPEN;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.SPACE;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.expression.AliasedTableExpression;
@@ -21,25 +22,17 @@ public class StandardSqlAliasedTableExpressionPsStrategy implements AliasedTable
     @Override
     public PreparedStatementSpec handle(
             AliasedTableExpression item, AstToPreparedStatementSpecVisitor visitor, AstContext ctx) {
-        List<Object> allParameters = new ArrayList<>();
-        StringBuilder sql = new StringBuilder();
-
-        PreparedStatementSpec exprDto = item.expression().accept(visitor, ctx);
-        allParameters.addAll(exprDto.parameters());
-
-        // Check if expression is a subquery (SelectStatement)
+        PreparedStatementSpec expressionSpec = item.expression().accept(visitor, ctx);
+        PreparedStatementSpec.Builder spec = visitor.spec();
         if (item.expression() instanceof SelectStatement) {
-            sql.append("(").append(exprDto.sql()).append(")");
+            spec.syntax(OPEN).append(expressionSpec).syntax(CLOSE);
         } else {
-            sql.append(exprDto.sql());
+            spec.append(expressionSpec);
         }
-
-        PreparedStatementSpec aliasDto = item.alias().accept(visitor, ctx);
-        allParameters.addAll(aliasDto.parameters());
-        if (!aliasDto.sql().isEmpty()) {
-            sql.append(" ").append(aliasDto.sql());
+        PreparedStatementSpec aliasSpec = item.alias().accept(visitor, ctx);
+        if (!aliasSpec.isEmpty()) {
+            spec.syntax(SPACE).append(aliasSpec);
         }
-
-        return new PreparedStatementSpec(sql.toString(), allParameters);
+        return spec.build();
     }
 }

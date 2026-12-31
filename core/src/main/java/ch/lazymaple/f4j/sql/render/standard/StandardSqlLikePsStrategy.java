@@ -1,7 +1,6 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
-import java.util.ArrayList;
-import java.util.List;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.LIKE;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
@@ -15,12 +14,11 @@ public class StandardSqlLikePsStrategy implements LikePsStrategy {
     @Override
     public PreparedStatementSpec handle(
             Like like, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
-        PreparedStatementSpec expressionDto = like.expression().accept(astToPsSpecVisitor, ctx);
-        PreparedStatementSpec patternDto = Literal.of(like.pattern()).accept(astToPsSpecVisitor, ctx);
-
-        List<Object> parameters = new ArrayList<>(expressionDto.parameters());
-        parameters.addAll(patternDto.parameters());
-
-        return new PreparedStatementSpec(expressionDto.sql() + " LIKE " + patternDto.sql(), parameters);
+        return astToPsSpecVisitor
+                .spec()
+                .append(like.expression().accept(astToPsSpecVisitor, ctx))
+                .syntax(LIKE)
+                .append(Literal.of(like.pattern()).accept(astToPsSpecVisitor, ctx))
+                .build();
     }
 }

@@ -1,7 +1,8 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
-import java.util.ArrayList;
-import java.util.List;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CLOSE;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.COMMA;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.REPLACE;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.function.Replace;
@@ -14,18 +15,15 @@ public class StandardSqlReplacePsStrategy implements ReplacePsStrategy {
     @Override
     public PreparedStatementSpec handle(
             Replace replace, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
-        PreparedStatementSpec expressionResult = replace.expression().accept(astToPsSpecVisitor, ctx);
-        PreparedStatementSpec oldSubstringResult = replace.oldSubstring().accept(astToPsSpecVisitor, ctx);
-        PreparedStatementSpec newSubstringResult = replace.newSubstring().accept(astToPsSpecVisitor, ctx);
-
-        List<Object> parameters = new ArrayList<>();
-        parameters.addAll(expressionResult.parameters());
-        parameters.addAll(oldSubstringResult.parameters());
-        parameters.addAll(newSubstringResult.parameters());
-
-        String sql = String.format(
-                "REPLACE(%s, %s, %s)", expressionResult.sql(), oldSubstringResult.sql(), newSubstringResult.sql());
-
-        return new PreparedStatementSpec(sql, parameters);
+        return astToPsSpecVisitor
+                .spec()
+                .syntax(REPLACE)
+                .append(replace.expression().accept(astToPsSpecVisitor, ctx))
+                .syntax(COMMA)
+                .append(replace.oldSubstring().accept(astToPsSpecVisitor, ctx))
+                .syntax(COMMA)
+                .append(replace.newSubstring().accept(astToPsSpecVisitor, ctx))
+                .syntax(CLOSE)
+                .build();
     }
 }

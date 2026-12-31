@@ -1,49 +1,42 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Collectors;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CLOSE;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.COMMA;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.ORDER_BY;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.ORDER_BY_FIRST;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.OVER;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.PARTITION_BY;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
-import ch.lazymaple.f4j.sql.ast.Visitor;
 import ch.lazymaple.f4j.sql.ast.function.OverClause;
+import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 import ch.lazymaple.f4j.sql.render.strategy.OverClausePsStrategy;
 
 public class StandardSqlOverClausePsStrategy implements OverClausePsStrategy {
 
     @Override
-    public PreparedStatementSpec handle(OverClause overClause, Visitor<PreparedStatementSpec> visitor, AstContext ctx) {
-        StringBuilder sql = new StringBuilder("OVER (");
-        List<Object> parameters = new ArrayList<>();
-
-        if (overClause.partitionBy() != null && !overClause.partitionBy().isEmpty()) {
-            List<PreparedStatementSpec> partitionResults = overClause.partitionBy().stream()
-                    .map(expr -> expr.accept(visitor, ctx))
-                    .toList();
-
-            sql.append("PARTITION BY ");
-            sql.append(partitionResults.stream().map(PreparedStatementSpec::sql).collect(Collectors.joining(", ")));
-
-            partitionResults.forEach(result -> parameters.addAll(result.parameters()));
+    public PreparedStatementSpec handle(
+            OverClause overClause, AstToPreparedStatementSpecVisitor visitor, AstContext ctx) {
+        PreparedStatementSpec.Builder spec = visitor.spec().syntax(OVER);
+        boolean hasPartitionBy =
+                overClause.partitionBy() != null && !overClause.partitionBy().isEmpty();
+        if (hasPartitionBy) {
+            spec.syntax(PARTITION_BY)
+                    .join(
+                            COMMA,
+                            overClause.partitionBy().stream()
+                                    .map(expression -> expression.accept(visitor, ctx))
+                                    .toList());
         }
-
         if (overClause.orderBy() != null && !overClause.orderBy().isEmpty()) {
-            if (overClause.partitionBy() != null && !overClause.partitionBy().isEmpty()) {
-                sql.append(" ");
-            }
-
-            List<PreparedStatementSpec> orderResults = overClause.orderBy().stream()
-                    .map(sort -> sort.accept(visitor, ctx))
-                    .toList();
-
-            sql.append("ORDER BY ");
-            sql.append(orderResults.stream().map(PreparedStatementSpec::sql).collect(Collectors.joining(", ")));
-
-            orderResults.forEach(result -> parameters.addAll(result.parameters()));
+            spec.syntax(hasPartitionBy ? ORDER_BY : ORDER_BY_FIRST)
+                    .join(
+                            COMMA,
+                            overClause.orderBy().stream()
+                                    .map(sorting -> sorting.accept(visitor, ctx))
+                                    .toList());
         }
-
-        sql.append(")");
-        return new PreparedStatementSpec(sql.toString(), parameters);
+        return spec.syntax(CLOSE).build();
     }
 }

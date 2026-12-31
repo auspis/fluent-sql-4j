@@ -1,7 +1,11 @@
 package ch.lazymaple.f4j.sql.mysql.render;
 
-import java.util.ArrayList;
-import java.util.List;
+import static ch.lazymaple.f4j.sql.mysql.render.MysqlSyntax.DATE_ADD;
+import static ch.lazymaple.f4j.sql.mysql.render.MysqlSyntax.DATE_SUB;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CLOSE;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.COMMA;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.INTERVAL;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.SPACE;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.function.DateArithmetic;
@@ -14,20 +18,16 @@ public class MysqlDateArithmeticRenderStrategy implements DateArithmeticPsStrate
     @Override
     public PreparedStatementSpec handle(
             DateArithmetic dateArithmetic, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
-        PreparedStatementSpec dateExprDto = dateArithmetic.dateExpression().accept(astToPsSpecVisitor, ctx);
-        PreparedStatementSpec valueDto = dateArithmetic.interval().value().accept(astToPsSpecVisitor, ctx);
-
-        String sql = String.format(
-                "%s(%s, INTERVAL %s %s)",
-                dateArithmetic.isAddition() ? "DATE_ADD" : "DATE_SUB",
-                dateExprDto.sql(),
-                valueDto.sql(),
-                dateArithmetic.interval().unit().name());
-
-        List<Object> allParameters = new ArrayList<>();
-        allParameters.addAll(dateExprDto.parameters());
-        allParameters.addAll(valueDto.parameters());
-
-        return new PreparedStatementSpec(sql, allParameters);
+        return astToPsSpecVisitor
+                .spec()
+                .syntax(dateArithmetic.isAddition() ? DATE_ADD : DATE_SUB)
+                .append(dateArithmetic.dateExpression().accept(astToPsSpecVisitor, ctx))
+                .syntax(COMMA)
+                .syntax(INTERVAL)
+                .append(dateArithmetic.interval().value().accept(astToPsSpecVisitor, ctx))
+                .syntax(SPACE)
+                .syntax(dateArithmetic.interval().unit())
+                .syntax(CLOSE)
+                .build();
     }
 }

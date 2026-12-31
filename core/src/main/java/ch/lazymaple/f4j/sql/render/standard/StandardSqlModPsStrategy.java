@@ -1,7 +1,8 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
-import java.util.ArrayList;
-import java.util.List;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CLOSE;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.COMMA;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.MOD;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.function.Mod;
@@ -13,15 +14,13 @@ public class StandardSqlModPsStrategy implements ModPsStrategy {
 
     @Override
     public PreparedStatementSpec handle(Mod mod, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
-        PreparedStatementSpec dividendResult = mod.dividend().accept(astToPsSpecVisitor, ctx);
-        PreparedStatementSpec divisorResult = mod.divisor().accept(astToPsSpecVisitor, ctx);
-
-        List<Object> parameters = new ArrayList<>();
-        parameters.addAll(dividendResult.parameters());
-        parameters.addAll(divisorResult.parameters());
-
-        String sql = String.format("MOD(%s, %s)", dividendResult.sql(), divisorResult.sql());
-
-        return new PreparedStatementSpec(sql, parameters);
+        return astToPsSpecVisitor
+                .spec()
+                .syntax(MOD)
+                .append(mod.dividend().accept(astToPsSpecVisitor, ctx))
+                .syntax(COMMA)
+                .append(mod.divisor().accept(astToPsSpecVisitor, ctx))
+                .syntax(CLOSE)
+                .build();
     }
 }

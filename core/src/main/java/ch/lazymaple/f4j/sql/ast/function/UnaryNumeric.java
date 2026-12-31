@@ -1,17 +1,23 @@
 package ch.lazymaple.f4j.sql.ast.function;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
+import ch.lazymaple.f4j.sql.ast.SqlSyntax;
 import ch.lazymaple.f4j.sql.ast.Visitor;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
 
 public record UnaryNumeric(FunctionName functionName, ScalarExpression numericExpression) implements FunctionCall {
 
-    public enum FunctionName {
+    public enum FunctionName implements SqlSyntax {
         ABS,
         CEIL,
         FLOOR,
-        SQRT
+        SQRT;
+
+        @Override
+        public String sql() {
+            return name();
+        }
     }
 
     public static UnaryNumeric abs(Number value) {

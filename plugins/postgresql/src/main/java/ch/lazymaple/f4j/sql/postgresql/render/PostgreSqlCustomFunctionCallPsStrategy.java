@@ -1,7 +1,11 @@
 package ch.lazymaple.f4j.sql.postgresql.render;
 
-import java.util.ArrayList;
-import java.util.List;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CLOSE;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.COMMA;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.DISTINCT;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.OPEN;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.ORDER_BY;
+
 import java.util.Map;
 import java.util.Set;
 
@@ -36,30 +40,23 @@ public final class PostgreSqlCustomFunctionCallPsStrategy implements CustomFunct
     }
 
     private PreparedStatementSpec renderAggregate(
-            CustomFunctionCall functionCall, AstToPreparedStatementSpecVisitor visitor, AstContext ctx) {
-        PreparedStatementSpec valueSpec = functionCall.arguments().getFirst().accept(visitor, ctx);
-        List<Object> params = new ArrayList<>(valueSpec.parameters());
+            CustomFunctionCall functionCall, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
         Map<String, Object> options = functionCall.options();
-
-        StringBuilder sql = new StringBuilder(
-                        functionCall.functionName().term().sql(visitor.getIdentifierQuoting()::quote))
-                .append("(");
+        PreparedStatementSpec.Builder spec = astToPsSpecVisitor
+                .spec()
+                .term(functionCall.functionName().term())
+                .syntax(OPEN);
         if (Boolean.TRUE.equals(options.get(FunctionOptionKeys.DISTINCT))) {
-            sql.append("DISTINCT ");
+            spec.syntax(DISTINCT);
         }
-        sql.append(valueSpec.sql());
+        spec.append(functionCall.arguments().getFirst().accept(astToPsSpecVisitor, ctx));
         if (STRING_AGG.equals(functionCall.functionName())) {
-            sql.append(", ?");
-            params.add(options.getOrDefault(FunctionOptionKeys.SEPARATOR, ","));
+            spec.syntax(COMMA).value(options.getOrDefault(FunctionOptionKeys.SEPARATOR, ","));
         }
         OrderBy orderBy = (OrderBy) options.get(FunctionOptionKeys.ORDER_BY);
         if (orderBy != null) {
-            PreparedStatementSpec orderBySpec = orderBy.accept(visitor, ctx);
-            sql.append(" ORDER BY ").append(orderBySpec.sql());
-            params.addAll(orderBySpec.parameters());
+            spec.syntax(ORDER_BY).append(orderBy.accept(astToPsSpecVisitor, ctx));
         }
-        sql.append(")");
-
-        return new PreparedStatementSpec(sql.toString(), params);
+        return spec.syntax(CLOSE).build();
     }
 }

@@ -1,7 +1,9 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
-import java.util.ArrayList;
-import java.util.List;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CLOSE;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.EXCEPT;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.EXCEPT_ALL;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.OPEN;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.expression.ExceptExpression;
@@ -14,16 +16,17 @@ public class StandardSqlExceptExpressionPsStrategy implements ExceptExpressionPs
     @Override
     public PreparedStatementSpec handle(
             ExceptExpression expression, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
-        PreparedStatementSpec leftDto = expression.left().accept(astToPsSpecVisitor, ctx);
-        PreparedStatementSpec rightDto = expression.right().accept(astToPsSpecVisitor, ctx);
-
-        String sql = String.format(
-                "((%s) %s (%s))", leftDto.sql(), expression.distinct() ? "EXCEPT" : "EXCEPT ALL", rightDto.sql());
-
-        List<Object> parameters = new ArrayList<>();
-        parameters.addAll(leftDto.parameters());
-        parameters.addAll(rightDto.parameters());
-
-        return new PreparedStatementSpec(sql, parameters);
+        return astToPsSpecVisitor
+                .spec()
+                .syntax(OPEN)
+                .syntax(OPEN)
+                .append(expression.left().accept(astToPsSpecVisitor, ctx))
+                .syntax(CLOSE)
+                .syntax(expression.distinct() ? EXCEPT : EXCEPT_ALL)
+                .syntax(OPEN)
+                .append(expression.right().accept(astToPsSpecVisitor, ctx))
+                .syntax(CLOSE)
+                .syntax(CLOSE)
+                .build();
     }
 }

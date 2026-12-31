@@ -1,5 +1,9 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CLOSE;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.EXTRACT;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.FROM;
+
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.function.ExtractDatePart;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
@@ -11,10 +15,13 @@ public class StandardSqlExtractDatePartPsStrategy implements ExtractDatePartPsSt
     @Override
     public PreparedStatementSpec handle(
             ExtractDatePart extractDatePart, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
-        var dateExpressionResult = extractDatePart.dateExpression().accept(astToPsSpecVisitor, ctx);
-        String functionName = extractDatePart.functionName().name();
-
-        String sql = String.format("EXTRACT(%s FROM %s)", functionName, dateExpressionResult.sql());
-        return new PreparedStatementSpec(sql, dateExpressionResult.parameters());
+        return astToPsSpecVisitor
+                .spec()
+                .syntax(EXTRACT)
+                .syntax(extractDatePart.functionName())
+                .syntax(FROM)
+                .append(extractDatePart.dateExpression().accept(astToPsSpecVisitor, ctx))
+                .syntax(CLOSE)
+                .build();
     }
 }

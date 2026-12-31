@@ -574,14 +574,13 @@ public class AstToPreparedStatementSpecVisitor implements Visitor<PreparedStatem
         return new Builder();
     }
 
-    @Override
-    public IdentifierQuoting getIdentifierQuoting() {
-        return identifierQuoting;
+    /** An empty piece of SQL, to write with the quotings of this dialect. */
+    public PreparedStatementSpec.Builder spec() {
+        return new PreparedStatementSpec.Builder(identifierQuoting, stringQuoting);
     }
 
-    @Override
-    public StringQuoting getStringQuoting() {
-        return stringQuoting;
+    public IdentifierQuoting getIdentifierQuoting() {
+        return identifierQuoting;
     }
 
     @Override

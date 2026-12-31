@@ -1,5 +1,7 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CREATE_TABLE;
+
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.ddl.CreateTableStatement;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
@@ -13,9 +15,10 @@ public class StandardSqlCreateTableStatementPsStrategy implements CreateTableSta
             CreateTableStatement createTableStatement,
             AstToPreparedStatementSpecVisitor astToPsSpecVisitor,
             AstContext ctx) {
-        PreparedStatementSpec tableDefinitionDto =
-                createTableStatement.tableDefinition().accept(astToPsSpecVisitor, ctx);
-        String sql = "CREATE TABLE " + tableDefinitionDto.sql();
-        return new PreparedStatementSpec(sql, tableDefinitionDto.parameters());
+        return astToPsSpecVisitor
+                .spec()
+                .syntax(CREATE_TABLE)
+                .append(createTableStatement.tableDefinition().accept(astToPsSpecVisitor, ctx))
+                .build();
     }
 }

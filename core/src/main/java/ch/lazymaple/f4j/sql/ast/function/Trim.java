@@ -1,16 +1,22 @@
 package ch.lazymaple.f4j.sql.ast.function;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
+import ch.lazymaple.f4j.sql.ast.SqlSyntax;
 import ch.lazymaple.f4j.sql.ast.Visitor;
 import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
 
 public record Trim(ScalarExpression stringExpression, TrimMode mode, ScalarExpression charactersToRemove)
         implements FunctionCall {
 
-    public enum TrimMode {
+    public enum TrimMode implements SqlSyntax {
         BOTH,
         LEADING,
-        TRAILING
+        TRAILING;
+
+        @Override
+        public String sql() {
+            return name();
+        }
     }
 
     public static Trim trim(ScalarExpression stringExpression) {

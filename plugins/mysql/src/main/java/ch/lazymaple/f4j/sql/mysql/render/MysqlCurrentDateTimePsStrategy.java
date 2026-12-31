@@ -1,6 +1,6 @@
 package ch.lazymaple.f4j.sql.mysql.render;
 
-import java.util.List;
+import static ch.lazymaple.f4j.sql.mysql.render.MysqlSyntax.NOW;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.function.CurrentDateTime;
@@ -13,6 +13,6 @@ public class MysqlCurrentDateTimePsStrategy implements CurrentDateTimePsStrategy
     @Override
     public PreparedStatementSpec handle(
             CurrentDateTime currentDateTime, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
-        return new PreparedStatementSpec("NOW()", List.of());
+        return astToPsSpecVisitor.spec().syntax(NOW).build();
     }
 }

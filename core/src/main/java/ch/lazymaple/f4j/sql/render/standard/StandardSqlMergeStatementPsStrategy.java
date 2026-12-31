@@ -1,7 +1,9 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
-import java.util.ArrayList;
-import java.util.List;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.MERGE_INTO;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.ON;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.SPACE;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.USING;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.dml.MergeAction;
@@ -31,48 +33,29 @@ public class StandardSqlMergeStatementPsStrategy implements MergeStatementPsStra
     @Override
     public PreparedStatementSpec handle(
             MergeStatement stmt, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
-        List<Object> params = new ArrayList<>();
-        StringBuilder sql = new StringBuilder();
-
-        // MERGE INTO target
-        PreparedStatementSpec targetDto = stmt.targetTable().accept(astToPsSpecVisitor, ctx);
-        sql.append("MERGE INTO ").append(targetDto.sql());
-        params.addAll(targetDto.parameters());
-
-        // USING source
-        PreparedStatementSpec usingDto = stmt.using().accept(astToPsSpecVisitor, ctx);
-        sql.append(" USING ").append(usingDto.sql());
-        params.addAll(usingDto.parameters());
-
-        // ON condition - use JOIN_ON scope to qualify column references
         AstContext onCtx = new AstContext(AstContext.Feature.JOIN_ON);
-        PreparedStatementSpec onDto = stmt.onCondition().accept(astToPsSpecVisitor, onCtx);
-        sql.append(" ON ").append(onDto.sql());
-        params.addAll(onDto.parameters());
+        PreparedStatementSpec.Builder spec = astToPsSpecVisitor
+                .spec()
+                .syntax(MERGE_INTO)
+                .append(stmt.targetTable().accept(astToPsSpecVisitor, ctx))
+                .syntax(USING)
+                .append(stmt.using().accept(astToPsSpecVisitor, ctx))
+                .syntax(ON)
+                .append(stmt.onCondition().accept(astToPsSpecVisitor, onCtx));
+        stmt.actions().forEach(action -> spec.syntax(SPACE).append(renderAction(action, astToPsSpecVisitor, onCtx)));
+        return spec.build();
+    }
 
-        // WHEN MATCHED / WHEN NOT MATCHED actions - delegate to individual strategies
-        for (MergeAction action : stmt.actions()) {
-            if (action instanceof WhenMatchedUpdate whenMatched) {
-                PreparedStatementSpec actionSpec =
-                        whenMatchedUpdateStrategy.handle(whenMatched, astToPsSpecVisitor, onCtx);
-                sql.append(" ").append(actionSpec.sql());
-                params.addAll(actionSpec.parameters());
-            } else if (action instanceof WhenNotMatchedInsert whenNotMatched) {
-                PreparedStatementSpec actionSpec =
-                        whenNotMatchedInsertStrategy.handle(whenNotMatched, astToPsSpecVisitor, onCtx);
-                sql.append(" ").append(actionSpec.sql());
-                params.addAll(actionSpec.parameters());
-            } else if (action instanceof WhenMatchedDelete whenMatchedDelete) {
-                PreparedStatementSpec actionSpec =
-                        whenMatchedDeleteStrategy.handle(whenMatchedDelete, astToPsSpecVisitor, onCtx);
-                sql.append(" ").append(actionSpec.sql());
-                params.addAll(actionSpec.parameters());
-            } else {
-                // Unknown action type - shouldn't happen
-                throw new IllegalArgumentException("Unknown merge action type: " + action.getClass());
-            }
-        }
-
-        return new PreparedStatementSpec(sql.toString(), params);
+    private PreparedStatementSpec renderAction(
+            MergeAction action, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
+        return switch (action) {
+            case WhenMatchedUpdate whenMatchedUpdate ->
+                whenMatchedUpdateStrategy.handle(whenMatchedUpdate, astToPsSpecVisitor, ctx);
+            case WhenNotMatchedInsert whenNotMatchedInsert ->
+                whenNotMatchedInsertStrategy.handle(whenNotMatchedInsert, astToPsSpecVisitor, ctx);
+            case WhenMatchedDelete whenMatchedDelete ->
+                whenMatchedDeleteStrategy.handle(whenMatchedDelete, astToPsSpecVisitor, ctx);
+            default -> throw new IllegalArgumentException("Unknown merge action type: " + action.getClass());
+        };
     }
 }

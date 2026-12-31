@@ -1,5 +1,9 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CLOSE;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.FOREIGN_KEY;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.SPACE;
+
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.ddl.ConstraintDefinition.ForeignKeyConstraintDefinition;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
@@ -13,13 +17,13 @@ public class StandardSqlForeignKeyConstraintPsStrategy implements ForeignKeyCons
             ForeignKeyConstraintDefinition constraint,
             AstToPreparedStatementSpecVisitor astToPsSpecVisitor,
             AstContext ctx) {
-        // Foreign key constraints are static DDL elements without parameters
-        // Inline rendering logic from StandardSqlForeignKeyConstraintRenderStrategy
-        String columns = constraint.columns().stream()
-                .map(c -> astToPsSpecVisitor.getIdentifierQuoting().quote(c))
-                .collect(java.util.stream.Collectors.joining(", "));
-        PreparedStatementSpec referencesDto = constraint.references().accept(astToPsSpecVisitor, ctx);
-        String sql = String.format("FOREIGN KEY (%s) %s", columns, referencesDto.sql());
-        return new PreparedStatementSpec(sql, referencesDto.parameters());
+        return astToPsSpecVisitor
+                .spec()
+                .syntax(FOREIGN_KEY)
+                .names(constraint.columns())
+                .syntax(CLOSE)
+                .syntax(SPACE)
+                .append(constraint.references().accept(astToPsSpecVisitor, ctx))
+                .build();
     }
 }

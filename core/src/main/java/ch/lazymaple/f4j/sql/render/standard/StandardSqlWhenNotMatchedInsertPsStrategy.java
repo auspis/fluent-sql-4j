@@ -1,6 +1,14 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
-import java.util.ArrayList;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.AND;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CLOSE;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.COMMA;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.OPEN;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.SPACE;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.THEN_INSERT;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.VALUES;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.WHEN_NOT_MATCHED;
+
 import java.util.List;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
@@ -16,45 +24,31 @@ public class StandardSqlWhenNotMatchedInsertPsStrategy implements WhenNotMatched
     @Override
     public PreparedStatementSpec handle(
             WhenNotMatchedInsert item, AstToPreparedStatementSpecVisitor visitor, AstContext ctx) {
-        List<Object> allParameters = new ArrayList<>();
-        StringBuilder sql = new StringBuilder("WHEN NOT MATCHED");
-
+        PreparedStatementSpec.Builder spec = visitor.spec().syntax(WHEN_NOT_MATCHED);
         if (item.condition() != null) {
-            PreparedStatementSpec conditionDto = item.condition().accept(visitor, ctx);
-            allParameters.addAll(conditionDto.parameters());
-            sql.append(" AND ").append(conditionDto.sql());
+            spec.syntax(AND).append(item.condition().accept(visitor, ctx));
         }
-
-        sql.append(" THEN INSERT");
-
+        spec.syntax(THEN_INSERT);
         if (!item.columns().isEmpty()) {
-            String columns = item.columns().stream()
-                    .map(col -> {
-                        PreparedStatementSpec colDto = col.accept(visitor, ctx);
-                        allParameters.addAll(colDto.parameters());
-                        return colDto.sql();
-                    })
-                    .collect(java.util.stream.Collectors.joining(", "));
-            sql.append(" (").append(columns).append(")");
+            spec.syntax(SPACE)
+                    .syntax(OPEN)
+                    .join(
+                            COMMA,
+                            item.columns().stream()
+                                    .map(column -> column.accept(visitor, ctx))
+                                    .toList())
+                    .syntax(CLOSE);
         }
-
-        // For INSERT VALUES in MERGE, we need to render the expressions directly
-        // since they can be column references from the source table
         if (item.insertData() instanceof InsertValues(List<Expression> valueExpressions)) {
-            List<String> valueClauses = new ArrayList<>();
-            for (Expression expr : valueExpressions) {
-                PreparedStatementSpec exprDto = expr.accept(visitor, ctx);
-                valueClauses.add(exprDto.sql());
-                allParameters.addAll(exprDto.parameters());
-            }
-            sql.append(" VALUES (").append(String.join(", ", valueClauses)).append(")");
-        } else {
-            // Fallback for other insert data types
-            PreparedStatementSpec insertDataDto = item.insertData().accept(visitor, ctx);
-            allParameters.addAll(insertDataDto.parameters());
-            sql.append(" ").append(insertDataDto.sql());
+            return spec.syntax(VALUES)
+                    .join(
+                            COMMA,
+                            valueExpressions.stream()
+                                    .map(expression -> expression.accept(visitor, ctx))
+                                    .toList())
+                    .syntax(CLOSE)
+                    .build();
         }
-
-        return new PreparedStatementSpec(sql.toString(), allParameters);
+        return spec.syntax(SPACE).append(item.insertData().accept(visitor, ctx)).build();
     }
 }

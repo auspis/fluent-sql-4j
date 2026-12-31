@@ -1,15 +1,21 @@
 package ch.lazymaple.f4j.sql.ast.function;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
+import ch.lazymaple.f4j.sql.ast.SqlSyntax;
 import ch.lazymaple.f4j.sql.ast.Visitor;
 import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
 
 public record ExtractDatePart(FunctionName functionName, ScalarExpression dateExpression) implements FunctionCall {
 
-    public enum FunctionName {
+    public enum FunctionName implements SqlSyntax {
         YEAR,
         MONTH,
-        DAY
+        DAY;
+
+        @Override
+        public String sql() {
+            return name();
+        }
     }
 
     public static ExtractDatePart year(ScalarExpression dateExpression) {

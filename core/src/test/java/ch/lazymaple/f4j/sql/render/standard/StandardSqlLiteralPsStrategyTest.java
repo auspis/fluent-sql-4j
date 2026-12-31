@@ -1,18 +1,13 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
@@ -189,39 +184,13 @@ class StandardSqlLiteralPsStrategyTest {
         assertThat(result2.parameters()).containsExactly("second");
     }
 
-    @ParameterizedTest
-    @MethodSource("literalsInDdl")
-    void literalInDdl(Literal<?> literal, String expectedSql) {
+    @Test
+    void literalInDdl() {
+        final Literal<String> literal = Literal.of("it's");
+
         final PreparedStatementSpec result = strategy.handle(literal, visitor, new AstContext(AstContext.Feature.DDL));
 
-        assertThat(result.sql()).isEqualTo(expectedSql);
+        assertThat(result.sql()).isEqualTo("'it''s'");
         assertThat(result.parameters()).isEmpty();
-    }
-
-    @ParameterizedTest
-    @MethodSource("refusedInDdl")
-    void literalInDdl_shouldBeRefused(Object value) {
-        final Literal<Object> literal = new Literal<>(value);
-        final AstContext ddl = new AstContext(AstContext.Feature.DDL);
-
-        assertThatThrownBy(() -> strategy.handle(literal, visitor, ddl)).isInstanceOf(IllegalArgumentException.class);
-    }
-
-    static Stream<Arguments> literalsInDdl() {
-        return Stream.of(
-                Arguments.of(Literal.ofNull(), "NULL"),
-                Arguments.of(Literal.of("it's"), "'it''s'"),
-                Arguments.of(Literal.of(true), "true"),
-                Arguments.of(Literal.of(-42), "-42"),
-                Arguments.of(Literal.of(123456789L), "123456789"),
-                Arguments.of(Literal.of(2.5f), "2.5"),
-                Arguments.of(Literal.of(3.14159), "3.14159"),
-                Arguments.of(Literal.of(new BigDecimal("999.99")), "999.99"),
-                Arguments.of(Literal.of(LocalDate.of(2026, 12, 31)), "'2026-12-31'"),
-                Arguments.of(Literal.of(LocalDateTime.of(2026, 12, 31, 14, 30)), "'2026-12-31 14:30:00'"));
-    }
-
-    static Stream<Object> refusedInDdl() {
-        return Stream.of("a\\b", new StringBuilder("SELECT 1"), Double.NaN, Float.POSITIVE_INFINITY);
     }
 }

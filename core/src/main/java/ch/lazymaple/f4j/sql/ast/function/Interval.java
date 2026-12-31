@@ -1,13 +1,14 @@
 package ch.lazymaple.f4j.sql.ast.function;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
+import ch.lazymaple.f4j.sql.ast.SqlSyntax;
 import ch.lazymaple.f4j.sql.ast.Visitor;
 import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
 
 public record Interval(ScalarExpression value, IntervalUnit unit) implements ScalarExpression {
 
     // TODO: generalize
-    public enum IntervalUnit {
+    public enum IntervalUnit implements SqlSyntax {
         YEAR,
         MONTH,
         DAY,
@@ -22,7 +23,12 @@ public record Interval(ScalarExpression value, IntervalUnit unit) implements Sca
         DAY_SECOND, // MySQL specific
         HOUR_MINUTE, // MySQL specific
         HOUR_SECOND, // MySQL specific
-        MINUTE_SECOND // MySQL specific
+        MINUTE_SECOND; // MySQL specific
+
+        @Override
+        public String sql() {
+            return name();
+        }
     }
 
     @Override

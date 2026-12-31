@@ -1,6 +1,6 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
-import java.util.List;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.NOT_NULL;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.ddl.ConstraintDefinition.NotNullConstraintDefinition;
@@ -15,8 +15,6 @@ public class StandardSqlNotNullConstraintPsStrategy implements NotNullConstraint
             NotNullConstraintDefinition constraint,
             AstToPreparedStatementSpecVisitor astToPsSpecVisitor,
             AstContext ctx) {
-        // NOT NULL constraints are static DDL elements without parameters
-        // Inline rendering logic from StandardSqlNotNullConstraintRenderStrategy
-        return new PreparedStatementSpec("NOT NULL", List.of());
+        return astToPsSpecVisitor.spec().syntax(NOT_NULL).build();
     }
 }

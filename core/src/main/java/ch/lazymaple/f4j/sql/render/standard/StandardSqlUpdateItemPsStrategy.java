@@ -1,7 +1,6 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
-import java.util.ArrayList;
-import java.util.List;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.EQUALS;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.dml.UpdateItem;
@@ -14,15 +13,11 @@ public class StandardSqlUpdateItemPsStrategy implements UpdateItemPsStrategy {
     @Override
     public PreparedStatementSpec handle(
             UpdateItem item, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
-        PreparedStatementSpec columnDto = item.column().accept(astToPsSpecVisitor, ctx);
-        PreparedStatementSpec valueDto = item.value().accept(astToPsSpecVisitor, ctx);
-
-        String sql = String.format("%s = %s", columnDto.sql(), valueDto.sql());
-
-        List<Object> parameters = new ArrayList<>();
-        parameters.addAll(columnDto.parameters());
-        parameters.addAll(valueDto.parameters());
-
-        return new PreparedStatementSpec(sql, parameters);
+        return astToPsSpecVisitor
+                .spec()
+                .append(item.column().accept(astToPsSpecVisitor, ctx))
+                .syntax(EQUALS)
+                .append(item.value().accept(astToPsSpecVisitor, ctx))
+                .build();
     }
 }

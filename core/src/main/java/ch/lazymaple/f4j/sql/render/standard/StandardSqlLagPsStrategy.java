@@ -1,39 +1,32 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
-import java.util.ArrayList;
-import java.util.List;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CLOSE;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.COMMA;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.LAG;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.SPACE;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
-import ch.lazymaple.f4j.sql.ast.Visitor;
 import ch.lazymaple.f4j.sql.ast.function.Lag;
+import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 import ch.lazymaple.f4j.sql.render.strategy.LagPsStrategy;
 
 public class StandardSqlLagPsStrategy implements LagPsStrategy {
 
     @Override
-    public PreparedStatementSpec handle(Lag lag, Visitor<PreparedStatementSpec> visitor, AstContext ctx) {
-        List<Object> parameters = new ArrayList<>();
-        PreparedStatementSpec exprResult = lag.expression().accept(visitor, ctx);
-        parameters.addAll(exprResult.parameters());
-
-        StringBuilder sql =
-                new StringBuilder("LAG(").append(exprResult.sql()).append(", ").append(lag.offset());
-
+    public PreparedStatementSpec handle(Lag lag, AstToPreparedStatementSpecVisitor visitor, AstContext ctx) {
+        PreparedStatementSpec.Builder spec = visitor.spec()
+                .syntax(LAG)
+                .append(lag.expression().accept(visitor, ctx))
+                .syntax(COMMA)
+                .number(lag.offset());
         if (lag.defaultValue() != null) {
-            PreparedStatementSpec defaultResult = lag.defaultValue().accept(visitor, ctx);
-            sql.append(", ").append(defaultResult.sql());
-            parameters.addAll(defaultResult.parameters());
+            spec.syntax(COMMA).append(lag.defaultValue().accept(visitor, ctx));
         }
-
-        sql.append(")");
-
+        spec.syntax(CLOSE);
         if (lag.overClause() != null) {
-            PreparedStatementSpec overResult = lag.overClause().accept(visitor, ctx);
-            sql.append(" ").append(overResult.sql());
-            parameters.addAll(overResult.parameters());
+            spec.syntax(SPACE).append(lag.overClause().accept(visitor, ctx));
         }
-
-        return new PreparedStatementSpec(sql.toString(), parameters);
+        return spec.build();
     }
 }

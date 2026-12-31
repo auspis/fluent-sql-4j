@@ -1,10 +1,14 @@
 package ch.lazymaple.f4j.sql.mysql.render;
 
-import java.util.ArrayList;
-import java.util.List;
+import static ch.lazymaple.f4j.sql.mysql.render.MysqlSyntax.SEPARATOR;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CLOSE;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.COMMA;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.DISTINCT;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.OPEN;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.ORDER_BY;
+
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.function.CustomFunctionCall;
@@ -30,35 +34,27 @@ public class MysqlCustomFunctionCallPsStrategy implements CustomFunctionCallPsSt
     public PreparedStatementSpec handle(
             CustomFunctionCall functionCall, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
         requireKnownOptions(functionCall);
-
-        List<Object> allParams = new ArrayList<>();
         Map<String, Object> options = functionCall.options();
-        StringBuilder sql = new StringBuilder(
-                        functionCall.functionName().term().sql(astToPsSpecVisitor.getIdentifierQuoting()::quote))
-                .append("(");
+        PreparedStatementSpec.Builder spec = astToPsSpecVisitor
+                .spec()
+                .term(functionCall.functionName().term())
+                .syntax(OPEN);
         if (Boolean.TRUE.equals(options.get(FunctionOptionKeys.DISTINCT))) {
-            sql.append("DISTINCT ");
+            spec.syntax(DISTINCT);
         }
-        sql.append(functionCall.arguments().stream()
-                .map(arg -> {
-                    PreparedStatementSpec argDto = arg.accept(astToPsSpecVisitor, ctx);
-                    allParams.addAll(argDto.parameters());
-                    return argDto.sql();
-                })
-                .collect(Collectors.joining(", ")));
+        spec.join(
+                COMMA,
+                functionCall.arguments().stream()
+                        .map(argument -> argument.accept(astToPsSpecVisitor, ctx))
+                        .toList());
         OrderBy orderBy = (OrderBy) options.get(FunctionOptionKeys.ORDER_BY);
         if (orderBy != null) {
-            PreparedStatementSpec orderBySpec = orderBy.accept(astToPsSpecVisitor, ctx);
-            sql.append(" ORDER BY ").append(orderBySpec.sql());
-            allParams.addAll(orderBySpec.parameters());
+            spec.syntax(ORDER_BY).append(orderBy.accept(astToPsSpecVisitor, ctx));
         }
         if (options.containsKey(FunctionOptionKeys.SEPARATOR)) {
-            sql.append(" SEPARATOR ?");
-            allParams.add(options.get(FunctionOptionKeys.SEPARATOR));
+            spec.syntax(SEPARATOR).value(options.get(FunctionOptionKeys.SEPARATOR));
         }
-        sql.append(")");
-
-        return new PreparedStatementSpec(sql.toString(), allParams);
+        return spec.syntax(CLOSE).build();
     }
 
     private void requireKnownOptions(CustomFunctionCall functionCall) {

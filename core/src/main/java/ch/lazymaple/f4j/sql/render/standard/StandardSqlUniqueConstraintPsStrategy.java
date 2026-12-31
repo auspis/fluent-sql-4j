@@ -1,6 +1,7 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
-import java.util.List;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CLOSE;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.UNIQUE;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.ddl.ConstraintDefinition.UniqueConstraintDefinition;
@@ -15,12 +16,11 @@ public class StandardSqlUniqueConstraintPsStrategy implements UniqueConstraintPs
             UniqueConstraintDefinition constraint,
             AstToPreparedStatementSpecVisitor astToPsSpecVisitor,
             AstContext ctx) {
-        // Unique constraints are static DDL elements without parameters
-        // Inline rendering logic from StandardSqlUniqueConstraintRenderStrategy
-        String columns = constraint.columns().stream()
-                .map(c -> astToPsSpecVisitor.getIdentifierQuoting().quote(c))
-                .collect(java.util.stream.Collectors.joining(", "));
-        String sql = String.format("UNIQUE (%s)", columns);
-        return new PreparedStatementSpec(sql, List.of());
+        return astToPsSpecVisitor
+                .spec()
+                .syntax(UNIQUE)
+                .names(constraint.columns())
+                .syntax(CLOSE)
+                .build();
     }
 }

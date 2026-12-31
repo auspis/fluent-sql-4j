@@ -1,7 +1,10 @@
 package ch.lazymaple.f4j.sql.mysql.render;
 
-import java.util.ArrayList;
-import java.util.List;
+import static ch.lazymaple.f4j.sql.mysql.render.MysqlSyntax.ON_DUPLICATE_KEY_UPDATE;
+import static ch.lazymaple.f4j.sql.mysql.render.MysqlSyntax.PROPOSED_VALUE;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CLOSE;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.COMMA;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.EQUALS;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.dml.MergeAction.WhenMatchedUpdate;
@@ -20,35 +23,27 @@ public class MySqlWhenMatchedUpdatePsStrategy implements WhenMatchedUpdatePsStra
     @Override
     public PreparedStatementSpec handle(
             WhenMatchedUpdate item, AstToPreparedStatementSpecVisitor visitor, AstContext ctx) {
-        List<Object> allParameters = new ArrayList<>();
-        StringBuilder sql = new StringBuilder("ON DUPLICATE KEY UPDATE ");
-
-        List<String> updateClauses = buildUpdateClauses(item, visitor, ctx, allParameters);
-        sql.append(String.join(", ", updateClauses));
-
-        return new PreparedStatementSpec(sql.toString(), allParameters);
+        return visitor.spec()
+                .syntax(ON_DUPLICATE_KEY_UPDATE)
+                .join(
+                        COMMA,
+                        item.updateItems().stream()
+                                .map(updateItem -> renderUpdateItem(updateItem, visitor, ctx))
+                                .toList())
+                .build();
     }
 
-    private List<String> buildUpdateClauses(
-            WhenMatchedUpdate item, AstToPreparedStatementSpecVisitor visitor, AstContext ctx, List<Object> params) {
-        List<String> updateClauses = new ArrayList<>();
-
-        for (UpdateItem updateItem : item.updateItems()) {
-            PreparedStatementSpec colDto = updateItem.column().accept(visitor, ctx);
-            String columnName = colDto.sql();
-
-            // MySQL-specific: Use VALUES() function when value is a ColumnReference
-            if (updateItem.value() instanceof ColumnReference colRef) {
-                String quotedColumnName = visitor.getIdentifierQuoting().quote(colRef.column());
-                updateClauses.add(columnName + " = VALUES(" + quotedColumnName + ")");
-            } else {
-                // For literals and other expressions, use parameterized value
-                PreparedStatementSpec valDto = updateItem.value().accept(visitor, ctx);
-                updateClauses.add(columnName + " = " + valDto.sql());
-                params.addAll(valDto.parameters());
-            }
+    private PreparedStatementSpec renderUpdateItem(
+            UpdateItem updateItem, AstToPreparedStatementSpecVisitor visitor, AstContext ctx) {
+        PreparedStatementSpec.Builder spec =
+                visitor.spec().append(updateItem.column().accept(visitor, ctx)).syntax(EQUALS);
+        // a column of the source is the value that the INSERT proposed for it
+        if (updateItem.value() instanceof ColumnReference sourceColumn) {
+            return spec.syntax(PROPOSED_VALUE)
+                    .name(sourceColumn.column())
+                    .syntax(CLOSE)
+                    .build();
         }
-
-        return updateClauses;
+        return spec.append(updateItem.value().accept(visitor, ctx)).build();
     }
 }

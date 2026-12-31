@@ -6,7 +6,6 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 
-import java.util.List;
 import java.util.UUID;
 
 import org.junit.jupiter.api.AfterEach;
@@ -137,7 +136,8 @@ class LoggingBuildHookTest {
 
     @Test
     void onSuccess_usesUnknownStatementType_whenBeforeNotCalled() {
-        PreparedStatementSpec spec = new PreparedStatementSpec("", List.of());
+        PreparedStatementSpec spec =
+                new AstToPreparedStatementSpecVisitor().spec().build();
         LoggingBuildHook hook = new LoggingBuildHook(attachInMemoryLogger(), Level.DEBUG, false);
 
         hook.onSuccess(spec);

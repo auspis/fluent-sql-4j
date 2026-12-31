@@ -218,9 +218,6 @@ Then implement the dialect-specific SQL rendering for prepared statements:
 ```java
 package ch.lazymaple.f4j.sql.postgresql.render;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.function.CustomFunctionCall;
 import ch.lazymaple.f4j.sql.ast.function.FunctionName;
@@ -230,6 +227,7 @@ import ch.lazymaple.f4j.sql.postgresql.PostgreSqlFunction;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 import ch.lazymaple.f4j.sql.render.standard.StandardSqlCustomFunctionCallPsStrategy;
+import ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax;
 import ch.lazymaple.f4j.sql.render.strategy.CustomFunctionCallPsStrategy;
 
 public class PostgreSqlCustomFunctionCallPsStrategy implements CustomFunctionCallPsStrategy {
@@ -248,20 +246,53 @@ public class PostgreSqlCustomFunctionCallPsStrategy implements CustomFunctionCal
 
     private PreparedStatementSpec renderStringAgg(
             CustomFunctionCall call, AstToPreparedStatementSpecVisitor visitor, AstContext ctx) {
-        PreparedStatementSpec column = call.arguments().getFirst().accept(visitor, ctx);
-        List<Object> params = new ArrayList<>(column.parameters());
-
-        StringBuilder sql = new StringBuilder("STRING_AGG(").append(column.sql()).append(", ?");
-        params.add(call.options().get(FunctionOptionKeys.SEPARATOR)); // a value: bound, never written in the SQL
+        PreparedStatementSpec.Builder spec = visitor.spec()
+                .term(call.functionName().term())                              // STRING_AGG
+                .syntax(StandardSqlSyntax.OPEN)                                // (
+                .append(call.arguments().getFirst().accept(visitor, ctx))      // "name"
+                .syntax(StandardSqlSyntax.COMMA)                               // ,
+                .value(call.options().get(FunctionOptionKeys.SEPARATOR));      // ?
 
         OrderBy orderBy = (OrderBy) call.options().get(FunctionOptionKeys.ORDER_BY);
         if (orderBy != null) {
-            PreparedStatementSpec sortings = orderBy.accept(visitor, ctx); // its columns are quoted
-            sql.append(" ORDER BY ").append(sortings.sql());
-            params.addAll(sortings.parameters());
+            spec.syntax(StandardSqlSyntax.ORDER_BY).append(orderBy.accept(visitor, ctx)); // ORDER BY "name"
         }
 
-        return new PreparedStatementSpec(sql.append(")").toString(), params);
+        return spec.syntax(StandardSqlSyntax.CLOSE).build();                   // )
+    }
+}
+```
+
+A strategy never joins strings: `visitor.spec()` writes the SQL piece by piece, and each piece says what it is.
+
+|     Method     |                              What it writes                              |        Example         |
+|----------------|--------------------------------------------------------------------------|------------------------|
+| `syntax(...)`  | a piece of SQL of an enum: `StandardSqlSyntax` or one of yours           | ` ORDER BY `           |
+| `name(...)`    | a name, quoted; `names(...)` writes a list of them                       | `"created_at"`         |
+| `term(...)`    | the name of a function or of a type                                      | `STRING_AGG`           |
+| `value(...)`   | a parameter                                                              | `?`                    |
+| `literal(...)` | a value where the database takes no `?`, such as the default of a column | `'it''s'`              |
+| `number(...)`  | a whole number, such as the rows of a page                               | `10`                   |
+| `append(...)`  | the SQL of another node, with its parameters                             | the result of `accept` |
+| `join(...)`    | the SQL of several nodes, with a separator                               | `"id", "name"`         |
+
+A string that arrives at run time can only be a name, a value or a literal, so it never becomes SQL: `syntax(orderBy)`
+with a string does not compile. For the pieces of SQL that only your database has, write an enum:
+
+```java
+enum MysqlSyntax implements SqlSyntax {
+    LIMIT("LIMIT "),
+    OFFSET(" OFFSET ");
+
+    private final String sql;
+
+    MysqlSyntax(String sql) {
+        this.sql = sql;
+    }
+
+    @Override
+    public String sql() {
+        return sql;
     }
 }
 ```
@@ -440,7 +471,7 @@ public class MyRenderStrategy implements CustomFunctionCallPsStrategy {
     public PreparedStatementSpec handle(
             CustomFunctionCall call, AstToPreparedStatementSpecVisitor visitor, AstContext ctx) {
         // No instance state, thread-safe
-        return new PreparedStatementSpec("...", List.of());
+        return visitor.spec().syntax(MySyntax.NOW).build();
     }
 }
 
@@ -452,7 +483,7 @@ public class BadRenderStrategy implements CustomFunctionCallPsStrategy {
     public PreparedStatementSpec handle(
             CustomFunctionCall call, AstToPreparedStatementSpecVisitor visitor, AstContext ctx) {
         counter++; // Race condition
-        return new PreparedStatementSpec("...", List.of());
+        return visitor.spec().syntax(MySyntax.NOW).build();
     }
 }
 ```
@@ -527,12 +558,12 @@ try {
 ```java
 ❌ BAD: Mutable state
 public class MyStrategy implements CustomFunctionCallPsStrategy {
-    private StringBuilder buffer = new StringBuilder(); // Shared state!
+    private PreparedStatementSpec.Builder spec; // Shared state!
 
     @Override
     public PreparedStatementSpec handle(CustomFunctionCall call, AstToPreparedStatementSpecVisitor visitor, AstContext ctx) {
-        buffer.append(call.arguments().size());
-        return new PreparedStatementSpec(buffer.toString(), List.of());
+        spec = visitor.spec();
+        return spec.term(call.functionName().term()).build();
     }
 }
 
@@ -540,9 +571,8 @@ public class MyStrategy implements CustomFunctionCallPsStrategy {
 public class MyStrategy implements CustomFunctionCallPsStrategy {
     @Override
     public PreparedStatementSpec handle(CustomFunctionCall call, AstToPreparedStatementSpecVisitor visitor, AstContext ctx) {
-        StringBuilder buffer = new StringBuilder(); // Thread-local
-        buffer.append(call.arguments().size());
-        return new PreparedStatementSpec(buffer.toString(), List.of());
+        PreparedStatementSpec.Builder spec = visitor.spec(); // Thread-local
+        return spec.term(call.functionName().term()).build();
     }
 }
 ```

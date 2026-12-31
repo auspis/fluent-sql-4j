@@ -1,8 +1,8 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Collectors;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.SPACE;
+
+import java.util.Objects;
 import java.util.stream.Stream;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
@@ -17,38 +17,17 @@ public class StandardSqlColumnDefinitionPsStrategy implements ColumnDefinitionPs
     public PreparedStatementSpec handle(
             ColumnDefinition columnDefinition, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
         if (columnDefinition.equals(ColumnDefinition.nullObject())) {
-            return new PreparedStatementSpec("", List.of());
+            return astToPsSpecVisitor.spec().build();
         }
 
-        StringBuilder builder = new StringBuilder();
-        List<Object> parameters = new ArrayList<>();
-
-        String columnName = astToPsSpecVisitor.getIdentifierQuoting().quote(columnDefinition.name());
-        builder.append(columnName);
-
-        // Handle data type - use AstToPreparedStatementSpecVisitor directly
-        PreparedStatementSpec typeDto = columnDefinition.type().accept(astToPsSpecVisitor, ctx);
-        builder.append(" ").append(typeDto.sql());
-        parameters.addAll(typeDto.parameters());
-
-        // Handle constraints (NOT NULL, DEFAULT) - these may have parameters
-        List<PreparedStatementSpec> constraintDtos = Stream.of(
-                        columnDefinition.notNullConstraint(), columnDefinition.defaultConstraint())
-                .filter(c -> c != null)
-                .map(c -> c.accept(astToPsSpecVisitor, ctx))
-                .collect(Collectors.toList());
-
-        if (!constraintDtos.isEmpty()) {
-            String constraintsSql =
-                    constraintDtos.stream().map(PreparedStatementSpec::sql).collect(Collectors.joining(" "));
-
-            builder.append(" ").append(constraintsSql);
-
-            for (PreparedStatementSpec constraintDto : constraintDtos) {
-                parameters.addAll(constraintDto.parameters());
-            }
-        }
-
-        return new PreparedStatementSpec(builder.toString().trim(), parameters);
+        PreparedStatementSpec.Builder spec = astToPsSpecVisitor
+                .spec()
+                .name(columnDefinition.name())
+                .syntax(SPACE)
+                .append(columnDefinition.type().accept(astToPsSpecVisitor, ctx));
+        Stream.of(columnDefinition.notNullConstraint(), columnDefinition.defaultConstraint())
+                .filter(Objects::nonNull)
+                .forEach(constraint -> spec.syntax(SPACE).append(constraint.accept(astToPsSpecVisitor, ctx)));
+        return spec.build();
     }
 }

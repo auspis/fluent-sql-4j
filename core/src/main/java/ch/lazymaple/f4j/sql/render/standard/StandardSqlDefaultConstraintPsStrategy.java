@@ -1,5 +1,7 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.DEFAULT;
+
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.ddl.ConstraintDefinition.DefaultConstraintDefinition;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
@@ -13,10 +15,10 @@ public class StandardSqlDefaultConstraintPsStrategy implements DefaultConstraint
             DefaultConstraintDefinition constraint,
             AstToPreparedStatementSpecVisitor astToPsSpecVisitor,
             AstContext ctx) {
-        // Default constraints are static DDL elements without parameters
-        // Inline rendering logic from StandardSqlDefaultConstraintRenderStrategy
-        PreparedStatementSpec valueDto = constraint.value().accept(astToPsSpecVisitor, ctx);
-        String sql = String.format("DEFAULT %s", valueDto.sql());
-        return new PreparedStatementSpec(sql, valueDto.parameters());
+        return astToPsSpecVisitor
+                .spec()
+                .syntax(DEFAULT)
+                .append(constraint.value().accept(astToPsSpecVisitor, ctx))
+                .build();
     }
 }

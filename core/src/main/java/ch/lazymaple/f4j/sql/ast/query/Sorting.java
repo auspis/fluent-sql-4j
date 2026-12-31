@@ -1,6 +1,7 @@
 package ch.lazymaple.f4j.sql.ast.query;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
+import ch.lazymaple.f4j.sql.ast.SqlSyntax;
 import ch.lazymaple.f4j.sql.ast.Visitable;
 import ch.lazymaple.f4j.sql.ast.Visitor;
 import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
@@ -21,19 +22,20 @@ import ch.lazymaple.f4j.sql.ast.function.AggregateExpression;
  */
 public record Sorting(ValueExpression expression, SortOrder sortOrder) implements Visitable {
 
-    public enum SortOrder {
+    public enum SortOrder implements SqlSyntax {
         ASC("ASC"),
         DESC("DESC"),
         DEFAULT("");
 
-        private final String sqlKeyword;
+        private final String sql;
 
-        SortOrder(String sqlKeyword) {
-            this.sqlKeyword = sqlKeyword;
+        SortOrder(String sql) {
+            this.sql = sql;
         }
 
-        public String getSqlKeyword() {
-            return sqlKeyword;
+        @Override
+        public String sql() {
+            return sql;
         }
     }
 

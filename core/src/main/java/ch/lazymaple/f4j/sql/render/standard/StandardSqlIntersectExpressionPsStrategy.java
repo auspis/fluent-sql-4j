@@ -1,7 +1,9 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
-import java.util.ArrayList;
-import java.util.List;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CLOSE;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.INTERSECT;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.INTERSECT_ALL;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.OPEN;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.expression.IntersectExpression;
@@ -14,21 +16,20 @@ public class StandardSqlIntersectExpressionPsStrategy implements IntersectExpres
     @Override
     public PreparedStatementSpec handle(
             IntersectExpression expression, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
-        PreparedStatementSpec leftDto = expression.leftSetExpression().accept(astToPsSpecVisitor, ctx);
-        PreparedStatementSpec rightDto = expression.rightSetExpression().accept(astToPsSpecVisitor, ctx);
-
-        String sql = String.format(
-                "((%s) %s (%s))",
-                leftDto.sql(),
-                expression.type().equals(IntersectExpression.IntersectType.INTERSECT_ALL)
-                        ? "INTERSECT ALL"
-                        : "INTERSECT",
-                rightDto.sql());
-
-        List<Object> parameters = new ArrayList<>();
-        parameters.addAll(leftDto.parameters());
-        parameters.addAll(rightDto.parameters());
-
-        return new PreparedStatementSpec(sql, parameters);
+        return astToPsSpecVisitor
+                .spec()
+                .syntax(OPEN)
+                .syntax(OPEN)
+                .append(expression.leftSetExpression().accept(astToPsSpecVisitor, ctx))
+                .syntax(CLOSE)
+                .syntax(
+                        expression.type() == IntersectExpression.IntersectType.INTERSECT_ALL
+                                ? INTERSECT_ALL
+                                : INTERSECT)
+                .syntax(OPEN)
+                .append(expression.rightSetExpression().accept(astToPsSpecVisitor, ctx))
+                .syntax(CLOSE)
+                .syntax(CLOSE)
+                .build();
     }
 }

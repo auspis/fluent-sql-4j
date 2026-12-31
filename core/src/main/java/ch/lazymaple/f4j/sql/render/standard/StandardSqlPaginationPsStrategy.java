@@ -1,6 +1,9 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
-import java.util.List;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.FETCH_NEXT;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.OFFSET;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.ROWS;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.ROWS_ONLY;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.query.Fetch;
@@ -13,17 +16,13 @@ public class StandardSqlPaginationPsStrategy implements FetchPsStrategy {
     @Override
     public PreparedStatementSpec handle(
             Fetch pagination, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
-        StringBuilder sql = new StringBuilder();
-
-        // SQL 2008 standard uses OFFSET ... ROWS FETCH NEXT ... ROWS ONLY
-        // Add OFFSET clause if offset > 0
+        PreparedStatementSpec.Builder spec = astToPsSpecVisitor.spec();
         if (pagination.offset() > 0) {
-            sql.append("OFFSET ").append(pagination.offset()).append(" ROWS ");
+            spec.syntax(OFFSET).number(pagination.offset()).syntax(ROWS);
         }
-
-        // Add FETCH clause (SQL 2008 standard)
-        sql.append("FETCH NEXT ").append(pagination.rows()).append(" ROWS ONLY");
-
-        return new PreparedStatementSpec(sql.toString(), List.of());
+        return spec.syntax(FETCH_NEXT)
+                .number(pagination.rows())
+                .syntax(ROWS_ONLY)
+                .build();
     }
 }

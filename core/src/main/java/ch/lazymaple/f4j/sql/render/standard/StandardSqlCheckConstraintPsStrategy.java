@@ -1,5 +1,8 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CHECK;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CLOSE;
+
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.ddl.ConstraintDefinition.CheckConstraintDefinition;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
@@ -13,10 +16,11 @@ public class StandardSqlCheckConstraintPsStrategy implements CheckConstraintPsSt
             CheckConstraintDefinition constraint,
             AstToPreparedStatementSpecVisitor astToPsSpecVisitor,
             AstContext ctx) {
-        // Check constraints are static DDL elements without parameters
-        // Inline rendering logic from StandardSqlCheckConstraintRenderStrategy
-        PreparedStatementSpec exprDto = constraint.expression().accept(astToPsSpecVisitor, ctx);
-        String sql = "CHECK (" + exprDto.sql() + ")";
-        return new PreparedStatementSpec(sql, exprDto.parameters());
+        return astToPsSpecVisitor
+                .spec()
+                .syntax(CHECK)
+                .append(constraint.expression().accept(astToPsSpecVisitor, ctx))
+                .syntax(CLOSE)
+                .build();
     }
 }

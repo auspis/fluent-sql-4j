@@ -1,28 +1,27 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
-import java.util.ArrayList;
-import java.util.List;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CLOSE;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.OPEN;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.SPACE;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
-import ch.lazymaple.f4j.sql.ast.Visitor;
 import ch.lazymaple.f4j.sql.ast.expression.ArithmeticExpression.BinaryArithmeticExpression;
+import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 import ch.lazymaple.f4j.sql.render.strategy.BinaryArithmeticExpressionPsStrategy;
 
 public class StandardSqlBinaryArithmeticExpressionPsStrategy implements BinaryArithmeticExpressionPsStrategy {
     @Override
     public PreparedStatementSpec handle(
-            BinaryArithmeticExpression expression, Visitor<PreparedStatementSpec> renderer, AstContext ctx) {
-        PreparedStatementSpec lhsResult = expression.lhs().accept(renderer, ctx);
-        PreparedStatementSpec rhsResult = expression.rhs().accept(renderer, ctx);
-
-        String sql = String.format(
-                "(%s %s %s)", lhsResult.sql(), expression.operator().sql(), rhsResult.sql());
-
-        List<Object> parameters = new ArrayList<>();
-        parameters.addAll(lhsResult.parameters());
-        parameters.addAll(rhsResult.parameters());
-
-        return new PreparedStatementSpec(sql, parameters);
+            BinaryArithmeticExpression expression, AstToPreparedStatementSpecVisitor renderer, AstContext ctx) {
+        return renderer.spec()
+                .syntax(OPEN)
+                .append(expression.lhs().accept(renderer, ctx))
+                .syntax(SPACE)
+                .syntax(expression.operator())
+                .syntax(SPACE)
+                .append(expression.rhs().accept(renderer, ctx))
+                .syntax(CLOSE)
+                .build();
     }
 }

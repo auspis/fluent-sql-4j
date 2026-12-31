@@ -1,7 +1,10 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
-import java.util.ArrayList;
-import java.util.List;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CLOSE;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.COMMA;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.JSON_EXISTS;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.ON_ERROR;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.SPACE;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.function.BehaviorKind;
@@ -15,23 +18,15 @@ public class StandardSqlJsonExistsPsStrategy implements JsonExistsPsStrategy {
     @Override
     public PreparedStatementSpec handle(
             JsonExists jsonExists, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
-        var documentResult = jsonExists.jsonDocument().accept(astToPsSpecVisitor, ctx);
-        var pathResult = jsonExists.path().accept(astToPsSpecVisitor, ctx);
-
-        List<Object> parameters = new ArrayList<>();
-        parameters.addAll(documentResult.parameters());
-        parameters.addAll(pathResult.parameters());
-
-        StringBuilder sql = new StringBuilder("JSON_EXISTS(");
-        sql.append(documentResult.sql());
-        sql.append(", ");
-        sql.append(pathResult.sql());
-
+        PreparedStatementSpec.Builder spec = astToPsSpecVisitor
+                .spec()
+                .syntax(JSON_EXISTS)
+                .append(jsonExists.jsonDocument().accept(astToPsSpecVisitor, ctx))
+                .syntax(COMMA)
+                .append(jsonExists.path().accept(astToPsSpecVisitor, ctx));
         if (jsonExists.onErrorBehavior() != BehaviorKind.NONE) {
-            sql.append(" ").append(jsonExists.onErrorBehavior().name()).append(" ON ERROR");
+            spec.syntax(SPACE).syntax(jsonExists.onErrorBehavior()).syntax(ON_ERROR);
         }
-
-        sql.append(")");
-        return new PreparedStatementSpec(sql.toString(), parameters);
+        return spec.syntax(CLOSE).build();
     }
 }

@@ -1,7 +1,8 @@
 package ch.lazymaple.f4j.sql.mysql.render;
 
-import java.util.ArrayList;
-import java.util.List;
+import static ch.lazymaple.f4j.sql.mysql.render.MysqlSyntax.JSON_EXTRACT;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CLOSE;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.COMMA;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.function.JsonQuery;
@@ -44,23 +45,13 @@ public class MysqlJsonQueryPsStrategy implements JsonQueryPsStrategy {
     @Override
     public PreparedStatementSpec handle(
             JsonQuery jsonQuery, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
-        var documentResult = jsonQuery.jsonDocument().accept(astToPsSpecVisitor, ctx);
-        var pathResult = jsonQuery.path().accept(astToPsSpecVisitor, ctx);
-
-        List<Object> parameters = new ArrayList<>();
-        parameters.addAll(documentResult.parameters());
-        parameters.addAll(pathResult.parameters());
-
-        // MySQL syntax: JSON_EXTRACT(doc, path)
-        StringBuilder sql = new StringBuilder("JSON_EXTRACT(");
-        sql.append(documentResult.sql());
-        sql.append(", ");
-        sql.append(pathResult.sql());
-        sql.append(")");
-
-        // Note: RETURNING, wrapper behavior, ON EMPTY, and ON ERROR are ignored
-        // MySQL does not support these SQL:2016 features
-
-        return new PreparedStatementSpec(sql.toString(), parameters);
+        return astToPsSpecVisitor
+                .spec()
+                .syntax(JSON_EXTRACT)
+                .append(jsonQuery.jsonDocument().accept(astToPsSpecVisitor, ctx))
+                .syntax(COMMA)
+                .append(jsonQuery.path().accept(astToPsSpecVisitor, ctx))
+                .syntax(CLOSE)
+                .build();
     }
 }

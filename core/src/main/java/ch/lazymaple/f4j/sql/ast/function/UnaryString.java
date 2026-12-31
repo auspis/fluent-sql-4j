@@ -1,14 +1,20 @@
 package ch.lazymaple.f4j.sql.ast.function;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
+import ch.lazymaple.f4j.sql.ast.SqlSyntax;
 import ch.lazymaple.f4j.sql.ast.Visitor;
 import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
 
 public record UnaryString(FunctionName functionName, ScalarExpression expression) implements FunctionCall {
 
-    public enum FunctionName {
+    public enum FunctionName implements SqlSyntax {
         LOWER,
-        UPPER
+        UPPER;
+
+        @Override
+        public String sql() {
+            return name();
+        }
     }
 
     public static UnaryString lower(ScalarExpression expression) {

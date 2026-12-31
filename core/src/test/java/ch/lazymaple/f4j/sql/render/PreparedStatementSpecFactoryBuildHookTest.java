@@ -32,7 +32,8 @@ class PreparedStatementSpecFactoryBuildHookTest {
 
     @Test
     void ok() {
-        PreparedStatementSpec expectedSpec = new PreparedStatementSpec();
+        PreparedStatementSpec expectedSpec =
+                new AstToPreparedStatementSpecVisitor().spec().build();
         AstToPreparedStatementSpecVisitor astVisitor = new SuccessVisitor(expectedSpec);
 
         PreparedStatementSpecFactory factory = new PreparedStatementSpecFactory(astVisitor, hookFactory);

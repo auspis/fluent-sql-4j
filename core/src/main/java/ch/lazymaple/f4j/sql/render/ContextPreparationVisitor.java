@@ -107,16 +107,6 @@ import ch.lazymaple.f4j.sql.ast.query.Where;
 public class ContextPreparationVisitor implements Visitor<AstContext> {
 
     @Override
-    public IdentifierQuoting getIdentifierQuoting() {
-        throw new UnsupportedOperationException("ContextPreparationVisitor does not quote identifiers");
-    }
-
-    @Override
-    public StringQuoting getStringQuoting() {
-        throw new UnsupportedOperationException("ContextPreparationVisitor does not quote texts");
-    }
-
-    @Override
     public AstContext visit(SelectStatement statement, AstContext ctx) {
         AstContext enriched = ctx;
 

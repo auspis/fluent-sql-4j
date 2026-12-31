@@ -1,7 +1,8 @@
 package ch.lazymaple.f4j.sql.mysql.render;
 
-import java.util.ArrayList;
-import java.util.List;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.FROM;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.INSERT_INTO;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.SPACE;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.dml.MergeAction;
@@ -36,16 +37,18 @@ public class MySqlMergeStatementPsStrategy implements MergeStatementPsStrategy {
     @Override
     public PreparedStatementSpec handle(
             MergeStatement stmt, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
-        WhenNotMatchedInsert insertAction = findInsertAction(stmt);
-
-        List<Object> params = new ArrayList<>();
-        StringBuilder sql = new StringBuilder();
-
-        buildInsertIntoClause(sql, stmt, astToPsSpecVisitor);
-        buildSelectAndFromClauses(sql, params, insertAction, stmt, astToPsSpecVisitor, ctx);
-        buildActionClauses(sql, params, stmt, astToPsSpecVisitor, ctx);
-
-        return new PreparedStatementSpec(sql.toString(), params);
+        PreparedStatementSpec.Builder spec = astToPsSpecVisitor
+                .spec()
+                .syntax(INSERT_INTO)
+                .name(stmt.targetTable().name())
+                .syntax(SPACE)
+                .append(whenNotMatchedInsertStrategy.handle(findInsertAction(stmt), astToPsSpecVisitor, ctx))
+                .syntax(FROM)
+                .append(stmt.using().accept(astToPsSpecVisitor, ctx));
+        stmt.actions().stream()
+                .filter(action -> !(action instanceof WhenNotMatchedInsert))
+                .forEach(action -> spec.syntax(SPACE).append(renderAction(action, astToPsSpecVisitor, ctx)));
+        return spec.build();
     }
 
     private WhenNotMatchedInsert findInsertAction(MergeStatement stmt) {
@@ -57,54 +60,14 @@ public class MySqlMergeStatementPsStrategy implements MergeStatementPsStrategy {
                         new IllegalArgumentException("MySQL MERGE requires a WHEN NOT MATCHED THEN INSERT clause"));
     }
 
-    private void buildInsertIntoClause(
-            StringBuilder sql, MergeStatement stmt, AstToPreparedStatementSpecVisitor astToPsSpecVisitor) {
-        sql.append("INSERT INTO ")
-                .append(astToPsSpecVisitor
-                        .getIdentifierQuoting()
-                        .quote(stmt.targetTable().name()));
-    }
-
-    private void buildSelectAndFromClauses(
-            StringBuilder sql,
-            List<Object> params,
-            WhenNotMatchedInsert insertAction,
-            MergeStatement stmt,
-            AstToPreparedStatementSpecVisitor astToPsSpecVisitor,
-            AstContext ctx) {
-        // Delegate to INSERT action strategy (returns column list + SELECT values)
-        PreparedStatementSpec insertSpec = whenNotMatchedInsertStrategy.handle(insertAction, astToPsSpecVisitor, ctx);
-        sql.append(" ").append(insertSpec.sql());
-        params.addAll(insertSpec.parameters());
-
-        // FROM source
-        PreparedStatementSpec usingDto = stmt.using().accept(astToPsSpecVisitor, ctx);
-        sql.append(" FROM ").append(usingDto.sql());
-        params.addAll(usingDto.parameters());
-    }
-
-    private void buildActionClauses(
-            StringBuilder sql,
-            List<Object> params,
-            MergeStatement stmt,
-            AstToPreparedStatementSpecVisitor astToPsSpecVisitor,
-            AstContext ctx) {
-        for (MergeAction action : stmt.actions()) {
-            if (action instanceof WhenMatchedUpdate whenMatched) {
-                PreparedStatementSpec actionSpec =
-                        whenMatchedUpdateStrategy.handle(whenMatched, astToPsSpecVisitor, ctx);
-                sql.append(" ").append(actionSpec.sql());
-                params.addAll(actionSpec.parameters());
-            } else if (action instanceof WhenNotMatchedInsert) {
-                // Already handled in SELECT clause
-            } else if (action instanceof WhenMatchedDelete whenMatchedDelete) {
-                PreparedStatementSpec actionSpec =
-                        whenMatchedDeleteStrategy.handle(whenMatchedDelete, astToPsSpecVisitor, ctx);
-                sql.append(" ").append(actionSpec.sql());
-                params.addAll(actionSpec.parameters());
-            } else {
-                throw new IllegalArgumentException("Unknown merge action type: " + action.getClass());
-            }
-        }
+    private PreparedStatementSpec renderAction(
+            MergeAction action, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
+        return switch (action) {
+            case WhenMatchedUpdate whenMatchedUpdate ->
+                whenMatchedUpdateStrategy.handle(whenMatchedUpdate, astToPsSpecVisitor, ctx);
+            case WhenMatchedDelete whenMatchedDelete ->
+                whenMatchedDeleteStrategy.handle(whenMatchedDelete, astToPsSpecVisitor, ctx);
+            default -> throw new IllegalArgumentException("Unknown merge action type: " + action.getClass());
+        };
     }
 }

@@ -1,7 +1,8 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
-import java.util.ArrayList;
-import java.util.List;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.AND;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.THEN_DELETE;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.WHEN_MATCHED;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.dml.MergeAction.WhenMatchedDelete;
@@ -14,17 +15,10 @@ public class StandardSqlWhenMatchedDeletePsStrategy implements WhenMatchedDelete
     @Override
     public PreparedStatementSpec handle(
             WhenMatchedDelete item, AstToPreparedStatementSpecVisitor visitor, AstContext ctx) {
-        List<Object> allParameters = new ArrayList<>();
-        StringBuilder sql = new StringBuilder("WHEN MATCHED");
-
+        PreparedStatementSpec.Builder spec = visitor.spec().syntax(WHEN_MATCHED);
         if (item.condition() != null) {
-            PreparedStatementSpec conditionDto = item.condition().accept(visitor, ctx);
-            allParameters.addAll(conditionDto.parameters());
-            sql.append(" AND ").append(conditionDto.sql());
+            spec.syntax(AND).append(item.condition().accept(visitor, ctx));
         }
-
-        sql.append(" THEN DELETE");
-
-        return new PreparedStatementSpec(sql.toString(), allParameters);
+        return spec.syntax(THEN_DELETE).build();
     }
 }

@@ -1,6 +1,6 @@
 package ch.lazymaple.f4j.sql.mysql.render;
 
-import java.util.List;
+import static ch.lazymaple.f4j.sql.mysql.render.MysqlSyntax.CURDATE;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.function.CurrentDate;
@@ -13,6 +13,6 @@ public class MysqlCurrentDatePsStrategy implements CurrentDatePsStrategy {
     @Override
     public PreparedStatementSpec handle(
             CurrentDate currentDate, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
-        return new PreparedStatementSpec("CURDATE()", List.of());
+        return astToPsSpecVisitor.spec().syntax(CURDATE).build();
     }
 }

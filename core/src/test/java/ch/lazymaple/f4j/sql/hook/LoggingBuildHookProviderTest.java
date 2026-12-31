@@ -12,6 +12,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.event.Level;
 
+import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
+
 class LoggingBuildHookProviderTest {
 
     private final LoggingBuildHookProvider provider = new LoggingBuildHookProvider();
@@ -60,7 +62,7 @@ class LoggingBuildHookProviderTest {
 
         assertThat(hook).isNotNull().isInstanceOf(LoggingBuildHook.class).isEqualTo(expected);
         assertThatCode(() -> hook.onSuccess(
-                        new ch.lazymaple.f4j.sql.render.PreparedStatementSpec("SELECT 1", java.util.List.of())))
+                        new AstToPreparedStatementSpecVisitor().spec().build()))
                 .doesNotThrowAnyException();
     }
 

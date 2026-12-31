@@ -1,39 +1,32 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
-import java.util.ArrayList;
-import java.util.List;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CLOSE;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.COMMA;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.LEAD;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.SPACE;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
-import ch.lazymaple.f4j.sql.ast.Visitor;
 import ch.lazymaple.f4j.sql.ast.function.Lead;
+import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 import ch.lazymaple.f4j.sql.render.strategy.LeadPsStrategy;
 
 public class StandardSqlLeadPsStrategy implements LeadPsStrategy {
 
     @Override
-    public PreparedStatementSpec handle(Lead lead, Visitor<PreparedStatementSpec> visitor, AstContext ctx) {
-        List<Object> parameters = new ArrayList<>();
-        PreparedStatementSpec exprResult = lead.expression().accept(visitor, ctx);
-        parameters.addAll(exprResult.parameters());
-
-        StringBuilder sql =
-                new StringBuilder("LEAD(").append(exprResult.sql()).append(", ").append(lead.offset());
-
+    public PreparedStatementSpec handle(Lead lead, AstToPreparedStatementSpecVisitor visitor, AstContext ctx) {
+        PreparedStatementSpec.Builder spec = visitor.spec()
+                .syntax(LEAD)
+                .append(lead.expression().accept(visitor, ctx))
+                .syntax(COMMA)
+                .number(lead.offset());
         if (lead.defaultValue() != null) {
-            PreparedStatementSpec defaultResult = lead.defaultValue().accept(visitor, ctx);
-            sql.append(", ").append(defaultResult.sql());
-            parameters.addAll(defaultResult.parameters());
+            spec.syntax(COMMA).append(lead.defaultValue().accept(visitor, ctx));
         }
-
-        sql.append(")");
-
+        spec.syntax(CLOSE);
         if (lead.overClause() != null) {
-            PreparedStatementSpec overResult = lead.overClause().accept(visitor, ctx);
-            sql.append(" ").append(overResult.sql());
-            parameters.addAll(overResult.parameters());
+            spec.syntax(SPACE).append(lead.overClause().accept(visitor, ctx));
         }
-
-        return new PreparedStatementSpec(sql.toString(), parameters);
+        return spec.build();
     }
 }

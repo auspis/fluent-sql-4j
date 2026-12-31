@@ -150,8 +150,21 @@ AstToPreparedStatementSpecVisitor.builder().escapeStrategy(new MysqlEscapeStrate
 AstToPreparedStatementSpecVisitor.builder().identifierQuoting(new IdentifierQuoting('`', '`'))
 ```
 
-In a rendering strategy, `renderer.getIdentifierQuoting().quote(name)` takes the place of
-`renderer.getEscapeStrategy().apply(name)`.
+A rendering strategy no longer joins strings: `visitor.spec()` writes its SQL piece by piece, and
+`new PreparedStatementSpec(sql, parameters)` is gone.
+
+```java
+// 1.4.4
+return new PreparedStatementSpec("LENGTH(" + expression.sql() + ")", expression.parameters());
+// 2.0.0
+return visitor.spec().syntax(MySyntax.LENGTH).append(expression).syntax(MySyntax.CLOSE).build();
+```
+
+- A piece of SQL is a constant of an enum that implements `SqlSyntax`; those of standard SQL are in `StandardSqlSyntax`.
+  A name goes through `name(...)`, in place of `renderer.getEscapeStrategy().apply(name)`, and a value through
+  `value(...)`. See [Plugin Development](PLUGIN_DEVELOPMENT.md).
+- Every strategy receives an `AstToPreparedStatementSpecVisitor`, where some received a `Visitor<PreparedStatementSpec>`.
+- `Visitor` no longer declares `getEscapeStrategy()`.
 
 If you registered a provider only with `provides` in `module-info.java`, add its file in `META-INF/services` when
 your JAR is used on the classpath.

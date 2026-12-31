@@ -1,6 +1,11 @@
 package ch.lazymaple.f4j.sql.mysql.render;
 
-import java.util.ArrayList;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CLOSE;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.COMMA;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.OPEN;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.SELECT;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.SPACE;
+
 import java.util.List;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
@@ -22,49 +27,29 @@ public class MySqlWhenNotMatchedInsertPsStrategy implements WhenNotMatchedInsert
     @Override
     public PreparedStatementSpec handle(
             WhenNotMatchedInsert item, AstToPreparedStatementSpecVisitor visitor, AstContext ctx) {
-        List<Object> allParameters = new ArrayList<>();
-        StringBuilder sql = new StringBuilder();
-
-        // MySQL: Build column list
+        PreparedStatementSpec.Builder spec = visitor.spec();
         if (!item.columns().isEmpty()) {
-            List<String> columns = new ArrayList<>();
-            for (ColumnReference col : item.columns()) {
-                columns.add(visitor.getIdentifierQuoting().quote(col.column()));
-            }
-            sql.append("(").append(String.join(", ", columns)).append(")");
+            spec.syntax(OPEN)
+                    .names(item.columns().stream().map(ColumnReference::column).toList())
+                    .syntax(CLOSE);
         }
-
-        // MySQL: Build SELECT clause
-        sql.append(" SELECT ");
-        List<String> selectExprs = buildSelectExpressions(item, visitor, allParameters);
-        sql.append(String.join(", ", selectExprs));
-
-        return new PreparedStatementSpec(sql.toString(), allParameters);
+        AstContext selectCtx = new AstContext(AstContext.Feature.JOIN_ON);
+        return spec.syntax(SPACE)
+                .syntax(SELECT)
+                .join(
+                        COMMA,
+                        selectExpressions(item).stream()
+                                .map(expression -> expression.accept(visitor, selectCtx))
+                                .toList())
+                .build();
     }
 
-    private List<String> buildSelectExpressions(
-            WhenNotMatchedInsert item, AstToPreparedStatementSpecVisitor visitor, List<Object> params) {
-        List<String> selectExprs = new ArrayList<>();
-        AstContext selectCtx = new AstContext(AstContext.Feature.JOIN_ON);
-
-        if (item.insertData() instanceof InsertData.InsertValues(List<Expression> valueExpressions)) {
-            // Render value expressions directly (can be column references or literals)
-            for (Expression expr : valueExpressions) {
-                PreparedStatementSpec exprDto = expr.accept(visitor, selectCtx);
-                selectExprs.add(exprDto.sql());
-                params.addAll(exprDto.parameters());
-            }
-        } else {
-            // Fallback: build column references from source
-            String sourceAlias = "src"; // Default fallback
-            for (ColumnReference col : item.columns()) {
-                ColumnReference sourceCol =
-                        ColumnReferenceUtil.createValidatedWithTrustedTable(sourceAlias, col.column());
-                PreparedStatementSpec colDto = sourceCol.accept(visitor, selectCtx);
-                selectExprs.add(colDto.sql());
-            }
-        }
-
-        return selectExprs;
+    private List<? extends Expression> selectExpressions(WhenNotMatchedInsert item) {
+        // without values, the columns are read from the source, whose default alias is src
+        return item.insertData() instanceof InsertData.InsertValues(List<Expression> valueExpressions)
+                ? valueExpressions
+                : item.columns().stream()
+                        .map(column -> ColumnReferenceUtil.createValidatedWithTrustedTable("src", column.column()))
+                        .toList();
     }
 }

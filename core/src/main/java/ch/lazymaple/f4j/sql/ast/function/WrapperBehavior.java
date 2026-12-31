@@ -1,5 +1,7 @@
 package ch.lazymaple.f4j.sql.ast.function;
 
+import ch.lazymaple.f4j.sql.ast.SqlSyntax;
+
 /**
  * Represents the wrapper behavior options for JSON_QUERY function.
  * <p>
@@ -16,7 +18,7 @@ package ch.lazymaple.f4j.sql.ast.function;
  *
  * @since 1.0
  */
-public enum WrapperBehavior {
+public enum WrapperBehavior implements SqlSyntax {
     /**
      * No wrapping applied. Returns the JSON fragment as-is.
      * This is the default behavior when no wrapper clause is specified.
@@ -40,5 +42,10 @@ public enum WrapperBehavior {
      * Conditionally wraps the result based on whether it's a scalar or array.
      * Wraps only if necessary to maintain consistency.
      */
-    WITH_CONDITIONAL_WRAPPER
+    WITH_CONDITIONAL_WRAPPER;
+
+    @Override
+    public String sql() {
+        return name().replace('_', ' ');
+    }
 }

@@ -1,7 +1,9 @@
 package ch.lazymaple.f4j.sql.mysql.render;
 
-import java.util.ArrayList;
-import java.util.List;
+import static ch.lazymaple.f4j.sql.mysql.render.MysqlSyntax.JSON_EXTRACT;
+import static ch.lazymaple.f4j.sql.mysql.render.MysqlSyntax.JSON_UNQUOTE;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CLOSE;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.COMMA;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.function.JsonValue;
@@ -45,23 +47,15 @@ public class MysqlJsonValuePsStrategy implements JsonValuePsStrategy {
     @Override
     public PreparedStatementSpec handle(
             JsonValue jsonValue, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
-        var documentResult = jsonValue.jsonDocument().accept(astToPsSpecVisitor, ctx);
-        var pathResult = jsonValue.path().accept(astToPsSpecVisitor, ctx);
-
-        List<Object> parameters = new ArrayList<>();
-        parameters.addAll(documentResult.parameters());
-        parameters.addAll(pathResult.parameters());
-
-        // MySQL syntax: JSON_UNQUOTE(JSON_EXTRACT(doc, path))
-        StringBuilder sql = new StringBuilder("JSON_UNQUOTE(JSON_EXTRACT(");
-        sql.append(documentResult.sql());
-        sql.append(", ");
-        sql.append(pathResult.sql());
-        sql.append("))");
-
-        // Note: RETURNING, ON EMPTY, and ON ERROR are ignored - MySQL does not support them
-        // If type conversion is needed, users should use CAST in the outer query
-
-        return new PreparedStatementSpec(sql.toString(), parameters);
+        return astToPsSpecVisitor
+                .spec()
+                .syntax(JSON_UNQUOTE)
+                .syntax(JSON_EXTRACT)
+                .append(jsonValue.jsonDocument().accept(astToPsSpecVisitor, ctx))
+                .syntax(COMMA)
+                .append(jsonValue.path().accept(astToPsSpecVisitor, ctx))
+                .syntax(CLOSE)
+                .syntax(CLOSE)
+                .build();
     }
 }

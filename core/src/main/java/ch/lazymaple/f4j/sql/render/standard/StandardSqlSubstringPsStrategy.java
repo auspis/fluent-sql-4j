@@ -1,7 +1,8 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
-import java.util.ArrayList;
-import java.util.List;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CLOSE;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.COMMA;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.SUBSTRING;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.expression.NullScalarExpression;
@@ -15,25 +16,15 @@ public class StandardSqlSubstringPsStrategy implements SubstringPsStrategy {
     @Override
     public PreparedStatementSpec handle(
             Substring substring, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
-        PreparedStatementSpec expressionResult = substring.expression().accept(astToPsSpecVisitor, ctx);
-        PreparedStatementSpec startPositionResult = substring.startPosition().accept(astToPsSpecVisitor, ctx);
-
-        List<Object> parameters = new ArrayList<>(expressionResult.parameters());
-        parameters.addAll(startPositionResult.parameters());
-
-        String sql;
-        // Check if length is specified (not null)
-        if (substring.length() instanceof NullScalarExpression) {
-            // SUBSTRING with only expression and start position
-            sql = String.format("SUBSTRING(%s, %s)", expressionResult.sql(), startPositionResult.sql());
-        } else {
-            // SUBSTRING with expression, start position and length
-            PreparedStatementSpec lengthResult = substring.length().accept(astToPsSpecVisitor, ctx);
-            parameters.addAll(lengthResult.parameters());
-            sql = String.format(
-                    "SUBSTRING(%s, %s, %s)", expressionResult.sql(), startPositionResult.sql(), lengthResult.sql());
+        PreparedStatementSpec.Builder spec = astToPsSpecVisitor
+                .spec()
+                .syntax(SUBSTRING)
+                .append(substring.expression().accept(astToPsSpecVisitor, ctx))
+                .syntax(COMMA)
+                .append(substring.startPosition().accept(astToPsSpecVisitor, ctx));
+        if (!(substring.length() instanceof NullScalarExpression)) {
+            spec.syntax(COMMA).append(substring.length().accept(astToPsSpecVisitor, ctx));
         }
-
-        return new PreparedStatementSpec(sql, parameters);
+        return spec.syntax(CLOSE).build();
     }
 }

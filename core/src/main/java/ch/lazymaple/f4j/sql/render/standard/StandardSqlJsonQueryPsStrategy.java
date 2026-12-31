@@ -1,11 +1,17 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
-import java.util.ArrayList;
-import java.util.List;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CLOSE;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.COMMA;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.JSON_QUERY;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.ON_EMPTY;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.ON_ERROR;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.RETURNING;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.SPACE;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.function.BehaviorKind;
 import ch.lazymaple.f4j.sql.ast.function.JsonQuery;
+import ch.lazymaple.f4j.sql.ast.function.OnEmptyBehavior;
 import ch.lazymaple.f4j.sql.ast.function.WrapperBehavior;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
@@ -16,50 +22,30 @@ public class StandardSqlJsonQueryPsStrategy implements JsonQueryPsStrategy {
     @Override
     public PreparedStatementSpec handle(
             JsonQuery jsonQuery, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
-        var documentResult = jsonQuery.jsonDocument().accept(astToPsSpecVisitor, ctx);
-        var pathResult = jsonQuery.path().accept(astToPsSpecVisitor, ctx);
-
-        List<Object> parameters = new ArrayList<>();
-        parameters.addAll(documentResult.parameters());
-        parameters.addAll(pathResult.parameters());
-
-        StringBuilder sql = new StringBuilder("JSON_QUERY(");
-        sql.append(documentResult.sql());
-        sql.append(", ");
-        sql.append(pathResult.sql());
-
+        PreparedStatementSpec.Builder spec = astToPsSpecVisitor
+                .spec()
+                .syntax(JSON_QUERY)
+                .append(jsonQuery.jsonDocument().accept(astToPsSpecVisitor, ctx))
+                .syntax(COMMA)
+                .append(jsonQuery.path().accept(astToPsSpecVisitor, ctx));
         if (jsonQuery.returningType() != null) {
-            sql.append(" RETURNING ")
-                    .append(jsonQuery
-                            .returningType()
-                            .accept(astToPsSpecVisitor, ctx)
-                            .sql());
+            spec.syntax(RETURNING).append(jsonQuery.returningType().accept(astToPsSpecVisitor, ctx));
         }
-
         if (jsonQuery.wrapperBehavior() != WrapperBehavior.NONE) {
-            sql.append(" ").append(jsonQuery.wrapperBehavior().name().replace("_", " "));
+            spec.syntax(SPACE).syntax(jsonQuery.wrapperBehavior());
         }
-
-        if (jsonQuery.onEmptyBehavior().kind() != BehaviorKind.NONE) {
-            sql.append(" ");
-            if (jsonQuery.onEmptyBehavior().kind() == BehaviorKind.DEFAULT
-                    && jsonQuery.onEmptyBehavior().defaultValue() != null) {
+        OnEmptyBehavior onEmptyBehavior = jsonQuery.onEmptyBehavior();
+        if (onEmptyBehavior.kind() != BehaviorKind.NONE) {
+            spec.syntax(SPACE).syntax(onEmptyBehavior.kind());
+            if (onEmptyBehavior.kind() == BehaviorKind.DEFAULT && onEmptyBehavior.defaultValue() != null) {
                 // written in the SQL, since a database takes no placeholder here
-                sql.append("DEFAULT ")
-                        .append(astToPsSpecVisitor
-                                .getStringQuoting()
-                                .quote(jsonQuery.onEmptyBehavior().defaultValue()));
-            } else {
-                sql.append(jsonQuery.onEmptyBehavior().kind().name());
+                spec.syntax(SPACE).literal(onEmptyBehavior.defaultValue());
             }
-            sql.append(" ON EMPTY");
+            spec.syntax(ON_EMPTY);
         }
-
         if (jsonQuery.onErrorBehavior() != BehaviorKind.NONE) {
-            sql.append(" ").append(jsonQuery.onErrorBehavior().name()).append(" ON ERROR");
+            spec.syntax(SPACE).syntax(jsonQuery.onErrorBehavior()).syntax(ON_ERROR);
         }
-
-        sql.append(")");
-        return new PreparedStatementSpec(sql.toString(), parameters);
+        return spec.syntax(CLOSE).build();
     }
 }

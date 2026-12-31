@@ -1,7 +1,8 @@
 package ch.lazymaple.f4j.sql.mysql.render;
 
-import java.util.ArrayList;
-import java.util.List;
+import static ch.lazymaple.f4j.sql.mysql.render.MysqlSyntax.JSON_CONTAINS_PATH;
+import static ch.lazymaple.f4j.sql.mysql.render.MysqlSyntax.ONE;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CLOSE;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.function.JsonExists;
@@ -41,24 +42,14 @@ public class MysqlJsonExistsPsStrategy implements JsonExistsPsStrategy {
     @Override
     public PreparedStatementSpec handle(
             JsonExists jsonExists, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
-        var documentResult = jsonExists.jsonDocument().accept(astToPsSpecVisitor, ctx);
-        var pathResult = jsonExists.path().accept(astToPsSpecVisitor, ctx);
-
-        List<Object> parameters = new ArrayList<>();
-        parameters.addAll(documentResult.parameters());
-        parameters.addAll(pathResult.parameters());
-
         // MySQL syntax: JSON_CONTAINS_PATH(doc, 'one', path)
-        // 'one' means "return true if at least one path exists"
-        StringBuilder sql = new StringBuilder("JSON_CONTAINS_PATH(");
-        sql.append(documentResult.sql());
-        sql.append(", 'one', ");
-        sql.append(pathResult.sql());
-        sql.append(")");
-
-        // Note: ON ERROR behavior is ignored - MySQL does not support it
-        // The function returns 1 if path exists, 0 if not, NULL if invalid
-
-        return new PreparedStatementSpec(sql.toString(), parameters);
+        return astToPsSpecVisitor
+                .spec()
+                .syntax(JSON_CONTAINS_PATH)
+                .append(jsonExists.jsonDocument().accept(astToPsSpecVisitor, ctx))
+                .syntax(ONE)
+                .append(jsonExists.path().accept(astToPsSpecVisitor, ctx))
+                .syntax(CLOSE)
+                .build();
     }
 }

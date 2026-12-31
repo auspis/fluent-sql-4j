@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import ch.lazymaple.f4j.sql.ast.Statement;
+import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 
 class CompositeBuildHookTest {
@@ -59,7 +60,8 @@ class CompositeBuildHookTest {
         RecordingHook first = new RecordingHook();
         RecordingHook second = new RecordingHook();
         CompositeBuildHook composite = new CompositeBuildHook(List.of(first, second));
-        PreparedStatementSpec spec = new PreparedStatementSpec("SELECT 1", List.of());
+        PreparedStatementSpec spec =
+                new AstToPreparedStatementSpecVisitor().spec().build();
 
         composite.onSuccess(spec);
 
@@ -86,7 +88,8 @@ class CompositeBuildHookTest {
     void emptyHooksList_doesNotThrow() {
         CompositeBuildHook composite = new CompositeBuildHook(List.of());
         Statement statement = Mockito.mock(Statement.class);
-        PreparedStatementSpec spec = new PreparedStatementSpec("SELECT 1", List.of());
+        PreparedStatementSpec spec =
+                new AstToPreparedStatementSpecVisitor().spec().build();
         RuntimeException error = new RuntimeException("boom");
 
         assertThatCode(() -> composite.onStart(statement)).doesNotThrowAnyException();

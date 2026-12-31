@@ -1,7 +1,5 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
-import java.util.List;
-
 import ch.lazymaple.f4j.sql.ast.query.SelectStatement;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 
@@ -55,35 +53,10 @@ class SelectClauseHelper {
         return selectStatement.fetch() != null && selectStatement.fetch().isActive();
     }
 
-    /**
-     * Appends an optional clause to the SQL builder if the clause spec is not null and not blank.
-     *
-     * @param sqlBuilder the StringBuilder to append to
-     * @param parameters the list to collect parameters from the clause
-     * @param spec the PreparedStatementSpec of the clause
-     * @param keyword the SQL keyword to prepend (e.g., "WHERE", "GROUP BY", "ORDER BY")
-     */
     public void appendOptionalClause(
-            StringBuilder sqlBuilder, List<Object> parameters, PreparedStatementSpec spec, String keyword) {
-        if (spec != null && !spec.sql().isBlank()) {
-            sqlBuilder.append(" ").append(keyword).append(" ").append(spec.sql());
-            parameters.addAll(spec.parameters());
-        }
-    }
-
-    /**
-     * Appends a clause without a keyword (used for FETCH/pagination which includes its own
-     * formatting).
-     *
-     * @param sqlBuilder the StringBuilder to append to
-     * @param parameters the list to collect parameters from the clause
-     * @param spec the PreparedStatementSpec of the clause
-     */
-    public void appendClauseWithoutKeyword(
-            StringBuilder sqlBuilder, List<Object> parameters, PreparedStatementSpec spec) {
-        if (spec != null && !spec.sql().isBlank()) {
-            sqlBuilder.append(" ").append(spec.sql());
-            parameters.addAll(spec.parameters());
+            PreparedStatementSpec.Builder spec, StandardSqlSyntax keyword, PreparedStatementSpec clause) {
+        if (!clause.isEmpty()) {
+            spec.syntax(keyword).append(clause);
         }
     }
 }

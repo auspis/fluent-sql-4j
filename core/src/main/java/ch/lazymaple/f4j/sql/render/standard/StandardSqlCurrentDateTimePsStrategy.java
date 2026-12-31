@@ -1,6 +1,6 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
-import java.util.List;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CURRENT_TIMESTAMP;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.function.CurrentDateTime;
@@ -13,6 +13,6 @@ public class StandardSqlCurrentDateTimePsStrategy implements CurrentDateTimePsSt
     @Override
     public PreparedStatementSpec handle(
             CurrentDateTime currentDateTime, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
-        return new PreparedStatementSpec("CURRENT_TIMESTAMP", List.of());
+        return astToPsSpecVisitor.spec().syntax(CURRENT_TIMESTAMP).build();
     }
 }

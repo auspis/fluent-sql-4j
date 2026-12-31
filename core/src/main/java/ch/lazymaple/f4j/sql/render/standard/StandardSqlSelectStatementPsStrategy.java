@@ -1,63 +1,45 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
-import java.util.ArrayList;
-import java.util.List;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.FROM;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.GROUP_BY;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.HAVING;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.ORDER_BY;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.SELECT;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.SPACE;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.WHERE;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
-import ch.lazymaple.f4j.sql.ast.Visitor;
 import ch.lazymaple.f4j.sql.ast.query.SelectStatement;
+import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 import ch.lazymaple.f4j.sql.render.strategy.SelectStatementPsStrategy;
 
 public class StandardSqlSelectStatementPsStrategy implements SelectStatementPsStrategy {
     @Override
-    public PreparedStatementSpec handle(SelectStatement stmt, Visitor<PreparedStatementSpec> renderer, AstContext ctx) {
-        List<Object> params = new ArrayList<>();
-        StringBuilder sql = new StringBuilder();
+    public PreparedStatementSpec handle(
+            SelectStatement stmt, AstToPreparedStatementSpecVisitor renderer, AstContext ctx) {
+        PreparedStatementSpec.Builder spec = renderer.spec()
+                .syntax(SELECT)
+                .append(stmt.select().accept(renderer, ctx))
+                .syntax(FROM)
+                .append(stmt.from().accept(renderer, ctx));
 
-        // SELECT clause
-        PreparedStatementSpec selectResult = stmt.select().accept(renderer, ctx);
-        sql.append("SELECT ").append(selectResult.sql());
-        params.addAll(selectResult.parameters());
-
-        // FROM clause
-        PreparedStatementSpec fromResult = stmt.from().accept(renderer, ctx);
-        sql.append(" FROM ").append(fromResult.sql());
-        params.addAll(fromResult.parameters());
-
-        // Create helper for optional clauses
         SelectClauseHelper clauseHelper = new SelectClauseHelper(stmt);
-
-        // WHERE clause (optional)
         if (clauseHelper.hasWhereClause()) {
-            PreparedStatementSpec whereResult = stmt.where().accept(renderer, ctx);
-            clauseHelper.appendOptionalClause(sql, params, whereResult, "WHERE");
+            clauseHelper.appendOptionalClause(spec, WHERE, stmt.where().accept(renderer, ctx));
         }
-
-        // GROUP BY clause (optional)
         if (clauseHelper.hasGroupByClause()) {
-            PreparedStatementSpec groupByResult = stmt.groupBy().accept(renderer, ctx);
-            clauseHelper.appendOptionalClause(sql, params, groupByResult, "GROUP BY");
+            clauseHelper.appendOptionalClause(spec, GROUP_BY, stmt.groupBy().accept(renderer, ctx));
         }
-
-        // HAVING clause (optional, after GROUP BY)
         if (clauseHelper.hasHavingClause()) {
-            PreparedStatementSpec havingResult = stmt.having().accept(renderer, ctx);
-            clauseHelper.appendOptionalClause(sql, params, havingResult, "HAVING");
+            clauseHelper.appendOptionalClause(spec, HAVING, stmt.having().accept(renderer, ctx));
         }
-
-        // ORDER BY clause (optional)
         if (clauseHelper.hasOrderByClause()) {
-            PreparedStatementSpec orderByResult = stmt.orderBy().accept(renderer, ctx);
-            clauseHelper.appendOptionalClause(sql, params, orderByResult, "ORDER BY");
+            clauseHelper.appendOptionalClause(spec, ORDER_BY, stmt.orderBy().accept(renderer, ctx));
         }
-
-        // PAGINATION/FETCH clause (optional)
         if (clauseHelper.hasPaginationClause()) {
-            PreparedStatementSpec paginationResult = stmt.fetch().accept(renderer, ctx);
-            clauseHelper.appendClauseWithoutKeyword(sql, params, paginationResult);
+            clauseHelper.appendOptionalClause(spec, SPACE, stmt.fetch().accept(renderer, ctx));
         }
-
-        return new PreparedStatementSpec(sql.toString(), params);
+        return spec.build();
     }
 }

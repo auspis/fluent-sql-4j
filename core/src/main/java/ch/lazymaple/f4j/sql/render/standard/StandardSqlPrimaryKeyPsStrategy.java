@@ -1,6 +1,7 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
-import java.util.List;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CLOSE;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.PRIMARY_KEY;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.ddl.ConstraintDefinition.PrimaryKeyDefinition;
@@ -13,12 +14,11 @@ public class StandardSqlPrimaryKeyPsStrategy implements PrimaryKeyPsStrategy {
     @Override
     public PreparedStatementSpec handle(
             PrimaryKeyDefinition item, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
-        // Primary key constraints are static DDL elements without parameters
-        // Inline rendering logic from StandardSqlPrimaryKeyRenderStrategy
-        String columns = item.columns().stream()
-                .map(c -> astToPsSpecVisitor.getIdentifierQuoting().quote(c))
-                .collect(java.util.stream.Collectors.joining(", "));
-        String sql = String.format("PRIMARY KEY (%s)", columns);
-        return new PreparedStatementSpec(sql, List.of());
+        return astToPsSpecVisitor
+                .spec()
+                .syntax(PRIMARY_KEY)
+                .names(item.columns())
+                .syntax(CLOSE)
+                .build();
     }
 }

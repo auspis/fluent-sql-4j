@@ -1,5 +1,8 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CHARACTER_LENGTH;
+import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CLOSE;
+
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.function.CharacterLength;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
@@ -11,9 +14,11 @@ public class StandardSqlCharacterLengthPsStrategy implements CharacterLengthPsSt
     @Override
     public PreparedStatementSpec handle(
             CharacterLength characterLength, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
-        var expressionResult = characterLength.expression().accept(astToPsSpecVisitor, ctx);
-
-        String sql = String.format("CHARACTER_LENGTH(%s)", expressionResult.sql());
-        return new PreparedStatementSpec(sql, expressionResult.parameters());
+        return astToPsSpecVisitor
+                .spec()
+                .syntax(CHARACTER_LENGTH)
+                .append(characterLength.expression().accept(astToPsSpecVisitor, ctx))
+                .syntax(CLOSE)
+                .build();
     }
 }

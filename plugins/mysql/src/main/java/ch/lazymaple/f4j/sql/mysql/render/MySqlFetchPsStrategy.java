@@ -1,6 +1,7 @@
 package ch.lazymaple.f4j.sql.mysql.render;
 
-import java.util.List;
+import static ch.lazymaple.f4j.sql.mysql.render.MysqlSyntax.LIMIT;
+import static ch.lazymaple.f4j.sql.mysql.render.MysqlSyntax.OFFSET;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.query.Fetch;
@@ -13,11 +14,15 @@ public class MySqlFetchPsStrategy implements FetchPsStrategy {
     @Override
     public PreparedStatementSpec handle(
             Fetch clause, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
-        // Inlined from MySqlFetchRenderStrategy
         if (!clause.isActive()) {
-            return new PreparedStatementSpec("", List.of());
+            return astToPsSpecVisitor.spec().build();
         }
-        String sql = String.format("LIMIT %s OFFSET %s", clause.rows(), clause.offset());
-        return new PreparedStatementSpec(sql, List.of());
+        return astToPsSpecVisitor
+                .spec()
+                .syntax(LIMIT)
+                .number(clause.rows())
+                .syntax(OFFSET)
+                .number(clause.offset())
+                .build();
     }
 }
