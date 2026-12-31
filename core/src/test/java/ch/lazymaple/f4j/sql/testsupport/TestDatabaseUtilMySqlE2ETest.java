@@ -10,9 +10,9 @@ import java.sql.Statement;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.mysql.MySQLContainer;
 
 import ch.lazymaple.f4j.sql.testsupport.DataUtil.UserRecord;
 import ch.lazymaple.f4j.sql.testsupport.annotation.E2ETest;
@@ -22,7 +22,7 @@ import ch.lazymaple.f4j.sql.testsupport.annotation.E2ETest;
 class TestDatabaseUtilMySqlE2ETest {
 
     @Container
-    private static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0");
+    private static final MySQLContainer MYSQL = new MySQLContainer("mysql:8.0");
 
     private Connection connection;
 

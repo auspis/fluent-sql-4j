@@ -10,9 +10,9 @@ import java.sql.Statement;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import ch.lazymaple.f4j.sql.testsupport.DataUtil.UserRecord;
 import ch.lazymaple.f4j.sql.testsupport.annotation.E2ETest;
@@ -22,7 +22,7 @@ import ch.lazymaple.f4j.sql.testsupport.annotation.E2ETest;
 class TestDatabaseUtilPostgresE2ETest {
 
     @Container
-    private static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:15");
+    private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:15");
 
     private Connection connection;
 

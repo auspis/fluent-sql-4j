@@ -14,9 +14,9 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.mysql.MySQLContainer;
 
 import ch.lazymaple.f4j.sql.Result;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
@@ -43,7 +43,7 @@ class MysqlDSLE2E {
 
     @Container
     @SuppressWarnings("resource")
-    private static final MySQLContainer<?> mysql = new MySQLContainer<>("mysql:8.0")
+    private static final MySQLContainer mysql = new MySQLContainer("mysql:8.0")
             .withDatabaseName("testdb")
             .withUsername("test")
             .withPassword("test");

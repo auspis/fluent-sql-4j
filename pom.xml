@@ -74,7 +74,6 @@
     <maven.source.plugin.version>3.4.0</maven.source.plugin.version>
     <maven.javadoc.plugin.version>3.12.0</maven.javadoc.plugin.version>
     <maven.gpg.plugin.version>3.2.8</maven.gpg.plugin.version>
-    <nexus.staging.plugin.version>1.7.0</nexus.staging.plugin.version>
 
     <dep.jackson-core.version>2.23.1</dep.jackson-core.version>
     <dep.semver4j.version>6.2.0</dep.semver4j.version>
@@ -84,8 +83,7 @@
     <dep.mysql-connector-java.version>26.10.0</dep.mysql-connector-java.version>
     <dep.postgresql.version>42.7.15</dep.postgresql.version>
 
-    <dep.testcontainer-core.version>2.0.5</dep.testcontainer-core.version>
-    <dep.testcontainer.version>1.21.4</dep.testcontainer.version>
+    <dep.testcontainers.version>2.0.5</dep.testcontainers.version>
     <dep.junit-jupiter.version>6.1.3</dep.junit-jupiter.version>
     <dep.assertj-core.version>3.27.7</dep.assertj-core.version>
     <dep.mockito-core.version>5.5.0</dep.mockito-core.version>
@@ -147,30 +145,15 @@
 
       <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>testcontainers</artifactId>
-        <version>${dep.testcontainer-core.version}</version>
-        <scope>test</scope>
-      </dependency>
-      <dependency>
-        <groupId>org.testcontainers</groupId>
-        <artifactId>junit-jupiter</artifactId>
-        <version>${dep.testcontainer.version}</version>
-        <scope>test</scope>
-      </dependency>
-      <dependency>
-        <groupId>org.testcontainers</groupId>
-        <artifactId>mysql</artifactId>
-        <version>${dep.testcontainer.version}</version>
+        <artifactId>testcontainers-bom</artifactId>
+        <version>${dep.testcontainers.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
       </dependency>
       <dependency>
         <groupId>com.mysql</groupId>
         <artifactId>mysql-connector-j</artifactId>
         <version>${dep.mysql-connector-java.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>org.testcontainers</groupId>
-        <artifactId>postgresql</artifactId>
-        <version>${dep.testcontainer.version}</version>
       </dependency>
       <dependency>
         <groupId>org.postgresql</groupId>
@@ -250,9 +233,13 @@
           <artifactId>maven-compiler-plugin</artifactId>
           <version>${maven.compiler.plugin.version}</version>
           <configuration>
-            <source>${java.version}</source>
-            <target>${java.version}</target>
             <release>${java.version}</release>
+            <showWarnings>true</showWarnings>
+            <compilerArgs>
+              <!-- overloads: the public factories overloaded on the types of the expressions -->
+              <arg>-Xlint:all,-overloads</arg>
+              <arg>-Werror</arg>
+            </compilerArgs>
           </configuration>
         </plugin>
         <plugin>
