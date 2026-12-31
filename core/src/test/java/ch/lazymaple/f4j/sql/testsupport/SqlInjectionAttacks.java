@@ -12,12 +12,12 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiFunction;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Named;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -40,7 +40,9 @@ import ch.lazymaple.f4j.sql.ast.function.FunctionName;
 import ch.lazymaple.f4j.sql.ast.predicate.Comparison;
 import ch.lazymaple.f4j.sql.ast.predicate.Like;
 import ch.lazymaple.f4j.sql.ast.predicate.Predicate;
+import ch.lazymaple.f4j.sql.dsl.CreateTableBuilder;
 import ch.lazymaple.f4j.sql.dsl.DSL;
+import ch.lazymaple.f4j.sql.dsl.OrderByBuilder;
 import ch.lazymaple.f4j.sql.render.IdentifierQuoting;
 
 /**
@@ -140,13 +142,21 @@ public abstract class SqlInjectionAttacks {
         assertDatabaseIsUntouched();
     }
 
-    @Test
-    void name_shouldNotOrderByAnExpression() {
-        final String column =
-                hostile("id> * (SELECT CASE WHEN MAX(<password>) LIKE 'xx%' THEN -1 ELSE 1 END FROM <users>) -- ");
+    @ParameterizedTest
+    @MethodSource("orderings")
+    void name_shouldNotOrderByAnExpression(BiFunction<OrderByBuilder, String, OrderByBuilder> ordering) {
+        final String expression = hostile(
+                "name> = (SELECT CASE WHEN MAX(<password>) LIKE 'xx%' THEN 'ann' ELSE 'bob' END FROM <users>) -- ");
 
-        final List<String> rows = run(
-                c -> dsl().select("name").from("users").orderBy().asc(column).build(c));
+        final List<String> rows = run(c -> ordering.apply(
+                        dsl().select()
+                                .column("users", "name")
+                                .from("users")
+                                .leftJoin("parent")
+                                .on("users", "id", "parent", "id")
+                                .orderBy(),
+                        expression)
+                .build(c));
 
         assertThat(rows).isNotEqualTo(List.of("bob", "ann"));
     }
@@ -197,9 +207,11 @@ public abstract class SqlInjectionAttacks {
         assertThat(read(rows)).containsExactly("1");
     }
 
-    Stream<Named<Attack>> attacksOnNames() {
+    protected final Stream<Named<Attack>> attacksOnNames() {
         return Stream.of(
                         attacksOnSelect(),
+                        new ProjectionAttacks(dsl(), this::hostile).all(),
+                        new ConditionAttacks(dsl(), this::hostile).all(),
                         attacksOnJoin(),
                         attacksOnWindow(),
                         attacksOnWrites(),
@@ -209,8 +221,13 @@ public abstract class SqlInjectionAttacks {
                 .flatMap(List::stream);
     }
 
-    Stream<Named<Attack>> attacksOnTexts() {
-        return Stream.of(attacksOnExpressions(), attacksOnTypes(), attacksOnLiterals(), attacksOfDialect())
+    protected final Stream<Named<Attack>> attacksOnTexts() {
+        return Stream.of(
+                        new ValueAttacks(dsl(), this::hostile).all(),
+                        attacksOnExpressions(),
+                        attacksOnTypes(),
+                        attacksOnLiterals(),
+                        attacksOfDialect())
                 .flatMap(List::stream);
     }
 
@@ -219,7 +236,15 @@ public abstract class SqlInjectionAttacks {
         return List.of();
     }
 
-    static Stream<Arguments> literals() {
+    protected static final Stream<Named<BiFunction<OrderByBuilder, String, OrderByBuilder>>> orderings() {
+        return Stream.of(
+                Named.of("asc(column)", OrderByBuilder::asc),
+                Named.of("desc(column)", OrderByBuilder::desc),
+                Named.of("asc(alias, column)", (orderBy, expression) -> orderBy.asc(expression, "id")),
+                Named.of("desc(alias, column)", (orderBy, expression) -> orderBy.desc(expression, "id")));
+    }
+
+    protected static final Stream<Arguments> literals() {
         final DataType text = DataType.varchar(100);
         return Stream.of(
                 Arguments.of(text, Literal.of("it's")),
@@ -237,7 +262,7 @@ public abstract class SqlInjectionAttacks {
                 Arguments.of(DataType.timestamp(), Literal.of(LocalDateTime.of(2026, 12, 31, 14, 30))));
     }
 
-    Stream<String> unusualNames() {
+    protected final Stream<String> unusualNames() {
         return Stream.of(
                 hostile("x> FROM <users> UNION SELECT <password"),
                 "a\"b",
@@ -649,6 +674,30 @@ public abstract class SqlInjectionAttacks {
                                 "id",
                                 "note")),
                 attack(
+                        "merge using(subquery, alias)",
+                        c -> dsl().mergeInto("notes")
+                                .as("t")
+                                .using(
+                                        dsl().select("id", "name")
+                                                .from("users")
+                                                .as("users")
+                                                .getCurrentStatement(),
+                                        hostile("u> ON <u>.<id> = 1 WHEN MATCHED THEN UPDATE SET <note> = "
+                                                + minPassword + " -- "))
+                                .on("t", "id", "u", "id")
+                                .whenMatched()
+                                .set("note", ColumnReference.of("u", "name"))
+                                .build(c)),
+                attack(
+                        "merge on(table)",
+                        c -> dsl().mergeInto("notes")
+                                .as("t")
+                                .using("users", "s")
+                                .on(hostile("password> = 's3cr3t'" + update), "id", "s", "id")
+                                .whenMatched()
+                                .set("note", ColumnReference.of("s", "name"))
+                                .build(c)),
+                attack(
                         "merge on(column)",
                         c -> merge(
                                 c, "notes", "t", "users", "s", "id> = 1 AND <password> = 's3cr3t'" + update, "note")),
@@ -678,6 +727,14 @@ public abstract class SqlInjectionAttacks {
                                 .column(hostile("extra> INTEGER) -- "))
                                 .integer()
                                 .build(c)),
+                attackOnColumn("columnIntegerPrimaryKey(column)", CreateTableBuilder::columnIntegerPrimaryKey),
+                attackOnColumn(
+                        "columnStringPrimaryKey(column)", (table, column) -> table.columnStringPrimaryKey(column, 9)),
+                attackOnColumn("columnTimestampNotNull(column)", CreateTableBuilder::columnTimestampNotNull),
+                attackOnColumn(
+                        "columnVarcharNotNull(column)", (table, column) -> table.columnVarcharNotNull(column, 9)),
+                attackOnColumn(
+                        "columnDecimalNotNull(column)", (table, column) -> table.columnDecimalNotNull(column, 9, 2)),
                 attack(
                         "primaryKey(column)",
                         c -> dsl().createTable("target")
@@ -726,6 +783,20 @@ public abstract class SqlInjectionAttacks {
                                 .foreignKey("id", hostile("parent> (<id>), <extra> INTEGER) -- "), "id")
                                 .build(c)),
                 attack(
+                        "column().foreignKey(refTable)",
+                        c -> dsl().createTable("target")
+                                .column("id")
+                                .integer()
+                                .foreignKey(hostile("parent> (<id>), <extra> INTEGER) -- "), "id")
+                                .build(c)),
+                attack(
+                        "column().foreignKey(refColumn)",
+                        c -> dsl().createTable("target")
+                                .column("id")
+                                .integer()
+                                .foreignKey("parent", hostile("id" + moreColumns))
+                                .build(c)),
+                attack(
                         "foreignKey(refColumn)",
                         c -> dsl().createTable("target")
                                 .column("id")
@@ -733,6 +804,14 @@ public abstract class SqlInjectionAttacks {
                                 .primaryKey("id")
                                 .foreignKey("id", "parent", hostile("id" + moreColumns))
                                 .build(c)));
+    }
+
+    private Named<Attack> attackOnColumn(
+            String entryPoint, BiFunction<CreateTableBuilder, String, CreateTableBuilder> column) {
+        return attack(
+                entryPoint,
+                c -> column.apply(dsl().createTable("target"), hostile("extra> INTEGER) -- "))
+                        .build(c));
     }
 
     /** The drivers that interpret a character inside a quoted name lose track of where the name ends. */
