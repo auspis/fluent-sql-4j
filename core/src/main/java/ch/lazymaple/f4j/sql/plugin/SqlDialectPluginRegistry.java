@@ -1,8 +1,5 @@
 package ch.lazymaple.f4j.sql.plugin;
 
-import ch.lazymaple.f4j.sql.Result;
-import ch.lazymaple.f4j.sql.Result.Failure;
-import ch.lazymaple.f4j.sql.Result.Success;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -12,8 +9,13 @@ import java.util.ServiceLoader;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import ch.lazymaple.f4j.sql.Result;
+import ch.lazymaple.f4j.sql.Result.Failure;
+import ch.lazymaple.f4j.sql.Result.Success;
 
 /**
  * Immutable registry for SQL dialect plugins.

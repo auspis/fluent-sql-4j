@@ -2,9 +2,11 @@ package ch.lazymaple.f4j.sql.mysql.render;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 import java.util.Map;
+
 import org.junit.jupiter.api.Test;
+
+import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 
 class GroupConcatCustomFunctionCallOptionsTest {
 

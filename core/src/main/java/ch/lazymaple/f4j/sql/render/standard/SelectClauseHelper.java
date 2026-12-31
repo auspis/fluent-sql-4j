@@ -1,8 +1,9 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
+import java.util.List;
+
 import ch.lazymaple.f4j.sql.ast.query.SelectStatement;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
-import java.util.List;
 
 /**
  * Helper class for SELECT statement clause validation and assembly. Provides methods to check

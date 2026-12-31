@@ -1,9 +1,10 @@
 package ch.lazymaple.f4j.sql.plugin;
 
+import java.util.Objects;
+
 import ch.lazymaple.f4j.sql.Result;
 import ch.lazymaple.f4j.sql.dsl.DSL;
 import ch.lazymaple.f4j.sql.hook.BuildHookFactory;
-import java.util.Objects;
 
 /**
  * Resolves DSL instances with a specific build hook factory policy.

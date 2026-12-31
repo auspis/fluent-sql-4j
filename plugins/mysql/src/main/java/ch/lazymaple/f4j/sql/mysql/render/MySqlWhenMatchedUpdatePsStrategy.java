@@ -1,5 +1,8 @@
 package ch.lazymaple.f4j.sql.mysql.render;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.dml.MergeAction.WhenMatchedUpdate;
 import ch.lazymaple.f4j.sql.ast.dml.UpdateItem;
@@ -7,8 +10,6 @@ import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 import ch.lazymaple.f4j.sql.render.strategy.WhenMatchedUpdatePsStrategy;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * MySQL-specific strategy for WHEN MATCHED THEN UPDATE in MERGE statements.

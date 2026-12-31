@@ -1,5 +1,9 @@
 package ch.lazymaple.f4j.sql.dsl;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Arrays;
+
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReferenceUtil;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
@@ -12,9 +16,6 @@ import ch.lazymaple.f4j.sql.ast.predicate.IsNotNull;
 import ch.lazymaple.f4j.sql.ast.predicate.IsNull;
 import ch.lazymaple.f4j.sql.ast.predicate.Like;
 import ch.lazymaple.f4j.sql.ast.predicate.Predicate;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.Arrays;
 
 /**
  * Builder for HAVING conditions in SELECT statements.

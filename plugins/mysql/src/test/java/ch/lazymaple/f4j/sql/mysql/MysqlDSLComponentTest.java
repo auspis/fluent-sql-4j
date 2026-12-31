@@ -4,14 +4,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import ch.lazymaple.f4j.sql.dsl.DSL;
-import ch.lazymaple.f4j.sql.dsl.DSLRegistry;
-import ch.lazymaple.f4j.sql.testsupport.annotation.ComponentTest;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+
+import ch.lazymaple.f4j.sql.dsl.DSL;
+import ch.lazymaple.f4j.sql.dsl.DSLRegistry;
+import ch.lazymaple.f4j.sql.testsupport.annotation.ComponentTest;
 
 /**
  * Component test verifying that MySQLDSL is correctly integrated

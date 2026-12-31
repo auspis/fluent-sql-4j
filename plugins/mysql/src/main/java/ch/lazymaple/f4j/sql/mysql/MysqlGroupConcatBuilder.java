@@ -1,12 +1,13 @@
 package ch.lazymaple.f4j.sql.mysql;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReferenceUtil;
 import ch.lazymaple.f4j.sql.ast.function.CustomFunctionCall;
 import ch.lazymaple.f4j.sql.mysql.render.MysqlFunctionCallNames;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 /**
  * Fluent builder for MySQL GROUP_CONCAT function in SELECT projections.

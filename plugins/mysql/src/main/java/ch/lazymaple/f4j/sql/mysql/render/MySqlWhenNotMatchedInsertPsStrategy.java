@@ -1,5 +1,8 @@
 package ch.lazymaple.f4j.sql.mysql.render;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.dml.InsertData;
 import ch.lazymaple.f4j.sql.ast.dml.MergeAction.WhenNotMatchedInsert;
@@ -9,8 +12,6 @@ import ch.lazymaple.f4j.sql.ast.expression.Expression;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 import ch.lazymaple.f4j.sql.render.strategy.WhenNotMatchedInsertPsStrategy;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * MySQL-specific strategy for WHEN NOT MATCHED THEN INSERT in MERGE statements.

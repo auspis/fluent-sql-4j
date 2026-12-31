@@ -1,8 +1,9 @@
 package ch.lazymaple.f4j.sql.dsl;
 
+import java.util.function.Function;
+
 import ch.lazymaple.f4j.sql.ast.predicate.Predicate;
 import ch.lazymaple.f4j.sql.ast.query.Where;
-import java.util.function.Function;
 
 /**
  * Interface for builders that support WHERE clause construction.

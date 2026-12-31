@@ -1,10 +1,11 @@
 package ch.lazymaple.f4j.sql.render;
 
+import java.util.Objects;
+
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.Statement;
 import ch.lazymaple.f4j.sql.hook.BuildHook;
 import ch.lazymaple.f4j.sql.hook.BuildHookFactory;
-import java.util.Objects;
 
 /**
  * Factory for creating {@link PreparedStatementSpec} instances from SQL statements.

@@ -1,14 +1,15 @@
 package ch.lazymaple.f4j.sql.testsupport;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.util.List;
+
 import ch.lazymaple.f4j.sql.testsupport.DataUtil.CartItemRecord;
 import ch.lazymaple.f4j.sql.testsupport.DataUtil.CustomerRecord;
 import ch.lazymaple.f4j.sql.testsupport.DataUtil.OrderRecord;
 import ch.lazymaple.f4j.sql.testsupport.DataUtil.ProductRecord;
 import ch.lazymaple.f4j.sql.testsupport.DataUtil.UserRecord;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
-import java.util.List;
 
 final class StatementUtil {
     private StatementUtil() {}

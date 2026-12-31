@@ -2,6 +2,16 @@ package integration.dsl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.List;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.function.OverClause;
 import ch.lazymaple.f4j.sql.ast.function.WindowFunction;
@@ -13,14 +23,6 @@ import ch.lazymaple.f4j.sql.plugin.StandardSqlUtil;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
 import ch.lazymaple.f4j.sql.testsupport.TestDatabaseUtil;
 import ch.lazymaple.f4j.sql.testsupport.annotation.IntegrationTest;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
-import java.sql.Statement;
-import java.util.List;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 
 @IntegrationTest
 class WindowFunctionsIntegrationTest {

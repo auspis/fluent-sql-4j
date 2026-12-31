@@ -4,12 +4,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import ch.lazymaple.f4j.sql.testsupport.DataUtil.UserRecord;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+
 import org.junit.jupiter.api.Test;
+
+import ch.lazymaple.f4j.sql.testsupport.DataUtil.UserRecord;
 
 class TestDatabaseUtilTest {
 

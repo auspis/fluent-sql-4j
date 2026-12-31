@@ -5,14 +5,16 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import ch.lazymaple.f4j.sql.plugin.StandardSqlUtil;
-import ch.lazymaple.f4j.sql.testsupport.annotation.ComponentTest;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+
+import ch.lazymaple.f4j.sql.plugin.StandardSqlUtil;
+import ch.lazymaple.f4j.sql.testsupport.annotation.ComponentTest;
 
 @ComponentTest
 class UpdateDSLComponentTest {

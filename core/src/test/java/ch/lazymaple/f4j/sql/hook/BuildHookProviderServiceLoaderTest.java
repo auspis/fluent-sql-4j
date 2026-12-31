@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ServiceLoader;
 import java.util.stream.StreamSupport;
+
 import org.junit.jupiter.api.Test;
 
 class BuildHookProviderServiceLoaderTest {

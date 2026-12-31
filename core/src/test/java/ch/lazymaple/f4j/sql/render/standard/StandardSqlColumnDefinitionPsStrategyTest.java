@@ -1,13 +1,14 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
+import org.assertj.core.api.Assertions;
+import org.junit.jupiter.api.Test;
+
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.ddl.ColumnDefinition;
 import ch.lazymaple.f4j.sql.ast.ddl.DataType.SimpleDataType;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 import ch.lazymaple.f4j.sql.render.strategy.ColumnDefinitionPsStrategy;
-import org.assertj.core.api.Assertions;
-import org.junit.jupiter.api.Test;
 
 class StandardSqlColumnDefinitionPsStrategyTest {
 

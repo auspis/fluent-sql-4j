@@ -1,9 +1,10 @@
 package ch.lazymaple.f4j.sql.mysql.render;
 
-import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+
+import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 
 /**
  * Generic options rendering strategy for MySQL custom functions.

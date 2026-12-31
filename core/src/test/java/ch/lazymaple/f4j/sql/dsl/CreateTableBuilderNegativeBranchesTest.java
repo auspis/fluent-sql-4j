@@ -2,11 +2,13 @@ package ch.lazymaple.f4j.sql.dsl;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import ch.lazymaple.f4j.sql.plugin.standard.StandardSQLDialectPlugin;
-import ch.lazymaple.f4j.sql.testsupport.SqlCaptureHelper;
 import java.sql.SQLException;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import ch.lazymaple.f4j.sql.plugin.standard.StandardSQLDialectPlugin;
+import ch.lazymaple.f4j.sql.testsupport.SqlCaptureHelper;
 
 /**
  * Validation and exception handling for CreateTableBuilder fluent API.

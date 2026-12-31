@@ -1,11 +1,12 @@
 package ch.lazymaple.f4j.sql.dsl;
 
+import java.util.Arrays;
+
 import ch.lazymaple.f4j.sql.ast.TableIdentifier;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReferenceUtil;
 import ch.lazymaple.f4j.sql.ast.query.ScalarExpressionProjection;
 import ch.lazymaple.f4j.sql.ast.query.Select;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
-import java.util.Arrays;
 
 /** The step of a SELECT that names what to select from. */
 public final class FromBuilder {

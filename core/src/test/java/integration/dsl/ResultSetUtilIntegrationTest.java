@@ -4,20 +4,22 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
-import ch.lazymaple.f4j.sql.dsl.DSL;
-import ch.lazymaple.f4j.sql.plugin.StandardSqlUtil;
-import ch.lazymaple.f4j.sql.testsupport.ResultSetUtil;
-import ch.lazymaple.f4j.sql.testsupport.TestDatabaseUtil;
-import ch.lazymaple.f4j.sql.testsupport.annotation.IntegrationTest;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.stream.Stream;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import ch.lazymaple.f4j.sql.dsl.DSL;
+import ch.lazymaple.f4j.sql.plugin.StandardSqlUtil;
+import ch.lazymaple.f4j.sql.testsupport.ResultSetUtil;
+import ch.lazymaple.f4j.sql.testsupport.TestDatabaseUtil;
+import ch.lazymaple.f4j.sql.testsupport.annotation.IntegrationTest;
 
 /**
  * Integration tests for ResultSetUtil with H2 in-memory database.

@@ -2,6 +2,11 @@ package ch.lazymaple.f4j.sql.render.standard;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.TableIdentifier;
 import ch.lazymaple.f4j.sql.ast.dml.InsertData.DefaultValues;
@@ -12,9 +17,6 @@ import ch.lazymaple.f4j.sql.ast.expression.Expression;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
-import java.util.List;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 
 class StandardSqlInsertStatementPsStrategyTest {
 

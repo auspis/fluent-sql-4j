@@ -1,5 +1,13 @@
 package ch.lazymaple.f4j.sql.dsl;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
+
 import ch.lazymaple.f4j.sql.ast.TableIdentifier;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReferenceUtil;
@@ -25,13 +33,6 @@ import ch.lazymaple.f4j.sql.ast.query.SelectStatement;
 import ch.lazymaple.f4j.sql.ast.query.Where;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.function.Function;
 
 public class SelectBuilder implements SupportsWhere<SelectBuilder>, StatementBuilder {
     private SelectStatement.SelectStatementBuilder statementBuilder = SelectStatement.builder();

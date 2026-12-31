@@ -1,9 +1,10 @@
 package ch.lazymaple.f4j.sql.hook;
 
-import ch.lazymaple.f4j.sql.ast.Statement;
-import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import ch.lazymaple.f4j.sql.ast.Statement;
+import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 
 /**
  * Template hook for build lifecycle around PreparedStatementSpec creation.

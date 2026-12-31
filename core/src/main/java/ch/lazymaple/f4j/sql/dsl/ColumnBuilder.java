@@ -1,13 +1,14 @@
 package ch.lazymaple.f4j.sql.dsl;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+
 import ch.lazymaple.f4j.sql.ast.ddl.ColumnDefinition;
 import ch.lazymaple.f4j.sql.ast.ddl.ConstraintDefinition.NotNullConstraintDefinition;
 import ch.lazymaple.f4j.sql.ast.ddl.DataType;
 import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
 import ch.lazymaple.f4j.sql.ast.predicate.Predicate;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
 
 public class ColumnBuilder {
     private final CreateTableBuilder tableBuilder;

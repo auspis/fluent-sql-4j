@@ -1,11 +1,12 @@
 package ch.lazymaple.f4j.sql.ast.dml;
 
+import java.util.List;
+
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.Visitable;
 import ch.lazymaple.f4j.sql.ast.Visitor;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.predicate.Predicate;
-import java.util.List;
 
 public interface MergeAction extends Visitable {
 

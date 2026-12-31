@@ -1,5 +1,15 @@
 package ch.lazymaple.f4j.sql.dsl;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
+
 import ch.lazymaple.f4j.sql.ast.TableIdentifier;
 import ch.lazymaple.f4j.sql.ast.dml.UpdateItem;
 import ch.lazymaple.f4j.sql.ast.dml.UpdateStatement;
@@ -10,15 +20,6 @@ import ch.lazymaple.f4j.sql.ast.predicate.Predicate;
 import ch.lazymaple.f4j.sql.ast.query.Where;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.function.Function;
 
 public class UpdateBuilder implements SupportsWhere<UpdateBuilder>, StatementBuilder {
     private UpdateStatement.UpdateStatementBuilder statementBuilder = UpdateStatement.builder();

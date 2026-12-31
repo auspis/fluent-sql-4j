@@ -1,12 +1,13 @@
 package ch.lazymaple.f4j.sql.mysql.render;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.function.JsonValue;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 import ch.lazymaple.f4j.sql.render.strategy.JsonValuePsStrategy;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * MySQL-specific implementation of JsonValuePsStrategy.

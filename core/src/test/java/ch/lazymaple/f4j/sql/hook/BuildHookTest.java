@@ -3,13 +3,15 @@ package ch.lazymaple.f4j.sql.hook;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 
-import ch.lazymaple.f4j.sql.ast.Statement;
-import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 import java.util.List;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+
+import ch.lazymaple.f4j.sql.ast.Statement;
+import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 
 class BuildHookTest {
 

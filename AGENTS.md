@@ -52,8 +52,8 @@ Integration and E2E tests use Testcontainers, which is slow: run only the ones y
 ## Formatting
 
 Run `./mvnw spotless:apply` before every commit: CI runs `spotless:check` and fails on any difference.
-Spotless formats Java and Markdown and sorts POMs. The build installs a git hook that does it
-(`data/scripts/pre-commit`).
+Spotless formats Java and Markdown and sorts POMs. The build installs a git hook
+(`data/scripts/pre-commit`) that formats the staged files.
 
 ## Java code
 

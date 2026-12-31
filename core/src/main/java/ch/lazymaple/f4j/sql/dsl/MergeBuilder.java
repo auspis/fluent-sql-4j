@@ -1,5 +1,11 @@
 package ch.lazymaple.f4j.sql.dsl;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
 import ch.lazymaple.f4j.sql.ast.Alias;
 import ch.lazymaple.f4j.sql.ast.TableIdentifier;
 import ch.lazymaple.f4j.sql.ast.dml.InsertData;
@@ -22,11 +28,6 @@ import ch.lazymaple.f4j.sql.ast.predicate.Predicate;
 import ch.lazymaple.f4j.sql.ast.query.SelectStatement;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.List;
 
 public class MergeBuilder implements StatementBuilder {
     private final PreparedStatementSpecFactory specFactory;

@@ -1,7 +1,8 @@
 package ch.lazymaple.f4j.sql.dsl;
 
-import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
 import java.util.Objects;
+
+import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
 
 /**
  * Base DSL class for building SQL queries in a type-safe, fluent manner.

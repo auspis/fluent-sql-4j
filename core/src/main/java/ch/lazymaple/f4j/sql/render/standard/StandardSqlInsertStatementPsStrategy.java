@@ -1,5 +1,9 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.TableIdentifier;
 import ch.lazymaple.f4j.sql.ast.Visitor;
@@ -12,9 +16,6 @@ import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 import ch.lazymaple.f4j.sql.render.strategy.EscapeStrategy;
 import ch.lazymaple.f4j.sql.render.strategy.InsertStatementPsStrategy;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Collectors;
 
 public class StandardSqlInsertStatementPsStrategy implements InsertStatementPsStrategy {
     @Override

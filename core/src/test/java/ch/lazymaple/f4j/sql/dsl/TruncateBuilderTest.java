@@ -3,12 +3,14 @@ package ch.lazymaple.f4j.sql.dsl;
 import static ch.lazymaple.f4j.sql.testsupport.SqlAssert.assertThatSql;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.sql.SQLException;
+
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
 import ch.lazymaple.f4j.sql.testsupport.SqlCaptureHelper;
-import java.sql.SQLException;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
 
 class TruncateBuilderTest {
 

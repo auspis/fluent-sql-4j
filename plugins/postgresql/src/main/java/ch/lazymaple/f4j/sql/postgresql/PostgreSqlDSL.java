@@ -1,5 +1,9 @@
 package ch.lazymaple.f4j.sql.postgresql;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReferenceUtil;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
@@ -9,9 +13,6 @@ import ch.lazymaple.f4j.sql.dsl.DSL;
 import ch.lazymaple.f4j.sql.postgresql.render.PostgreSqlFunctionCallNames;
 import ch.lazymaple.f4j.sql.postgresql.render.PostgreSqlFunctionCallNames.Options;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 /**
  * PostgreSQL-specific DSL extension providing access to PostgreSQL custom functions.

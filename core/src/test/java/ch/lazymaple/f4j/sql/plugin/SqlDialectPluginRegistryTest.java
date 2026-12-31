@@ -4,6 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 
+import java.util.Collections;
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import ch.lazymaple.f4j.sql.Result;
 import ch.lazymaple.f4j.sql.Result.Failure;
 import ch.lazymaple.f4j.sql.Result.Success;
@@ -12,10 +18,6 @@ import ch.lazymaple.f4j.sql.hook.BuildHookFactory;
 import ch.lazymaple.f4j.sql.hook.ServiceLoaderBuildHookFactory;
 import ch.lazymaple.f4j.sql.plugin.standard.StandardSQLDialectPlugin;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
-import java.util.Collections;
-import java.util.List;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 
 class SqlDialectPluginRegistryTest {
 

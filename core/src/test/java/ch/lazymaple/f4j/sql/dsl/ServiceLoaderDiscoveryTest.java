@@ -2,13 +2,15 @@ package ch.lazymaple.f4j.sql.dsl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.ServiceLoader;
+import java.util.stream.StreamSupport;
+
+import org.junit.jupiter.api.Test;
+
 import ch.lazymaple.f4j.sql.Result;
 import ch.lazymaple.f4j.sql.hook.BuildHookProvider;
 import ch.lazymaple.f4j.sql.hook.LoggingBuildHookProvider;
 import ch.lazymaple.f4j.sql.plugin.standard.StandardSQLDialectPlugin;
-import java.util.ServiceLoader;
-import java.util.stream.StreamSupport;
-import org.junit.jupiter.api.Test;
 
 class ServiceLoaderDiscoveryTest {
 

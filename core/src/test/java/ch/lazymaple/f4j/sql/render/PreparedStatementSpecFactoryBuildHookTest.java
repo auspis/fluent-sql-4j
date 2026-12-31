@@ -3,16 +3,18 @@ package ch.lazymaple.f4j.sql.render;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.Statement;
 import ch.lazymaple.f4j.sql.ast.query.From;
 import ch.lazymaple.f4j.sql.ast.query.SelectStatement;
 import ch.lazymaple.f4j.sql.hook.BuildHook;
 import ch.lazymaple.f4j.sql.hook.BuildHookFactory;
-import java.util.ArrayList;
-import java.util.List;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 
 class PreparedStatementSpecFactoryBuildHookTest {
 

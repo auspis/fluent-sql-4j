@@ -4,15 +4,17 @@ import static ch.lazymaple.f4j.sql.testsupport.SqlAssert.assertThatSql;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verify;
 
+import java.sql.SQLException;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.dsl.DSL;
 import ch.lazymaple.f4j.sql.plugin.StandardSqlUtil;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
 import ch.lazymaple.f4j.sql.testsupport.SqlCaptureHelper;
-import java.sql.SQLException;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 
 class IsNullTest {
     private SqlCaptureHelper sqlCaptureHelper;

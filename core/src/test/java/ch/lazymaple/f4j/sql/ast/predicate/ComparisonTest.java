@@ -2,11 +2,13 @@ package ch.lazymaple.f4j.sql.ast.predicate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
-import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+
 import org.junit.jupiter.api.Test;
+
+import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
+import ch.lazymaple.f4j.sql.ast.expression.Literal;
 
 class ComparisonTest {
 

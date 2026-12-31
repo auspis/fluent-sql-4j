@@ -6,13 +6,14 @@ import static ch.lazymaple.f4j.sql.ast.function.UnaryNumeric.floor;
 import static ch.lazymaple.f4j.sql.ast.function.UnaryNumeric.sqrt;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import org.junit.jupiter.api.Test;
+
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 import ch.lazymaple.f4j.sql.render.strategy.UnaryNumericPsStrategy;
-import org.junit.jupiter.api.Test;
 
 class StandardSqlUnaryNumericPsStrategyTest {
 

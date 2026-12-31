@@ -1,11 +1,12 @@
 package ch.lazymaple.f4j.sql.ast.function;
 
+import java.util.List;
+import java.util.stream.Stream;
+
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.Visitor;
 import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
 import ch.lazymaple.f4j.sql.ast.query.Sorting;
-import java.util.List;
-import java.util.stream.Stream;
 
 /**
  * Represents the OVER clause used with window functions. The OVER clause defines the window

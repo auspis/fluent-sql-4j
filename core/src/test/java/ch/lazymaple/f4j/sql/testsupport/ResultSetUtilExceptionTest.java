@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.stream.Stream;
+
 import org.junit.jupiter.api.Test;
 
 class ResultSetUtilExceptionTest {

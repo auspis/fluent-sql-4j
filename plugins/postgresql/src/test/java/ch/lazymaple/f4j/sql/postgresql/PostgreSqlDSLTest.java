@@ -3,14 +3,15 @@ package ch.lazymaple.f4j.sql.postgresql;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
 import ch.lazymaple.f4j.sql.ast.function.CustomFunctionCall;
 import ch.lazymaple.f4j.sql.postgresql.render.PostgreSqlFunctionCallNames;
 import ch.lazymaple.f4j.sql.postgresql.render.PostgreSqlFunctionCallNames.Options;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 
 class PostgreSqlDSLTest {
 

@@ -2,6 +2,10 @@ package ch.lazymaple.f4j.sql.render;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+
 import ch.lazymaple.f4j.sql.ast.Alias;
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.TableIdentifier;
@@ -60,8 +64,6 @@ import ch.lazymaple.f4j.sql.ast.query.Select;
 import ch.lazymaple.f4j.sql.ast.query.SelectStatement;
 import ch.lazymaple.f4j.sql.ast.query.Sorting;
 import ch.lazymaple.f4j.sql.ast.query.Where;
-import java.util.List;
-import org.junit.jupiter.api.Test;
 
 class AstToPreparedStatementSpecVisitorTest {
     // TODO: remove User class

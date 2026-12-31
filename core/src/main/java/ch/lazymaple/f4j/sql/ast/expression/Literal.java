@@ -1,9 +1,10 @@
 package ch.lazymaple.f4j.sql.ast.expression;
 
-import ch.lazymaple.f4j.sql.ast.AstContext;
-import ch.lazymaple.f4j.sql.ast.Visitor;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+
+import ch.lazymaple.f4j.sql.ast.AstContext;
+import ch.lazymaple.f4j.sql.ast.Visitor;
 
 public record Literal<R>(R value) implements ScalarExpression {
 

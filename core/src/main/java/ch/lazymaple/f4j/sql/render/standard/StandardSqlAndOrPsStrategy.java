@@ -1,5 +1,8 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.Visitor;
 import ch.lazymaple.f4j.sql.ast.predicate.AndOr;
@@ -7,8 +10,6 @@ import ch.lazymaple.f4j.sql.ast.predicate.LogicalOperator;
 import ch.lazymaple.f4j.sql.ast.predicate.Predicate;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 import ch.lazymaple.f4j.sql.render.strategy.AndOrPsStrategy;
-import java.util.ArrayList;
-import java.util.List;
 
 public class StandardSqlAndOrPsStrategy implements AndOrPsStrategy {
     @Override

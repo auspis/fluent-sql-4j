@@ -2,12 +2,13 @@ package ch.lazymaple.f4j.sql.ast.expression;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.Visitor;
 import ch.lazymaple.f4j.sql.ast.expression.ArithmeticExpression.BinaryArithmeticExpression;
 import ch.lazymaple.f4j.sql.ast.expression.ArithmeticExpression.UnaryArithmeticExpression;
-import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 
 class ArithmeticExpressionTest {
 

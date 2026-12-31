@@ -1,9 +1,10 @@
 package ch.lazymaple.f4j.sql.plugin;
 
-import ch.lazymaple.f4j.sql.dsl.DSL;
-import ch.lazymaple.f4j.sql.hook.BuildHookFactory;
 import java.util.Objects;
 import java.util.function.Function;
+
+import ch.lazymaple.f4j.sql.dsl.DSL;
+import ch.lazymaple.f4j.sql.hook.BuildHookFactory;
 
 /**
  * Immutable record representing a SQL dialect plugin.

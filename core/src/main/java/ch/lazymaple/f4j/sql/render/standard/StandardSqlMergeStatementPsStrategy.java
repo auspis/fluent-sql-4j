@@ -1,5 +1,8 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.dml.MergeAction;
 import ch.lazymaple.f4j.sql.ast.dml.MergeAction.WhenMatchedDelete;
@@ -12,8 +15,6 @@ import ch.lazymaple.f4j.sql.render.strategy.MergeStatementPsStrategy;
 import ch.lazymaple.f4j.sql.render.strategy.WhenMatchedDeletePsStrategy;
 import ch.lazymaple.f4j.sql.render.strategy.WhenMatchedUpdatePsStrategy;
 import ch.lazymaple.f4j.sql.render.strategy.WhenNotMatchedInsertPsStrategy;
-import java.util.ArrayList;
-import java.util.List;
 
 public class StandardSqlMergeStatementPsStrategy implements MergeStatementPsStrategy {
 

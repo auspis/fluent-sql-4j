@@ -2,6 +2,10 @@ package ch.lazymaple.f4j.sql.render.standard;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+
 import ch.lazymaple.f4j.sql.ast.Alias;
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.Visitor;
@@ -10,8 +14,6 @@ import ch.lazymaple.f4j.sql.ast.query.Projection;
 import ch.lazymaple.f4j.sql.ast.query.Select;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 import ch.lazymaple.f4j.sql.render.strategy.SelectClausePsStrategy;
-import java.util.List;
-import org.junit.jupiter.api.Test;
 
 class StandardSqlSelectClausePsStrategyTest {
     static class StubProjection extends Projection {

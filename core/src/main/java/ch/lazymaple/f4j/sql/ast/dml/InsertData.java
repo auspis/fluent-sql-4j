@@ -1,12 +1,13 @@
 package ch.lazymaple.f4j.sql.ast.dml;
 
+import java.util.List;
+import java.util.stream.Stream;
+
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.Visitable;
 import ch.lazymaple.f4j.sql.ast.Visitor;
 import ch.lazymaple.f4j.sql.ast.expression.Expression;
 import ch.lazymaple.f4j.sql.ast.expression.SetExpression;
-import java.util.List;
-import java.util.stream.Stream;
 
 public interface InsertData extends Visitable {
 

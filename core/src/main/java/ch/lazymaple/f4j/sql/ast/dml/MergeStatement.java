@@ -1,11 +1,12 @@
 package ch.lazymaple.f4j.sql.ast.dml;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.TableIdentifier;
 import ch.lazymaple.f4j.sql.ast.Visitor;
 import ch.lazymaple.f4j.sql.ast.predicate.Predicate;
-import java.util.ArrayList;
-import java.util.List;
 
 public record MergeStatement(
         TableIdentifier targetTable, MergeUsing using, Predicate onCondition, List<MergeAction> actions)

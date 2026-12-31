@@ -232,6 +232,11 @@
       <plugins>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-resources-plugin</artifactId>
+          <version>${maven.resource.plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-jar-plugin</artifactId>
           <version>${maven.jar.plugin.version}</version>
         </plugin>
@@ -259,10 +264,8 @@
               <palantirJavaFormat/>
               <encoding>${project.build.sourceEncoding}</encoding>
               <importOrder>
-                <order>java</order>
-                <order>javax</order>
-                <order>org</order>
-                <order>com</order>
+                <!-- one comma-separated list, since only the last <order> counts; the last, empty, group is the rest -->
+                <order>java,javax,org,com,</order>
               </importOrder>
               <removeUnusedImports/>
               <formatAnnotations/>
@@ -329,33 +332,6 @@
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-resources-plugin</artifactId>
-        <version>${maven.resource.plugin.version}</version>
-        <inherited>false</inherited>
-        <executions>
-          <execution>
-            <id>install-pre-commit-hook</id>
-            <goals>
-              <goal>copy-resources</goal>
-            </goals>
-            <phase>generate-resources</phase>
-            <configuration>
-              <outputDirectory>${basedir}/.git/hooks</outputDirectory>
-              <resources>
-                <resource>
-                  <directory>${basedir}/data/scripts</directory>
-                  <includes>
-                    <include>pre-commit</include>
-                  </includes>
-                  <filtering>false</filtering>
-                </resource>
-              </resources>
-            </configuration>
-          </execution>
-        </executions>
-      </plugin>
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-dependency-plugin</artifactId>
       </plugin>
       <plugin>
@@ -365,17 +341,18 @@
         <inherited>false</inherited>
         <executions>
           <execution>
-            <id>chmod-pre-commit-hook</id>
+            <!-- the pre-commit hook formats the staged files with Spotless; Eclipse installs it on Update Project -->
+            <?m2e execute onConfiguration?>
+            <id>install-git-hooks</id>
             <goals>
               <goal>exec</goal>
             </goals>
-            <phase>process-resources</phase>
+            <phase>initialize</phase>
             <configuration>
-              <executable>chmod</executable>
-              <workingDirectory>${basedir}</workingDirectory>
+              <executable>sh</executable>
+              <workingDirectory>${project.basedir}</workingDirectory>
               <arguments>
-                <argument>+x</argument>
-                <argument>.git/hooks/pre-commit</argument>
+                <argument>data/scripts/install-git-hooks.sh</argument>
               </arguments>
             </configuration>
           </execution>

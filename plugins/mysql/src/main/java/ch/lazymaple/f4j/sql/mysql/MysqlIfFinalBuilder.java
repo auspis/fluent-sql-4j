@@ -1,13 +1,14 @@
 package ch.lazymaple.f4j.sql.mysql;
 
+import java.util.List;
+import java.util.Map;
+
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.ast.expression.PredicateExpression;
 import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
 import ch.lazymaple.f4j.sql.ast.function.CustomFunctionCall;
 import ch.lazymaple.f4j.sql.ast.predicate.Predicate;
 import ch.lazymaple.f4j.sql.mysql.render.MysqlFunctionCallNames;
-import java.util.List;
-import java.util.Map;
 
 /**
  * Final builder for MySQL IF function that completes the expression

@@ -285,11 +285,15 @@ JaCoCo is configured in the root `pom.xml` under the `<plugins>` section, ensuri
 
 To reduce conflicts, a hook is provided to automatically format code with Spotless on each commit.
 
+Every Maven build installs it, from `data/scripts/pre-commit`:
+
 ```bash
-./mvnw process-resources
+./mvnw initialize
 ```
 
-This will install the pre-commit hook that runs `./mvnw spotless:apply` before each commit.
+The hook formats the staged Java sources, `pom.xml` and Markdown files and stages the result. It formats nothing
+else, so untracked files and unstaged work stay as they are, and it stops a commit when a staged file also has
+unstaged changes, since formatting it would commit those too.
 
 ### Manually Format Code
 

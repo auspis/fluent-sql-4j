@@ -2,18 +2,20 @@ package ch.lazymaple.f4j.sql.testsupport;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import ch.lazymaple.f4j.sql.testsupport.DataUtil.UserRecord;
-import ch.lazymaple.f4j.sql.testsupport.annotation.E2ETest;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+
+import ch.lazymaple.f4j.sql.testsupport.DataUtil.UserRecord;
+import ch.lazymaple.f4j.sql.testsupport.annotation.E2ETest;
 
 @E2ETest
 @Testcontainers

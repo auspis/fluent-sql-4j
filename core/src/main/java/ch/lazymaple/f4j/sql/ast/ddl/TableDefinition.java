@@ -1,5 +1,7 @@
 package ch.lazymaple.f4j.sql.ast.ddl;
 
+import java.util.List;
+
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.TableIdentifier;
 import ch.lazymaple.f4j.sql.ast.Visitable;
@@ -7,7 +9,6 @@ import ch.lazymaple.f4j.sql.ast.Visitor;
 import ch.lazymaple.f4j.sql.ast.ddl.ConstraintDefinition.PrimaryKeyDefinition;
 import ch.lazymaple.f4j.sql.ast.ddl.ConstraintDefinition.UniqueConstraintDefinition;
 import ch.lazymaple.f4j.sql.ast.expression.TableExpression;
-import java.util.List;
 
 public record TableDefinition(
         TableExpression table,

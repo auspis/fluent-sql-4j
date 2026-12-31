@@ -2,6 +2,8 @@ package ch.lazymaple.f4j.sql.render.standard;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import org.junit.jupiter.api.Test;
+
 import ch.lazymaple.f4j.sql.ast.Alias;
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.TableIdentifier;
@@ -11,7 +13,6 @@ import ch.lazymaple.f4j.sql.ast.query.ScalarExpressionProjection;
 import ch.lazymaple.f4j.sql.ast.query.Select;
 import ch.lazymaple.f4j.sql.ast.query.SelectStatement;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
-import org.junit.jupiter.api.Test;
 
 class StandardSqlFromSubqueryPsStrategyTest {
 

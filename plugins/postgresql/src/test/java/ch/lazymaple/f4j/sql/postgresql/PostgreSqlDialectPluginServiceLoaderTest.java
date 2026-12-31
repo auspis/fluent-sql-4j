@@ -3,6 +3,12 @@ package ch.lazymaple.f4j.sql.postgresql;
 import static ch.lazymaple.f4j.sql.testsupport.SqlAssert.assertThatSql;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.sql.SQLException;
+import java.util.ServiceLoader;
+import java.util.stream.StreamSupport;
+
+import org.junit.jupiter.api.Test;
+
 import ch.lazymaple.f4j.sql.dsl.DSL;
 import ch.lazymaple.f4j.sql.hook.BuildHook;
 import ch.lazymaple.f4j.sql.hook.LoggingBuildHookProvider;
@@ -10,10 +16,6 @@ import ch.lazymaple.f4j.sql.hook.ServiceLoaderBuildHookFactory;
 import ch.lazymaple.f4j.sql.plugin.SqlDialectPlugin;
 import ch.lazymaple.f4j.sql.plugin.SqlDialectPluginProvider;
 import ch.lazymaple.f4j.sql.testsupport.SqlCaptureHelper;
-import java.sql.SQLException;
-import java.util.ServiceLoader;
-import java.util.stream.StreamSupport;
-import org.junit.jupiter.api.Test;
 
 class PostgreSqlDialectPluginServiceLoaderTest {
 

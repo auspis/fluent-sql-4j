@@ -4,11 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 
+import org.junit.jupiter.api.Test;
+
 import ch.lazymaple.f4j.sql.ast.function.CustomFunctionCall;
 import ch.lazymaple.f4j.sql.dsl.DSL;
 import ch.lazymaple.f4j.sql.mysql.render.MysqlFunctionCallNames;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
-import org.junit.jupiter.api.Test;
 
 class MysqlDSLTest {
 

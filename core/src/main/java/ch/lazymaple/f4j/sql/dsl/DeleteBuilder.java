@@ -1,5 +1,11 @@
 package ch.lazymaple.f4j.sql.dsl;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.util.Optional;
+import java.util.function.Function;
+
 import ch.lazymaple.f4j.sql.ast.TableIdentifier;
 import ch.lazymaple.f4j.sql.ast.dml.DeleteStatement;
 import ch.lazymaple.f4j.sql.ast.predicate.NullPredicate;
@@ -7,11 +13,6 @@ import ch.lazymaple.f4j.sql.ast.predicate.Predicate;
 import ch.lazymaple.f4j.sql.ast.query.Where;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
-import java.util.Optional;
-import java.util.function.Function;
 
 public class DeleteBuilder implements SupportsWhere<DeleteBuilder>, StatementBuilder {
     private DeleteStatement.DeleteStatementBuilder statementBuilder = DeleteStatement.builder();

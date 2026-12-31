@@ -1,15 +1,16 @@
 package ch.lazymaple.f4j.sql.dsl;
 
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
 import ch.lazymaple.f4j.sql.Result;
 import ch.lazymaple.f4j.sql.Result.Failure;
 import ch.lazymaple.f4j.sql.hook.BuildHookFactory;
 import ch.lazymaple.f4j.sql.hook.ServiceLoaderBuildHookFactory;
 import ch.lazymaple.f4j.sql.plugin.SqlDialectPluginRegistry;
 import ch.lazymaple.f4j.sql.plugin.SqlDialectResolver;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Registry for managing dialect-specific DSL instances.

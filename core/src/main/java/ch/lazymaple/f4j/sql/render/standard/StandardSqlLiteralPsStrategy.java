@@ -1,12 +1,13 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
+import java.util.Arrays;
+import java.util.List;
+
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.Visitor;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 import ch.lazymaple.f4j.sql.render.strategy.LiteralPsStrategy;
-import java.util.Arrays;
-import java.util.List;
 
 public class StandardSqlLiteralPsStrategy implements LiteralPsStrategy {
     @Override

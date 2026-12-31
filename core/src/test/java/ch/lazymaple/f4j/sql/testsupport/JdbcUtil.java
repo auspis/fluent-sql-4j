@@ -1,16 +1,17 @@
 package ch.lazymaple.f4j.sql.testsupport;
 
-import ch.lazymaple.f4j.sql.testsupport.DataUtil.CartItemRecord;
-import ch.lazymaple.f4j.sql.testsupport.DataUtil.CustomerRecord;
-import ch.lazymaple.f4j.sql.testsupport.DataUtil.OrderRecord;
-import ch.lazymaple.f4j.sql.testsupport.DataUtil.ProductRecord;
-import ch.lazymaple.f4j.sql.testsupport.DataUtil.UserRecord;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Timestamp;
 import java.time.LocalDate;
+
+import ch.lazymaple.f4j.sql.testsupport.DataUtil.CartItemRecord;
+import ch.lazymaple.f4j.sql.testsupport.DataUtil.CustomerRecord;
+import ch.lazymaple.f4j.sql.testsupport.DataUtil.OrderRecord;
+import ch.lazymaple.f4j.sql.testsupport.DataUtil.ProductRecord;
+import ch.lazymaple.f4j.sql.testsupport.DataUtil.UserRecord;
 
 final class JdbcUtil {
     private JdbcUtil() {}

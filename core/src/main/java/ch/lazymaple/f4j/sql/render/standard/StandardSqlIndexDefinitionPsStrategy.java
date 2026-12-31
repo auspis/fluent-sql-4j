@@ -1,11 +1,12 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
+import java.util.List;
+
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.ddl.IndexDefinition;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 import ch.lazymaple.f4j.sql.render.strategy.IndexDefinitionPsStrategy;
-import java.util.List;
 
 public class StandardSqlIndexDefinitionPsStrategy implements IndexDefinitionPsStrategy {
 

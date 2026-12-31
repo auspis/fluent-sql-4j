@@ -1,10 +1,11 @@
 package ch.lazymaple.f4j.sql.testsupport;
 
+import java.io.IOException;
+
+import org.assertj.core.api.AbstractAssert;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
-import java.io.IOException;
-import org.assertj.core.api.AbstractAssert;
 
 /**
  * AssertJ custom assertion for JSON strings that performs semantic comparison.

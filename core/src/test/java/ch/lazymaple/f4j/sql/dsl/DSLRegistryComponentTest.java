@@ -6,16 +6,18 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+
 import ch.lazymaple.f4j.sql.Result;
 import ch.lazymaple.f4j.sql.hook.ServiceLoaderBuildHookFactory;
 import ch.lazymaple.f4j.sql.plugin.standard.StandardSQLDialectPlugin;
 import ch.lazymaple.f4j.sql.testsupport.annotation.ComponentTest;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 
 /**
  * Integration tests demonstrating DSLRegistry usage with different SQL dialects.

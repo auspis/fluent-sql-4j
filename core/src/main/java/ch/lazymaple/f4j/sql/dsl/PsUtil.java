@@ -1,9 +1,10 @@
 package ch.lazymaple.f4j.sql.dsl;
 
-import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+
+import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 
 class PsUtil {
     private PsUtil() {}

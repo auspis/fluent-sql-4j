@@ -3,14 +3,16 @@ package ch.lazymaple.f4j.sql.dsl;
 import static ch.lazymaple.f4j.sql.testsupport.SqlAssert.assertThatSql;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import ch.lazymaple.f4j.sql.plugin.StandardSqlUtil;
-import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
-import ch.lazymaple.f4j.sql.testsupport.SqlCaptureHelper;
 import java.sql.SQLException;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
+
+import ch.lazymaple.f4j.sql.plugin.StandardSqlUtil;
+import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
+import ch.lazymaple.f4j.sql.testsupport.SqlCaptureHelper;
 
 class FromBuilderTest {
 

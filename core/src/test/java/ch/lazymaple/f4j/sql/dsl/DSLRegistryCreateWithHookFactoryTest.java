@@ -3,10 +3,11 @@ package ch.lazymaple.f4j.sql.dsl;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import org.junit.jupiter.api.Test;
+
 import ch.lazymaple.f4j.sql.hook.BuildHook;
 import ch.lazymaple.f4j.sql.hook.BuildHookFactory;
 import ch.lazymaple.f4j.sql.plugin.standard.StandardSQLDialectPlugin;
-import org.junit.jupiter.api.Test;
 
 class DSLRegistryCreateWithHookFactoryTest {
 

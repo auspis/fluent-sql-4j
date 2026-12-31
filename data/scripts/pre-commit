@@ -1,22 +1,36 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-# This script runs spotless:apply on staged files before each commit.
-# If formatting fails, the commit is aborted.
+# Formats the staged Java sources, pom.xml and Markdown files with Spotless before each commit, then stages the
+# result. Only the staged files are formatted: untracked notes and unstaged work are never touched.
+# Every Maven build installs this hook, through data/scripts/install-git-hooks.sh.
 
-# Identify all modified files in the staging area.
-STAGED_FILES=$(git diff --cached --name-only --diff-filter=d)
+set -euo pipefail
 
-if [ -n "$STAGED_FILES" ]; then
-  echo "Formatting files before committing..."
-  ./mvnw spotless:apply
+# a checkout without Spotless, for example an older branch, is committed as it is
+grep -q '<artifactId>spotless-maven-plugin</artifactId>' pom.xml || exit 0
 
-  if [ $? -ne 0 ]; then
-    echo "Formatting failed: commit aborted."
-    exit 1
-  fi
-  
-  echo "Formatting complete. Adding the reformatted files to git."
-  git add $STAGED_FILES
+mapfile -t staged < <(git diff --cached --name-only --diff-filter=ACMR -- '*.java' '*.md' ':(glob)**/pom.xml')
+if [ "${#staged[@]}" -eq 0 ]; then
+  exit 0
 fi
 
-exit 0
+# formatting a file that also has unstaged changes would commit those changes too
+mapfile -t partial < <(git diff --name-only -- "${staged[@]}")
+if [ "${#partial[@]}" -gt 0 ]; then
+  echo "pre-commit: these files have unstaged changes; stage or stash them, then commit again:" >&2
+  printf '  %s\n' "${partial[@]}" >&2
+  exit 1
+fi
+
+# absolute paths, since a pattern that ends with /pom.xml would match the pom.xml of every module
+root=$(pwd -P)
+patterns=
+for file in "${staged[@]}"; do
+  patterns+="\\Q$root/$file\\E,"
+done
+echo "pre-commit: formatting ${#staged[@]} staged file(s) with Spotless"
+if ! ./mvnw -q spotless:apply -DspotlessFiles="${patterns%,}"; then
+  echo "pre-commit: formatting failed, commit aborted" >&2
+  exit 1
+fi
+git add -- "${staged[@]}"

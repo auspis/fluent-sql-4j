@@ -2,6 +2,9 @@ package ch.lazymaple.f4j.sql.render;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.function.DenseRank;
@@ -14,8 +17,6 @@ import ch.lazymaple.f4j.sql.ast.query.ScalarExpressionProjection;
 import ch.lazymaple.f4j.sql.ast.query.Select;
 import ch.lazymaple.f4j.sql.ast.query.SelectStatement;
 import ch.lazymaple.f4j.sql.ast.query.Sorting;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 
 class ContextPreparationVisitorWindowFunctionsTest {
 

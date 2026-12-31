@@ -2,6 +2,9 @@ package ch.lazymaple.f4j.sql.postgresql;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import ch.lazymaple.f4j.sql.Result;
 import ch.lazymaple.f4j.sql.dsl.DSL;
 import ch.lazymaple.f4j.sql.hook.BuildHookFactory;
@@ -10,8 +13,6 @@ import ch.lazymaple.f4j.sql.plugin.SqlDialectPluginRegistry;
 import ch.lazymaple.f4j.sql.plugin.SqlDialectResolver;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
 import ch.lazymaple.f4j.sql.testsupport.annotation.ComponentTest;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 
 /**
  * Component tests for PostgreSqlDialectPlugin with SqlDialectRegistry.

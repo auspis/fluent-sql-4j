@@ -1,10 +1,12 @@
 package ch.lazymaple.f4j.sql.hook;
 
-import ch.lazymaple.f4j.sql.ast.Statement;
-import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 import java.util.Objects;
+
 import org.slf4j.Logger;
 import org.slf4j.event.Level;
+
+import ch.lazymaple.f4j.sql.ast.Statement;
+import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 
 public final class LoggingBuildHook extends BuildHook {
 

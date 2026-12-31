@@ -2,9 +2,10 @@ package ch.lazymaple.f4j.sql.ast.function;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import org.junit.jupiter.api.Test;
+
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
-import org.junit.jupiter.api.Test;
 
 class ModTest {
 

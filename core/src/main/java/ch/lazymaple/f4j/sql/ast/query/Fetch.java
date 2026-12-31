@@ -1,9 +1,10 @@
 package ch.lazymaple.f4j.sql.ast.query;
 
+import java.util.Objects;
+
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.Clause;
 import ch.lazymaple.f4j.sql.ast.Visitor;
-import java.util.Objects;
 
 public record Fetch(Long offset, Long rows) implements Clause {
 

@@ -1,5 +1,7 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
+import java.util.List;
+
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.Visitor;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
@@ -7,7 +9,6 @@ import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 import ch.lazymaple.f4j.sql.render.strategy.ColumnReferencePsStrategy;
 import ch.lazymaple.f4j.sql.render.strategy.EscapeStrategy;
-import java.util.List;
 
 public class StandardSqlColumnReferencePsStrategy implements ColumnReferencePsStrategy {
     @Override

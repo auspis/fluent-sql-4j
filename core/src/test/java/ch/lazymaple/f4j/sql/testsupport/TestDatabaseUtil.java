@@ -1,12 +1,13 @@
 package ch.lazymaple.f4j.sql.testsupport;
 
-import ch.lazymaple.f4j.sql.testsupport.DataUtil.UserRecord;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.List;
 import java.util.UUID;
+
+import ch.lazymaple.f4j.sql.testsupport.DataUtil.UserRecord;
 
 /**
  * Utility class for creating and managing test database tables and sample data.

@@ -2,8 +2,9 @@ package ch.lazymaple.f4j.sql.mysql;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import ch.lazymaple.f4j.sql.plugin.SqlDialectPlugin;
 import org.junit.jupiter.api.Test;
+
+import ch.lazymaple.f4j.sql.plugin.SqlDialectPlugin;
 
 class MysqlDialectPluginProviderTest {
 

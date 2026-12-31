@@ -3,6 +3,12 @@ package ch.lazymaple.f4j.sql.plugin.standard;
 import static ch.lazymaple.f4j.sql.testsupport.SqlAssert.assertThatSql;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.sql.SQLException;
+import java.util.List;
+import java.util.ServiceLoader;
+
+import org.junit.jupiter.api.Test;
+
 import ch.lazymaple.f4j.sql.Result;
 import ch.lazymaple.f4j.sql.dsl.DSL;
 import ch.lazymaple.f4j.sql.hook.BuildHook;
@@ -14,10 +20,6 @@ import ch.lazymaple.f4j.sql.plugin.SqlDialectPluginRegistry;
 import ch.lazymaple.f4j.sql.plugin.SqlDialectResolver;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
 import ch.lazymaple.f4j.sql.testsupport.SqlCaptureHelper;
-import java.sql.SQLException;
-import java.util.List;
-import java.util.ServiceLoader;
-import org.junit.jupiter.api.Test;
 
 class StandardSQLDialectPluginServiceLoaderTest {
 

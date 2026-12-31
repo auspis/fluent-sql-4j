@@ -1,9 +1,10 @@
 package ch.lazymaple.f4j.sql.dsl;
 
-import ch.lazymaple.f4j.sql.ast.expression.Literal;
-import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+
+import ch.lazymaple.f4j.sql.ast.expression.Literal;
+import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
 
 /**
  * Utility class for creating Literal expressions from Java values.

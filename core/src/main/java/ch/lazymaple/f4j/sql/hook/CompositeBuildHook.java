@@ -1,8 +1,9 @@
 package ch.lazymaple.f4j.sql.hook;
 
+import java.util.List;
+
 import ch.lazymaple.f4j.sql.ast.Statement;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
-import java.util.List;
 
 public final class CompositeBuildHook extends BuildHook {
 

@@ -1,13 +1,14 @@
 package ch.lazymaple.f4j.sql.ast.query;
 
-import ch.lazymaple.f4j.sql.ast.AstContext;
-import ch.lazymaple.f4j.sql.ast.Clause;
-import ch.lazymaple.f4j.sql.ast.Visitor;
-import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Stream;
+
+import ch.lazymaple.f4j.sql.ast.AstContext;
+import ch.lazymaple.f4j.sql.ast.Clause;
+import ch.lazymaple.f4j.sql.ast.Visitor;
+import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
 
 /**
  * Represents a GROUP BY clause in a SELECT statement.

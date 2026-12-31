@@ -1,5 +1,8 @@
 package ch.lazymaple.f4j.sql.mysql;
 
+import java.util.List;
+import java.util.Map;
+
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReferenceUtil;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.ast.expression.PredicateExpression;
@@ -9,8 +12,6 @@ import ch.lazymaple.f4j.sql.ast.predicate.Predicate;
 import ch.lazymaple.f4j.sql.dsl.DSL;
 import ch.lazymaple.f4j.sql.mysql.render.MysqlFunctionCallNames;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
-import java.util.List;
-import java.util.Map;
 
 /**
  * MySQL-specific DSL extension providing custom functions and features.

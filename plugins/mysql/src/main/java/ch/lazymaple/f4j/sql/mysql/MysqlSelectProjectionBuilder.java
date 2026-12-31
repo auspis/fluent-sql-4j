@@ -1,5 +1,9 @@
 package ch.lazymaple.f4j.sql.mysql;
 
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReferenceUtil;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
@@ -8,9 +12,6 @@ import ch.lazymaple.f4j.sql.ast.function.CustomFunctionCall;
 import ch.lazymaple.f4j.sql.dsl.SelectProjectionBuilder;
 import ch.lazymaple.f4j.sql.mysql.render.MysqlFunctionCallNames;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
 
 /**
  * MySQL-specific SelectProjectionBuilder that adds MySQL custom functions.

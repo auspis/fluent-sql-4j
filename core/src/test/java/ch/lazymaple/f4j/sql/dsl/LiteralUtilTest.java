@@ -3,11 +3,13 @@ package ch.lazymaple.f4j.sql.dsl;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import ch.lazymaple.f4j.sql.ast.expression.Literal;
-import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+
 import org.junit.jupiter.api.Test;
+
+import ch.lazymaple.f4j.sql.ast.expression.Literal;
+import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
 
 class LiteralUtilTest {
 
