@@ -28,7 +28,8 @@
 
   <modules>
     <module>core</module>
-    <module>plugins</module>
+    <module>plugins/mysql</module>
+    <module>plugins/postgresql</module>
     <module>bom</module>
   </modules>
 

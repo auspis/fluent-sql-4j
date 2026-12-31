@@ -91,7 +91,7 @@ Create a new module under `plugins/`:
 
 ```
 plugins/
-└── plugin-postgresql/
+└── postgresql/
     ├── pom.xml
     └── src/
         ├── main/
@@ -702,7 +702,7 @@ String result = strategy.render(call, renderer, ctx);
 
 See the MySQL plugin implementation as a reference:
 
-- [`plugin-mysql/`](../../plugins/plugin-mysql/) - Complete working example
+- [`mysql/`](../../plugins/mysql/) - Complete working example
 - Provider: `MysqlDialectPluginProvider`
 - DSL extension: `MysqlDSL` with `GROUP_CONCAT` support
 - Custom rendering: `MysqlCustomFunctionCallRenderStrategy`

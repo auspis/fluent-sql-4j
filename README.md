@@ -96,8 +96,8 @@ The project is a multi-module Maven project.
     </dependency>
     ```
 - **[`plugins/`](plugins/)**: Dialect-specific plugins
-  - **[`plugins/plugin-mysql/`](plugins/plugin-mysql/)**: MySQL dialect plugin
-  - **[`plugins/plugin-postgresql/`](plugins/plugin-postgresql/)**: PostgreSQL dialect plugin
+  - **[`plugins/mysql/`](plugins/mysql/)**: MySQL dialect plugin
+  - **[`plugins/postgresql/`](plugins/postgresql/)**: PostgreSQL dialect plugin
 - **[`bom/`](bom/)**: `fluent-sql-4j-bom`, the versions of the library and of its plugins
 
 ### Usage Patterns

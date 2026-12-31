@@ -3,8 +3,9 @@
   <modelVersion>4.0.0</modelVersion>
   <parent>
     <groupId>ch.lazymaple.f4j</groupId>
-    <artifactId>fluent-sql-4j-plugins</artifactId>
+    <artifactId>fluent-sql-4j-parent</artifactId>
     <version>1.4.4</version>
+    <relativePath>../../pom.xml</relativePath>
   </parent>
   <artifactId>fluent-sql-4j-postgresql</artifactId>
   <name>fluent-sql-4j PostgreSQL DSL plugin</name>
