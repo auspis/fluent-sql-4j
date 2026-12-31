@@ -30,6 +30,7 @@
     <module>core</module>
     <module>plugins/mysql</module>
     <module>plugins/postgresql</module>
+    <module>docs-tests</module>
     <module>bom</module>
   </modules>
 
@@ -536,6 +537,9 @@
               <publishingServerId>central</publishingServerId>
               <autoPublish>false</autoPublish>
               <waitUntil>validated</waitUntil>
+              <excludeArtifacts>
+                <excludeArtifact>fluent-sql-4j-docs-tests</excludeArtifact>
+              </excludeArtifacts>
             </configuration>
           </plugin>
         </plugins>

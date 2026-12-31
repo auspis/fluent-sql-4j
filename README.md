@@ -152,6 +152,22 @@ Then declare the dependencies without a version:
 </dependency>
 ```
 
+### With `module-info.java`
+
+An application that is a Java module requires the library, SLF4J and JDBC:
+
+```java
+module com.example.orders {
+    requires ch.lazymaple.f4j.sql;
+    requires org.slf4j;
+    requires java.sql;
+}
+```
+
+The dialect plugins on the module path need no line of their own. Without `requires org.slf4j;` the application
+compiles and then fails with `NoClassDefFoundError: org/slf4j/LoggerFactory`. The test helpers are the module
+`ch.lazymaple.f4j.sql.testsupport`.
+
 ## Building the Project
 
 To build all modules locally:

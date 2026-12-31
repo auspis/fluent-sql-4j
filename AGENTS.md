@@ -21,10 +21,14 @@ Once `main-v2` is merged into `main`, remove this section, and `main-v2` from th
 | `plugins/mysql/`      | MySQL dialect plugin                                              |
 | `plugins/postgresql/` | PostgreSQL dialect plugin                                         |
 | `bom/`                | The published BOM: the versions of the library and of the plugins |
+| `docs-tests/`         | Tests of the documentation, never published                       |
 
 Shared test helpers (`SqlCaptureHelper`, `SqlAssert`, `TestDatabaseUtil`, test annotations) are in the
-`testsupport` package of the tests of `core`, published as its test JAR. Do not create test modules. To add a module, create its directory with a `pom.xml` and register it
-under `<modules>` in the root `pom.xml`. A new published module is also listed in `bom/pom.xml`.
+`testsupport` package of the tests of `core`, published as its test JAR. `docs-tests/` is the only module of tests
+alone: it has no code in `src/main`, is never published and holds only tests of the documentation and of the
+published artifacts. Do not create other test modules. To add a module, create its directory with a `pom.xml` and
+register it under `<modules>` in the root `pom.xml`. A new published module is also listed in `bom/pom.xml` and in
+`ModuleNamesTest`, with the `Automatic-Module-Name` of its `pom.xml`.
 
 More documentation is in `data/wiki/` and `core/data/`.
 
