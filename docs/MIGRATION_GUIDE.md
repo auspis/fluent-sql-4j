@@ -302,4 +302,7 @@ SQL, each as the dialect reads it.
 - `defaultValue(...)` writes the default in its column, where it used to produce an invalid statement. It returns the
   `ColumnBuilder`, so what describes the column can follow it: `.integer().defaultValue(Literal.of(0)).notNull()`.
   `CreateTableBuilder.defaultConstraint(...)`, which had no column to write it in, is gone.
+- On MySQL `jsonValue(...)` no longer ignores `returning(...)`, `defaultOnEmpty(...)`, `errorOnEmpty()` and
+  `errorOnError()`. With one of them it writes `JSON_VALUE`, which needs MySQL 8.0.21 and takes the types of MySQL:
+  `DataType.of(MysqlDataType.SIGNED)`, not `DataType.integer()`. `jsonQuery(...)` still ignores its options there.
 

@@ -1,7 +1,9 @@
 package e2e;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.math.BigInteger;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -19,11 +21,13 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.mysql.MySQLContainer;
 
 import ch.lazymaple.f4j.sql.Result;
+import ch.lazymaple.f4j.sql.ast.ddl.DataType;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.dsl.DSL;
 import ch.lazymaple.f4j.sql.dsl.DSLRegistry;
 import ch.lazymaple.f4j.sql.dsl.OrderByBuilder;
 import ch.lazymaple.f4j.sql.mysql.MysqlDSL;
+import ch.lazymaple.f4j.sql.mysql.MysqlDataType;
 import ch.lazymaple.f4j.sql.mysql.MysqlDialectPlugin;
 import ch.lazymaple.f4j.sql.testsupport.ResultSetUtil;
 import ch.lazymaple.f4j.sql.testsupport.ResultSetUtil.RowMapper;
@@ -306,6 +310,76 @@ class MysqlDSLE2E {
                 r -> r.getString("city"));
 
         assertThat(cities).containsExactly("Milan");
+    }
+
+    @Test
+    void jsonValueReturnsTheAskedType() throws SQLException {
+        final PreparedStatement ps = dsl.select()
+                .jsonValue("address", "$.zip")
+                .returning(DataType.of(MysqlDataType.UNSIGNED))
+                .as("zip")
+                .from("users")
+                .where()
+                .column("id")
+                .eq(8)
+                .build(connection);
+
+        assertThat(ResultSetUtil.list(ps, r -> r.getObject("zip"))).containsExactly(new BigInteger("20100"));
+    }
+
+    @Test
+    void jsonValueReturnsTheDefaultOnEmpty() throws SQLException {
+        final PreparedStatement ps = dsl.select()
+                .jsonValue("address", "$.floor")
+                .defaultOnEmpty("it's \\ unknown")
+                .as("floor")
+                .from("users")
+                .where()
+                .column("id")
+                .eq(8)
+                .build(connection);
+
+        assertThat(ResultSetUtil.list(ps, r -> r.getString("floor"))).containsExactly("it's \\ unknown");
+    }
+
+    @Test
+    void jsonValueFailsOnEmpty() throws SQLException {
+        final PreparedStatement ps = dsl.select()
+                .jsonValue("address", "$.floor")
+                .errorOnEmpty()
+                .as("floor")
+                .from("users")
+                .where()
+                .column("id")
+                .eq(8)
+                .build(connection);
+
+        assertThatThrownBy(ps::executeQuery)
+                .isInstanceOf(SQLException.class)
+                .hasMessageContaining("No value was found");
+    }
+
+    /** Without a type, the JSON_VALUE of MySQL gives NULL for a text of more than 512 characters. */
+    @Test
+    void jsonValueWithDefaultReadsLongTexts() throws SQLException {
+        final String text = "x".repeat(600);
+        try (PreparedStatement update =
+                connection.prepareStatement("UPDATE users SET address = JSON_OBJECT('city', ?) WHERE id = 8")) {
+            update.setString(1, text);
+            update.executeUpdate();
+        }
+
+        final PreparedStatement ps = dsl.select()
+                .jsonValue("address", "$.city")
+                .defaultOnEmpty("none")
+                .as("city")
+                .from("users")
+                .where()
+                .column("id")
+                .eq(8)
+                .build(connection);
+
+        assertThat(ResultSetUtil.list(ps, r -> r.getString("city"))).containsExactly(text);
     }
 
     @Test

@@ -34,6 +34,30 @@ MysqlDSL mysql = registry.dslFor("mysql", "8.0.35", MysqlDSL.class).orElseThrow(
 
 ## MySQL-Specific Features
 
+### JSON_VALUE
+
+`jsonValue` reads a value in a JSON document. With a type or a default it needs MySQL 8.0.21:
+
+```java
+PreparedStatement ps = mysql.select()
+    .jsonValue("data", "$.price")
+        .returning(DataType.decimal(10, 2))
+        .defaultOnEmpty("0.00")
+        .as("price")
+    .from("products")
+    .build(connection);
+```
+
+**Generated SQL:**
+
+```sql
+SELECT JSON_VALUE(`data`, ? RETURNING DECIMAL(10, 2) DEFAULT '0.00' ON EMPTY) AS `price`
+FROM `products`
+```
+
+The type has to be one that MySQL takes there: `DataType.of(StandardDataType.CHAR)` and
+`DataType.of(MysqlDataType.SIGNED)`, not `DataType.varchar(50)` and `DataType.integer()`.
+
 ### GROUP_CONCAT
 
 MySQL's `GROUP_CONCAT` function aggregates strings with custom separators and ordering.

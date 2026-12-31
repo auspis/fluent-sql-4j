@@ -6,56 +6,60 @@ import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CLOSE;
 import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.COMMA;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
+import ch.lazymaple.f4j.sql.ast.ddl.DataType;
+import ch.lazymaple.f4j.sql.ast.ddl.StandardDataType;
+import ch.lazymaple.f4j.sql.ast.function.BehaviorKind;
 import ch.lazymaple.f4j.sql.ast.function.JsonValue;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
+import ch.lazymaple.f4j.sql.render.standard.StandardSqlJsonValuePsStrategy;
 import ch.lazymaple.f4j.sql.render.strategy.JsonValuePsStrategy;
 
 /**
- * MySQL-specific implementation of JsonValuePsStrategy.
+ * Writes a {@link JsonValue} for MySQL: {@code JSON_UNQUOTE(JSON_EXTRACT(doc, ?))}, or
+ * {@code JSON_VALUE(doc, ? RETURNING CHAR DEFAULT 'none' ON EMPTY)} when it has options.
  * <p>
- * MySQL does not support the SQL:2016 standard JSON_VALUE function.
- * Instead, it uses JSON_EXTRACT to extract values, wrapped in JSON_UNQUOTE
- * to remove JSON quotes from scalar values.
- * <p>
- * <b>Standard SQL:2016:</b>
- * <pre>{@code
- * JSON_VALUE(doc, '$.path')
- * }</pre>
- * <p>
- * <b>MySQL 8.0 equivalent:</b>
- * <pre>{@code
- * JSON_UNQUOTE(JSON_EXTRACT(doc, '$.path'))
- * }</pre>
- * <p>
- * JSON_EXTRACT returns the value with JSON formatting (e.g., "string" with quotes),
- * so JSON_UNQUOTE is needed to get the raw scalar value.
- * <p>
- * <b>Limitations:</b>
- * <ul>
- *   <li>MySQL does not support RETURNING data_type - this is ignored</li>
- *   <li>MySQL does not support ON EMPTY behavior - this is ignored</li>
- *   <li>MySQL does not support ON ERROR behavior - this is ignored</li>
- *   <li>Type conversion must be done with CAST if needed</li>
- * </ul>
+ * {@code JSON_VALUE} needs MySQL 8.0.21. The type has to be one that MySQL takes there, such as {@code CHAR},
+ * {@code DECIMAL} or {@code SIGNED}, and not {@code VARCHAR} or {@code INTEGER}.
  *
- * @see <a href="https://dev.mysql.com/doc/refman/8.0/en/json-search-functions.html#function_json-extract">MySQL JSON_EXTRACT</a>
- * @see <a href="https://dev.mysql.com/doc/refman/8.0/en/json-modification-functions.html#function_json-unquote">MySQL JSON_UNQUOTE</a>
+ * @see <a href="https://dev.mysql.com/doc/refman/8.0/en/json-search-functions.html#function_json-value">MySQL JSON_VALUE</a>
  */
 public class MysqlJsonValuePsStrategy implements JsonValuePsStrategy {
+
+    private final JsonValuePsStrategy standardStrategy = new StandardSqlJsonValuePsStrategy();
 
     @Override
     public PreparedStatementSpec handle(
             JsonValue jsonValue, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
-        return astToPsSpecVisitor
-                .spec()
-                .syntax(JSON_UNQUOTE)
-                .syntax(JSON_EXTRACT)
-                .append(jsonValue.jsonDocument().accept(astToPsSpecVisitor, ctx))
-                .syntax(COMMA)
-                .append(jsonValue.path().accept(astToPsSpecVisitor, ctx))
-                .syntax(CLOSE)
-                .syntax(CLOSE)
-                .build();
+        return hasOptions(jsonValue)
+                ? standardStrategy.handle(withType(jsonValue), astToPsSpecVisitor, ctx)
+                : astToPsSpecVisitor
+                        .spec()
+                        .syntax(JSON_UNQUOTE)
+                        .syntax(JSON_EXTRACT)
+                        .append(jsonValue.jsonDocument().accept(astToPsSpecVisitor, ctx))
+                        .syntax(COMMA)
+                        .append(jsonValue.path().accept(astToPsSpecVisitor, ctx))
+                        .syntax(CLOSE)
+                        .syntax(CLOSE)
+                        .build();
+    }
+
+    private static boolean hasOptions(JsonValue jsonValue) {
+        return jsonValue.returningType() != null
+                || jsonValue.onEmptyBehavior().kind() != BehaviorKind.NONE
+                || jsonValue.onErrorBehavior() != BehaviorKind.NONE;
+    }
+
+    // without a type, MySQL gives NULL for a text of more than 512 characters
+    private static JsonValue withType(JsonValue jsonValue) {
+        return jsonValue.returningType() != null
+                ? jsonValue
+                : new JsonValue(
+                        jsonValue.jsonDocument(),
+                        jsonValue.path(),
+                        DataType.of(StandardDataType.CHAR),
+                        jsonValue.onEmptyBehavior(),
+                        jsonValue.onErrorBehavior());
     }
 }

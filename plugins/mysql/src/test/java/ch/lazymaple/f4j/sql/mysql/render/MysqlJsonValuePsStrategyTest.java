@@ -47,40 +47,71 @@ class MysqlJsonValuePsStrategyTest {
     }
 
     @Test
-    void withReturningTypeIsIgnored() {
-        // MySQL does not support RETURNING - it should be ignored
-        AstToPreparedStatementSpecVisitor specFactory = AstToPreparedStatementSpecVisitor.builder()
+    void withReturningType() {
+        final AstToPreparedStatementSpecVisitor visitor = AstToPreparedStatementSpecVisitor.builder()
                 .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .build();
-        MysqlJsonValuePsStrategy strategy = new MysqlJsonValuePsStrategy();
-        JsonValue jsonValue =
-                new JsonValue(ColumnReference.of("products", "price"), Literal.of("$.amount"), DataType.decimal(10, 2));
+        final JsonValue jsonValue =
+                new JsonValue(ColumnReference.of("products", "data"), Literal.of("$.price"), DataType.decimal(10, 2));
 
-        PreparedStatementSpec result = strategy.handle(jsonValue, specFactory, new AstContext());
+        final PreparedStatementSpec result =
+                new MysqlJsonValuePsStrategy().handle(jsonValue, visitor, new AstContext());
 
-        // RETURNING type should be ignored
-        assertThat(result.sql()).isEqualTo("JSON_UNQUOTE(JSON_EXTRACT(`price`, ?))");
-        assertThat(result.parameters()).containsExactly("$.amount");
+        assertThat(result.sql()).isEqualTo("JSON_VALUE(`data`, ? RETURNING DECIMAL(10, 2))");
+        assertThat(result.parameters()).containsExactly("$.price");
     }
 
     @Test
-    void withOnEmptyAndOnErrorBehaviorsAreIgnored() {
-        // MySQL does not support ON EMPTY or ON ERROR - they should be ignored
-        AstToPreparedStatementSpecVisitor specFactory = AstToPreparedStatementSpecVisitor.builder()
+    void withDefaultOnEmpty() {
+        final AstToPreparedStatementSpecVisitor visitor = AstToPreparedStatementSpecVisitor.builder()
                 .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .build();
-        MysqlJsonValuePsStrategy strategy = new MysqlJsonValuePsStrategy();
-        JsonValue jsonValue = new JsonValue(
+        final JsonValue jsonValue = new JsonValue(
+                ColumnReference.of("products", "data"),
+                Literal.of("$.color"),
+                null,
+                OnEmptyBehavior.defaultValue("none"),
+                null);
+
+        final PreparedStatementSpec result =
+                new MysqlJsonValuePsStrategy().handle(jsonValue, visitor, new AstContext());
+
+        assertThat(result.sql()).isEqualTo("JSON_VALUE(`data`, ? RETURNING CHAR DEFAULT 'none' ON EMPTY)");
+        assertThat(result.parameters()).containsExactly("$.color");
+    }
+
+    @Test
+    void withErrorOnError() {
+        final AstToPreparedStatementSpecVisitor visitor = AstToPreparedStatementSpecVisitor.builder()
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
+                .build();
+        final JsonValue jsonValue = new JsonValue(
+                ColumnReference.of("products", "data"), Literal.of("$.color"), null, null, BehaviorKind.ERROR);
+
+        final PreparedStatementSpec result =
+                new MysqlJsonValuePsStrategy().handle(jsonValue, visitor, new AstContext());
+
+        assertThat(result.sql()).isEqualTo("JSON_VALUE(`data`, ? RETURNING CHAR ERROR ON ERROR)");
+        assertThat(result.parameters()).containsExactly("$.color");
+    }
+
+    @Test
+    void withAllOptions() {
+        final AstToPreparedStatementSpecVisitor visitor = AstToPreparedStatementSpecVisitor.builder()
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
+                .build();
+        final JsonValue jsonValue = new JsonValue(
                 ColumnReference.of("products", "data"),
                 Literal.of("$.discount"),
                 DataType.decimal(10, 2),
                 OnEmptyBehavior.defaultValue("0.00"),
                 BehaviorKind.ERROR);
 
-        PreparedStatementSpec result = strategy.handle(jsonValue, specFactory, new AstContext());
+        final PreparedStatementSpec result =
+                new MysqlJsonValuePsStrategy().handle(jsonValue, visitor, new AstContext());
 
-        // ON EMPTY and ON ERROR should be ignored
-        assertThat(result.sql()).isEqualTo("JSON_UNQUOTE(JSON_EXTRACT(`data`, ?))");
+        assertThat(result.sql())
+                .isEqualTo("JSON_VALUE(`data`, ? RETURNING DECIMAL(10, 2) DEFAULT '0.00' ON EMPTY ERROR ON ERROR)");
         assertThat(result.parameters()).containsExactly("$.discount");
     }
 

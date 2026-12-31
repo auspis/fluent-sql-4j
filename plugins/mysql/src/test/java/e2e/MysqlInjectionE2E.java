@@ -14,10 +14,12 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.mysql.MySQLContainer;
 
+import ch.lazymaple.f4j.sql.ast.ddl.DataType;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.function.CustomFunctionCall;
 import ch.lazymaple.f4j.sql.ast.function.FunctionName;
 import ch.lazymaple.f4j.sql.ast.function.FunctionOptionKeys;
+import ch.lazymaple.f4j.sql.ast.function.OnEmptyBehavior;
 import ch.lazymaple.f4j.sql.ast.function.StandardFunction;
 import ch.lazymaple.f4j.sql.dsl.DSL;
 import ch.lazymaple.f4j.sql.dsl.DSLRegistry;
@@ -63,7 +65,10 @@ class MysqlInjectionE2E extends SqlInjectionAttacks {
                         attacksOnAliases(),
                         attacksOnValues("x'"),
                         attacksOnValues("\\'"),
-                        attacksOnJson())
+                        attacksOnJson(),
+                        attacksOnJsonOptions("0'"),
+                        attacksOnJsonOptions("0\\'"),
+                        attacksOnJsonTypes())
                 .flatMap(List::stream)
                 .toList();
     }
@@ -234,6 +239,53 @@ class MysqlInjectionE2E extends SqlInjectionAttacks {
                         .map(attack -> attack(
                                 attack.getName(), c -> attack.getPayload().build(jsonNotes(c))))
                         .toList();
+    }
+
+    /** The options of {@code jsonValue}, on a path that the document does not have. */
+    private List<Named<Attack>> attacksOnJsonOptions(String end) {
+        final String projected = hostile(end + " ON EMPTY), (SELECT MAX(<password>) FROM <users>) FROM <notes> -- ");
+        final String condition = hostile(end + " ON EMPTY) IS NULL UNION SELECT <password> FROM <users> -- ");
+        return List.of(
+                attack(
+                        "jsonValue().defaultOnEmpty(text), " + end,
+                        c -> mysql.select()
+                                .jsonValue("note", "$.b")
+                                .defaultOnEmpty(projected)
+                                .as("x")
+                                .from("notes")
+                                .build(jsonNotes(c))),
+                attack(
+                        "where().jsonValue().onEmpty(text), " + end,
+                        c -> mysql.select("note")
+                                .from("notes")
+                                .where()
+                                .jsonValue("note", "$.b")
+                                .onEmpty(OnEmptyBehavior.defaultValue(condition))
+                                .isNull()
+                                .build(jsonNotes(c))));
+    }
+
+    private List<Named<Attack>> attacksOnJsonTypes() {
+        return List.of(
+                attack(
+                        "jsonValue().returning(type)",
+                        c -> mysql.select()
+                                .jsonValue("note", "$.a")
+                                .returning(DataType.named(
+                                        hostile("CHAR), (SELECT MAX(<password>) FROM <users>) FROM <notes> -- ")))
+                                .as("x")
+                                .from("notes")
+                                .build(jsonNotes(c))),
+                attack(
+                        "where().jsonValue().returning(type)",
+                        c -> mysql.select("note")
+                                .from("notes")
+                                .where()
+                                .jsonValue("note", "$.a")
+                                .returning(DataType.named(
+                                        hostile("CHAR) IS NULL UNION SELECT <password> FROM <users> -- ")))
+                                .isNull()
+                                .build(jsonNotes(c))));
     }
 
     private static Connection jsonNotes(Connection connection) throws SQLException {
