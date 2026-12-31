@@ -44,7 +44,7 @@ class StandardSqlJsonValuePsStrategyTest {
 
         PreparedStatementSpec result = strategy.handle(jsonValue, specFactory, new AstContext());
 
-        assertThat(result.sql()).isEqualTo("JSON_VALUE(\"data\", ? RETURNING DECIMAL(10, 2) DEFAULT 0.0 ON EMPTY)");
+        assertThat(result.sql()).isEqualTo("JSON_VALUE(\"data\", ? RETURNING DECIMAL(10, 2) DEFAULT '0.0' ON EMPTY)");
         assertThat(result.parameters()).containsExactly("$.price");
     }
 }

@@ -133,7 +133,7 @@ class SelectDSLComponentTest {
 
         assertThat(sqlCaptor.getValue()).isEqualTo("""
                 SELECT "id", "name", \
-                JSON_VALUE("data", ? RETURNING DECIMAL(5, 2) DEFAULT 0.00 ON EMPTY) AS "discount" \
+                JSON_VALUE("data", ? RETURNING DECIMAL(5, 2) DEFAULT '0.00' ON EMPTY) AS "discount" \
                 FROM "products" \
                 ORDER BY "name" ASC\
                 """);
@@ -158,7 +158,7 @@ class SelectDSLComponentTest {
 
         assertThat(sqlCaptor.getValue()).isEqualTo("""
                 SELECT "name", \
-                JSON_VALUE("data", ? RETURNING DECIMAL(5, 2) DEFAULT 0.00 ON EMPTY) AS "discount" \
+                JSON_VALUE("data", ? RETURNING DECIMAL(5, 2) DEFAULT '0.00' ON EMPTY) AS "discount" \
                 FROM "products"\
                 """);
         verify(ps).setObject(1, "$.discount");

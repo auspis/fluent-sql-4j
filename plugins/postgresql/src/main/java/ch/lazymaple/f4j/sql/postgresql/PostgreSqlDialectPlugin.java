@@ -7,6 +7,7 @@ import ch.lazymaple.f4j.sql.postgresql.render.PostgreSqlCustomFunctionCallPsStra
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
 import ch.lazymaple.f4j.sql.render.IdentifierQuoting;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
+import ch.lazymaple.f4j.sql.render.StringQuoting;
 
 /**
  * Built-in plugin for the PostgreSQL dialect.
@@ -118,6 +119,7 @@ public final class PostgreSqlDialectPlugin {
     private static PreparedStatementSpecFactory createPreparedStatementSpecFactory(BuildHookFactory hookFactory) {
         AstToPreparedStatementSpecVisitor astToPsSpecVisitor = AstToPreparedStatementSpecVisitor.builder()
                 .identifierQuoting(IdentifierQuoting.standard())
+                .stringQuoting(StringQuoting.ESCAPE_STRING)
                 .customFunctionCallStrategy(new PostgreSqlCustomFunctionCallPsStrategy())
                 .build();
 

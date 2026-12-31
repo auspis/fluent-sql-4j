@@ -266,3 +266,24 @@ new BinaryArithmeticExpression(price, ArithmeticOperator.MULTIPLICATION, quantit
   refuses any other with an `IllegalArgumentException`. The classes that wrote the options,
   `CustomFunctionCallOptions` and its implementations, are gone.
 
+## 9. Values written in the SQL
+
+A database takes no `?` in a `CREATE TABLE` nor in the default of a JSON function, so there the values are written in the
+SQL, each as the dialect reads it.
+
+```java
+.jsonValue("data", "$.price").defaultOnEmpty("0.00")
+// 1.4.4: DEFAULT 0.00 ON EMPTY
+// 2.0.0: DEFAULT '0.00' ON EMPTY
+```
+
+- The default of a JSON function is always a text: write `defaultOnEmpty("0.00")`, not `defaultOnEmpty("'0.00'")`, and
+  `defaultOnEmpty("[]")`, not `defaultOnEmpty("EMPTY ARRAY")`.
+- In a `CREATE TABLE`, dates are quoted and the pattern of a `LIKE` is written in the `CHECK`: both produced an invalid
+  statement.
+- In a `CREATE TABLE`, a `Literal` holds a string, a number, a boolean, a `LocalDate`, a `LocalDateTime` or `null`. Any
+  other type is refused with an `IllegalArgumentException`.
+- A dialect plugin declares how its database reads a text with `stringQuoting(...)` of the builder of
+  `AstToPreparedStatementSpecVisitor`. A plugin that does not is refused the texts with
+  a backslash.
+

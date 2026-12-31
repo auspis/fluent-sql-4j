@@ -39,7 +39,11 @@ public class StandardSqlJsonValuePsStrategy implements JsonValuePsStrategy {
             sql.append(" ");
             if (jsonValue.onEmptyBehavior().kind() == BehaviorKind.DEFAULT
                     && jsonValue.onEmptyBehavior().defaultValue() != null) {
-                sql.append("DEFAULT ").append(jsonValue.onEmptyBehavior().defaultValue());
+                // written in the SQL, since a database takes no placeholder here
+                sql.append("DEFAULT ")
+                        .append(astToPsSpecVisitor
+                                .getStringQuoting()
+                                .quote(jsonValue.onEmptyBehavior().defaultValue()));
             } else {
                 sql.append(jsonValue.onEmptyBehavior().kind().name());
             }

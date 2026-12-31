@@ -123,6 +123,8 @@ package ch.lazymaple.f4j.sql.postgresql;
 
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
+import ch.lazymaple.f4j.sql.render.IdentifierQuoting;
+import ch.lazymaple.f4j.sql.render.StringQuoting;
 import ch.lazymaple.f4j.sql.plugin.SqlDialectPlugin;
 import ch.lazymaple.f4j.sql.plugin.SqlDialectPluginProvider;
 import ch.lazymaple.f4j.sql.postgresql.PostgreSqlDSL;
@@ -144,6 +146,8 @@ public final class PostgreSqlDialectPluginProvider implements SqlDialectPluginPr
 
     private PreparedStatementSpecFactory createPreparedStatementSpecFactory() {
         AstToPreparedStatementSpecVisitor astToPreparedStatementSpecVisitor = AstToPreparedStatementSpecVisitor.builder()
+            .identifierQuoting(IdentifierQuoting.standard())
+            .stringQuoting(StringQuoting.ESCAPE_STRING)
             // ... dialect PS strategies
             .build();
 
@@ -151,6 +155,20 @@ public final class PostgreSqlDialectPluginProvider implements SqlDialectPluginPr
     }
 }
 ```
+
+The two quotings are what keeps the names and the texts of your users from becoming SQL, so declare those of your
+database:
+
+|       Option        |                                 Value                                  |           Databases            |
+|---------------------|------------------------------------------------------------------------|--------------------------------|
+| `identifierQuoting` | `IdentifierQuoting.standard()`: `"name"`, the default                  | those that follow the standard |
+| `identifierQuoting` | ``new IdentifierQuoting('`', '`')``                                    | MySQL                          |
+| `stringQuoting`     | `StringQuoting.STANDARD`: the backslash is a character like any other  | H2                             |
+| `stringQuoting`     | `StringQuoting.BACKSLASH_ESCAPE`: the backslash is an escape character | MySQL                          |
+| `stringQuoting`     | `StringQuoting.ESCAPE_STRING`: `E'text'`                               | PostgreSQL                     |
+
+A dialect without a `stringQuoting` refuses the texts with a backslash. Most values never need it, since they are
+parameters: it is for those written in the SQL, such as the default of a column.
 
 ### Step 3: Configure META-INF/services
 

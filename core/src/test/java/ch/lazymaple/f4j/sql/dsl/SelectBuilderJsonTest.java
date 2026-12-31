@@ -118,7 +118,7 @@ class SelectBuilderJsonTest {
         new FromBuilder(specFactory, select).from("products").build(sqlCaptureHelper.getConnection());
 
         assertThatSql(sqlCaptureHelper).isEqualTo("""
-                SELECT "name", JSON_VALUE("data", ? RETURNING DECIMAL(10, 2) DEFAULT 0.00 ON EMPTY) AS "discount" FROM "products"\
+                SELECT "name", JSON_VALUE("data", ? RETURNING DECIMAL(10, 2) DEFAULT '0.00' ON EMPTY) AS "discount" FROM "products"\
                 """);
         verify(sqlCaptureHelper.getPreparedStatement()).setObject(1, "$.discount");
     }
@@ -173,7 +173,7 @@ class SelectBuilderJsonTest {
         new FromBuilder(specFactory, select).from("products").build(sqlCaptureHelper.getConnection());
 
         assertThatSql(sqlCaptureHelper).isEqualTo("""
-                SELECT "id", JSON_QUERY("data", ? RETURNING JSON WITH CONDITIONAL WRAPPER DEFAULT [] ON EMPTY) AS "reviews" FROM "products"\
+                SELECT "id", JSON_QUERY("data", ? RETURNING JSON WITH CONDITIONAL WRAPPER DEFAULT '[]' ON EMPTY) AS "reviews" FROM "products"\
                 """);
         verify(sqlCaptureHelper.getPreparedStatement()).setObject(1, "$.reviews");
     }

@@ -33,7 +33,7 @@ import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
  *     Literal.of("$.items"),
  *     "JSON",
  *     WrapperBehavior.WITH_WRAPPER,
- *     OnEmptyBehavior.defaultValue("EMPTY ARRAY"),
+ *     OnEmptyBehavior.defaultValue("[]"),
  *     BehaviorKind.ERROR
  * );
  * }</pre>

@@ -283,6 +283,7 @@ import ch.lazymaple.f4j.sql.render.strategy.WhereClausePsStrategy;
 
 public class AstToPreparedStatementSpecVisitor implements Visitor<PreparedStatementSpec> {
     private final IdentifierQuoting identifierQuoting;
+    private final StringQuoting stringQuoting;
 
     private final SelectClausePsStrategy selectClauseStrategy;
 
@@ -474,6 +475,7 @@ public class AstToPreparedStatementSpecVisitor implements Visitor<PreparedStatem
 
     private AstToPreparedStatementSpecVisitor(Builder builder) {
         this.identifierQuoting = builder.identifierQuoting;
+        this.stringQuoting = builder.stringQuoting;
         this.selectClauseStrategy = builder.selectClauseStrategy;
         this.fromClauseStrategy = builder.fromClauseStrategy;
         this.whereClauseStrategy = builder.whereClauseStrategy;
@@ -575,6 +577,11 @@ public class AstToPreparedStatementSpecVisitor implements Visitor<PreparedStatem
     @Override
     public IdentifierQuoting getIdentifierQuoting() {
         return identifierQuoting;
+    }
+
+    @Override
+    public StringQuoting getStringQuoting() {
+        return stringQuoting;
     }
 
     @Override
@@ -1050,6 +1057,7 @@ public class AstToPreparedStatementSpecVisitor implements Visitor<PreparedStatem
     public static final class Builder {
 
         private IdentifierQuoting identifierQuoting = IdentifierQuoting.standard();
+        private StringQuoting stringQuoting = StringQuoting.WITHOUT_BACKSLASH;
         private SelectClausePsStrategy selectClauseStrategy = new StandardSqlSelectClausePsStrategy();
         private FromClausePsStrategy fromClauseStrategy = new StandardSqlFromClausePsStrategy();
         private WhereClausePsStrategy whereClauseStrategy = new StandardSqlWhereClausePsStrategy();
@@ -1159,6 +1167,11 @@ public class AstToPreparedStatementSpecVisitor implements Visitor<PreparedStatem
 
         public Builder identifierQuoting(IdentifierQuoting identifierQuoting) {
             this.identifierQuoting = identifierQuoting;
+            return this;
+        }
+
+        public Builder stringQuoting(StringQuoting stringQuoting) {
+            this.stringQuoting = stringQuoting;
             return this;
         }
 

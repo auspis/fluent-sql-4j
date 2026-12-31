@@ -44,7 +44,11 @@ public class StandardSqlJsonQueryPsStrategy implements JsonQueryPsStrategy {
             sql.append(" ");
             if (jsonQuery.onEmptyBehavior().kind() == BehaviorKind.DEFAULT
                     && jsonQuery.onEmptyBehavior().defaultValue() != null) {
-                sql.append("DEFAULT ").append(jsonQuery.onEmptyBehavior().defaultValue());
+                // written in the SQL, since a database takes no placeholder here
+                sql.append("DEFAULT ")
+                        .append(astToPsSpecVisitor
+                                .getStringQuoting()
+                                .quote(jsonQuery.onEmptyBehavior().defaultValue()));
             } else {
                 sql.append(jsonQuery.onEmptyBehavior().kind().name());
             }

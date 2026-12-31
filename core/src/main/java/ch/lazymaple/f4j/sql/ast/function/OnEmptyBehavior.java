@@ -42,7 +42,7 @@ public record OnEmptyBehavior(BehaviorKind kind, String defaultValue) {
     /**
      * Creates an OnEmptyBehavior that returns a default value when empty.
      *
-     * @param defaultValue the default value to return
+     * @param defaultValue the default value to return, written as a text: {@code 0.00} becomes {@code '0.00'}
      * @return OnEmptyBehavior with DEFAULT kind
      */
     public static OnEmptyBehavior defaultValue(String defaultValue) {

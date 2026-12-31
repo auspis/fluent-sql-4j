@@ -112,6 +112,11 @@ public class ContextPreparationVisitor implements Visitor<AstContext> {
     }
 
     @Override
+    public StringQuoting getStringQuoting() {
+        throw new UnsupportedOperationException("ContextPreparationVisitor does not quote texts");
+    }
+
+    @Override
     public AstContext visit(SelectStatement statement, AstContext ctx) {
         AstContext enriched = ctx;
 

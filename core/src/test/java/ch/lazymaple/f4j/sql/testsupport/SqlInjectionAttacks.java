@@ -2,10 +2,13 @@ package ch.lazymaple.f4j.sql.testsupport;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -17,21 +20,28 @@ import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import ch.lazymaple.f4j.sql.ast.SqlTerm;
 import ch.lazymaple.f4j.sql.ast.ddl.ColumnDefinition;
+import ch.lazymaple.f4j.sql.ast.ddl.ConstraintDefinition;
+import ch.lazymaple.f4j.sql.ast.ddl.ConstraintDefinition.CheckConstraintDefinition;
+import ch.lazymaple.f4j.sql.ast.ddl.ConstraintDefinition.DefaultConstraintDefinition;
 import ch.lazymaple.f4j.sql.ast.ddl.CreateTableStatement;
 import ch.lazymaple.f4j.sql.ast.ddl.DataType;
 import ch.lazymaple.f4j.sql.ast.ddl.TableDefinition;
 import ch.lazymaple.f4j.sql.ast.expression.Cast;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
+import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
 import ch.lazymaple.f4j.sql.ast.function.CustomFunctionCall;
 import ch.lazymaple.f4j.sql.ast.function.FunctionName;
+import ch.lazymaple.f4j.sql.ast.predicate.Comparison;
+import ch.lazymaple.f4j.sql.ast.predicate.Like;
+import ch.lazymaple.f4j.sql.ast.predicate.Predicate;
 import ch.lazymaple.f4j.sql.dsl.DSL;
 import ch.lazymaple.f4j.sql.render.IdentifierQuoting;
-import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 
 /**
  * Attacks the DSL of a dialect on its real database: a test passes when the hostile input stays data.
@@ -170,6 +180,23 @@ public abstract class SqlInjectionAttacks {
         dropTable(name);
     }
 
+    @ParameterizedTest
+    @MethodSource("literals")
+    void literal_shouldBeKeptAsItIs(DataType type, Literal<?> literal) throws SQLException {
+        final ColumnDefinition column = ColumnDefinition.builder("id", type)
+                .defaultConstraint(new DefaultConstraintDefinition(literal))
+                .build();
+        final Predicate isLiteral = Comparison.eq(ColumnReference.of("", "id"), literal);
+        execute(createTarget(connection, column, new CheckConstraintDefinition(isLiteral)));
+        execute(dsl().insertInto("target").set("other", 1).build(connection));
+
+        final PreparedStatement rows =
+                connection.prepareStatement(hostile("SELECT COUNT(*) FROM <target> WHERE <id> = ?"));
+        rows.setObject(1, literal.value());
+
+        assertThat(read(rows)).containsExactly("1");
+    }
+
     Stream<Named<Attack>> attacksOnNames() {
         return Stream.of(
                         attacksOnSelect(),
@@ -183,13 +210,31 @@ public abstract class SqlInjectionAttacks {
     }
 
     Stream<Named<Attack>> attacksOnTexts() {
-        return Stream.of(attacksOnExpressions(), attacksOnTypes(), attacksOfDialect())
+        return Stream.of(attacksOnExpressions(), attacksOnTypes(), attacksOnLiterals(), attacksOfDialect())
                 .flatMap(List::stream);
     }
 
     /** The attacks on what only this dialect offers. */
     protected List<Named<Attack>> attacksOfDialect() {
         return List.of();
+    }
+
+    static Stream<Arguments> literals() {
+        final DataType text = DataType.varchar(100);
+        return Stream.of(
+                Arguments.of(text, Literal.of("it's")),
+                Arguments.of(text, Literal.of("a\\b")),
+                Arguments.of(text, Literal.of("\\'")),
+                Arguments.of(text, Literal.of("a\\")),
+                Arguments.of(text, Literal.of("a?b")),
+                Arguments.of(text, Literal.of("{d '2026-12-31'}")),
+                Arguments.of(text, Literal.of("a -- b")),
+                Arguments.of(text, Literal.of("prénom 名")),
+                Arguments.of(DataType.integer(), Literal.of(-42)),
+                Arguments.of(DataType.decimal(10, 2), Literal.of(new BigDecimal("999.99"))),
+                Arguments.of(DataType.bool(), Literal.of(true)),
+                Arguments.of(DataType.date(), Literal.of(LocalDate.of(2026, 12, 31))),
+                Arguments.of(DataType.timestamp(), Literal.of(LocalDateTime.of(2026, 12, 31, 14, 30))));
     }
 
     Stream<String> unusualNames() {
@@ -343,13 +388,60 @@ public abstract class SqlInjectionAttacks {
                                 c, new DataType.ParameterizedDataType(SqlTerm.named(hostile(type)), List.of()))));
     }
 
+    private List<Named<Attack>> attacksOnLiterals() {
+        final String column = ", <extra> INTEGER) -- x";
+        return List.of(
+                attack("default, quote", c -> createTargetWithDefault(c, hostile("x'" + column))),
+                attack("default, backslash and quote", c -> createTargetWithDefault(c, hostile("\\'" + column))),
+                attack(
+                        "default, value of another type",
+                        c -> createTargetWithDefault(c, new StringBuilder(hostile("'x'" + column)))),
+                attack(
+                        "check, quote",
+                        c -> createTargetWithCheck(c, Comparison.ne(id(), Literal.of(hostile("x')" + column))))),
+                attack(
+                        "check, backslash and quote",
+                        c -> createTargetWithCheck(c, Comparison.ne(id(), Literal.of(hostile("\\')" + column))))),
+                attack("check, like", c -> createTargetWithCheck(c, new Like(id(), hostile("x')" + column)))),
+                attack(
+                        "check, like with a backslash",
+                        c -> createTargetWithCheck(c, new Like(id(), hostile("\\')" + column)))));
+    }
+
+    private static ColumnReference id() {
+        return ColumnReference.of("", "id");
+    }
+
+    private PreparedStatement createTargetWithDefault(Connection c, Object value) throws SQLException {
+        return createTarget(
+                c,
+                ColumnDefinition.builder("id", DataType.varchar(100))
+                        .defaultConstraint(new DefaultConstraintDefinition(new Literal<>(value)))
+                        .build());
+    }
+
+    private PreparedStatement createTargetWithCheck(Connection c, Predicate predicate) throws SQLException {
+        return dsl().createTable("target")
+                .column("id")
+                .varchar(100)
+                .check(predicate)
+                .build(c);
+    }
+
     private PreparedStatement createTarget(Connection c, DataType type) throws SQLException {
-        final PreparedStatementSpec spec = dsl().getSpecFactory()
-                .create(new CreateTableStatement(TableDefinition.builder()
-                        .name("target")
-                        .column(ColumnDefinition.builder("id", type).build())
-                        .build()));
-        return c.prepareStatement(spec.sql());
+        return createTarget(c, ColumnDefinition.builder("id", type).build());
+    }
+
+    private PreparedStatement createTarget(Connection c, ColumnDefinition column, ConstraintDefinition... constraints)
+            throws SQLException {
+        final TableDefinition.TableDefinitionBuilder table = TableDefinition.builder()
+                .name("target")
+                .column(column)
+                .column(ColumnDefinition.builder("other", DataType.integer()).build());
+        Stream.of(constraints).forEach(table::constraint);
+        return c.prepareStatement(dsl().getSpecFactory()
+                .create(new CreateTableStatement(table.build()))
+                .sql());
     }
 
     protected PreparedStatement selectFromUsers(Connection c, ScalarExpression expression) throws SQLException {

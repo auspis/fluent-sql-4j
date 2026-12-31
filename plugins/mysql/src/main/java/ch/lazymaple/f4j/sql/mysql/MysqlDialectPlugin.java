@@ -15,6 +15,7 @@ import ch.lazymaple.f4j.sql.plugin.SqlDialectPlugin;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
 import ch.lazymaple.f4j.sql.render.IdentifierQuoting;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
+import ch.lazymaple.f4j.sql.render.StringQuoting;
 
 /**
  * Built-in plugin for the MySQL dialect.
@@ -169,6 +170,7 @@ public final class MysqlDialectPlugin {
     private static PreparedStatementSpecFactory createPreparedStatementSpecFactory(BuildHookFactory hookFactory) {
         AstToPreparedStatementSpecVisitor astToPsSpecVisitor = AstToPreparedStatementSpecVisitor.builder()
                 .identifierQuoting(new IdentifierQuoting('`', '`'))
+                .stringQuoting(StringQuoting.BACKSLASH_ESCAPE)
                 .currentDateStrategy(new MysqlCurrentDatePsStrategy())
                 .currentDateTimeStrategy(new MysqlCurrentDateTimePsStrategy())
                 .dateArithmeticStrategy(new MysqlDateArithmeticRenderStrategy())

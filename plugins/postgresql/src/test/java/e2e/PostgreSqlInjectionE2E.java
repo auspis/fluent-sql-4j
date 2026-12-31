@@ -11,6 +11,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import ch.lazymaple.f4j.sql.ast.ddl.DataType;
+import ch.lazymaple.f4j.sql.ast.function.OnEmptyBehavior;
 import ch.lazymaple.f4j.sql.dsl.DSL;
 import ch.lazymaple.f4j.sql.dsl.DSLRegistry;
 import ch.lazymaple.f4j.sql.postgresql.PostgreSqlDSL;
@@ -44,6 +45,7 @@ class PostgreSqlInjectionE2E extends SqlInjectionAttacks {
         final PostgreSqlDSL postgreSql = (PostgreSqlDSL) dsl;
         final String fromUsers = " FROM <users> UNION SELECT <password> FROM <users> -- ";
         final String returning = "text>) FROM <notes> UNION SELECT <password> FROM <users> -- ";
+        final String onEmpty = "'0' ON EMPTY) FROM <notes> UNION SELECT <password> FROM <users> -- ";
         return List.of(
                 attack(
                         "stringAgg().orderBy(column)",
@@ -119,6 +121,40 @@ class PostgreSqlInjectionE2E extends SqlInjectionAttacks {
                                 .returning(DataType.named(hostile(returning)))
                                 .as("x")
                                 .from("notes")
+                                .build(jsonNotes(c))),
+                attack(
+                        "jsonValue().defaultOnEmpty(text)",
+                        c -> dsl.select()
+                                .jsonValue("note", "$.b")
+                                .defaultOnEmpty(hostile(onEmpty))
+                                .as("x")
+                                .from("notes")
+                                .build(jsonNotes(c))),
+                attack(
+                        "jsonValue().defaultOnEmpty(text), quote",
+                        c -> dsl.select()
+                                .jsonValue("note", "$.b")
+                                .defaultOnEmpty(hostile("0" + onEmpty.substring(2)))
+                                .as("x")
+                                .from("notes")
+                                .build(jsonNotes(c))),
+                attack(
+                        "jsonQuery().defaultOnEmpty(text)",
+                        c -> dsl.select()
+                                .jsonQuery("note", "$.b")
+                                .defaultOnEmpty(hostile(onEmpty.replace("<password>", "to_jsonb(<password>)")))
+                                .as("x")
+                                .from("notes")
+                                .build(jsonNotes(c))),
+                attack(
+                        "where().jsonValue().onEmpty(text)",
+                        c -> dsl.select("note")
+                                .from("notes")
+                                .where()
+                                .jsonValue("note", "$.b")
+                                .onEmpty(OnEmptyBehavior.defaultValue(hostile(
+                                        "'0' ON EMPTY) IS NULL UNION SELECT to_jsonb(<password>) FROM <users> -- ")))
+                                .isNull()
                                 .build(jsonNotes(c))),
                 attack(
                         "where().jsonValue().returning(type)",

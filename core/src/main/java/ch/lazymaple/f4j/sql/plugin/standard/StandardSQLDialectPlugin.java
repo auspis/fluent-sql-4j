@@ -6,6 +6,7 @@ import ch.lazymaple.f4j.sql.plugin.SqlDialectPlugin;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
 import ch.lazymaple.f4j.sql.render.IdentifierQuoting;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
+import ch.lazymaple.f4j.sql.render.StringQuoting;
 
 /**
  * Built-in plugin for the Standard SQL:2008 dialect.
@@ -106,6 +107,7 @@ public final class StandardSQLDialectPlugin {
     private static PreparedStatementSpecFactory standardSqlPsSpecFactory(BuildHookFactory hookFactory) {
         AstToPreparedStatementSpecVisitor astToPsSpecVisitor = AstToPreparedStatementSpecVisitor.builder()
                 .identifierQuoting(IdentifierQuoting.standard())
+                .stringQuoting(StringQuoting.STANDARD)
                 .build();
 
         return new PreparedStatementSpecFactory(astToPsSpecVisitor, hookFactory);

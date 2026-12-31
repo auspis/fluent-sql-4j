@@ -149,4 +149,14 @@ class StandardSqlLikePsStrategyTest {
         assertThat(result.sql()).isEqualTo("\"name\" LIKE ?");
         assertThat(result.parameters()).containsExactly("%JOHN%");
     }
+
+    @Test
+    void patternInDdl() {
+        final Like like = new Like(ColumnReference.of("", "code"), "it's%");
+
+        final PreparedStatementSpec result = strategy.handle(like, visitor, new AstContext(AstContext.Feature.DDL));
+
+        assertThat(result.sql()).isEqualTo("\"code\" LIKE 'it''s%'");
+        assertThat(result.parameters()).isEmpty();
+    }
 }

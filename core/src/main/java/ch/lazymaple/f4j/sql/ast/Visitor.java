@@ -92,10 +92,14 @@ import ch.lazymaple.f4j.sql.ast.query.SelectStatement;
 import ch.lazymaple.f4j.sql.ast.query.Sorting;
 import ch.lazymaple.f4j.sql.ast.query.Where;
 import ch.lazymaple.f4j.sql.render.IdentifierQuoting;
+import ch.lazymaple.f4j.sql.render.StringQuoting;
 
 public interface Visitor<T> {
 
     IdentifierQuoting getIdentifierQuoting();
+
+    StringQuoting getStringQuoting();
+
     // statements
     T visit(SelectStatement clause, AstContext ctx);
 

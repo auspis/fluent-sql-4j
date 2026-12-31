@@ -2,6 +2,7 @@ package e2e;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -19,6 +20,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import ch.lazymaple.f4j.sql.Result;
+import ch.lazymaple.f4j.sql.ast.ddl.DataType;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.dsl.DSL;
@@ -363,5 +365,57 @@ class PostgreSqlDSLE2E {
 
         assertThat(counts).hasSize(1);
         assertThat(counts.get(0)).isEqualTo(6); // Distinct ages: 15, 25, 28, 30, 35, 40
+    }
+
+    @Test
+    void jsonValue_defaultOnEmpty() throws SQLException {
+        final PreparedStatement ps = dsl.select()
+                .jsonValue("address", "$.missing")
+                .defaultOnEmpty("it's a\\b")
+                .as("missing")
+                .from("users")
+                .where()
+                .column("name")
+                .eq("Frank")
+                .build(connection);
+
+        final List<String> values = ResultSetUtil.list(ps, r -> r.getString("missing"));
+
+        assertThat(values).containsExactly("it's a\\b");
+    }
+
+    @Test
+    void jsonValue_defaultOnEmptyShouldBeConvertedToTheReturningType() throws SQLException {
+        final PreparedStatement ps = dsl.select()
+                .jsonValue("address", "$.missing")
+                .returning(DataType.decimal(10, 2))
+                .defaultOnEmpty("0.00")
+                .as("missing")
+                .from("users")
+                .where()
+                .column("name")
+                .eq("Frank")
+                .build(connection);
+
+        final List<BigDecimal> values = ResultSetUtil.list(ps, r -> r.getBigDecimal("missing"));
+
+        assertThat(values).containsExactly(new BigDecimal("0.00"));
+    }
+
+    @Test
+    void jsonQuery_defaultOnEmpty() throws SQLException {
+        final PreparedStatement ps = dsl.select()
+                .jsonQuery("address", "$.missing")
+                .defaultOnEmpty("[]")
+                .as("missing")
+                .from("users")
+                .where()
+                .column("name")
+                .eq("Frank")
+                .build(connection);
+
+        final List<String> values = ResultSetUtil.list(ps, r -> r.getString("missing"));
+
+        assertThat(values).containsExactly("[]");
     }
 }

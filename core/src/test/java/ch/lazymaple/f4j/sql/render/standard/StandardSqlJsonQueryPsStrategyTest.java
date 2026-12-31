@@ -42,13 +42,12 @@ class StandardSqlJsonQueryPsStrategyTest {
                 Literal.of("$.tags"),
                 DataType.of(StandardDataType.JSON),
                 WrapperBehavior.WITH_WRAPPER,
-                OnEmptyBehavior.defaultValue("EMPTY ARRAY"),
+                OnEmptyBehavior.defaultValue("[]"),
                 BehaviorKind.NONE);
 
         PreparedStatementSpec result = strategy.handle(jsonQuery, specFactory, new AstContext());
 
-        assertThat(result.sql())
-                .isEqualTo("JSON_QUERY(\"data\", ? RETURNING JSON WITH WRAPPER DEFAULT EMPTY ARRAY ON EMPTY)");
+        assertThat(result.sql()).isEqualTo("JSON_QUERY(\"data\", ? RETURNING JSON WITH WRAPPER DEFAULT '[]' ON EMPTY)");
         assertThat(result.parameters()).containsExactly("$.tags");
     }
 }
