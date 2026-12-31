@@ -16,7 +16,7 @@ YELLOW='\033[1;33m'
 GREEN='\033[0;32m'
 NC='\033[0m' # No Color
 
-RELEASE_NOTES_DIR="data/release-notes"
+RELEASE_NOTES_DIR="docs/release-notes"
 
 # Find all pom.xml files recursively
 find_pom_files() {

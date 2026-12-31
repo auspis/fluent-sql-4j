@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="data/wiki/logo.png" alt="Fluent SQL 4J" width="350">
+  <img src="docs/assets/logo.png" alt="Fluent SQL 4J" width="350">
 </p>
 
 A type-safe SQL builder for Java with multi-dialect support through a plugin system. Build SQL statements programmatically using a fluent DSL with compile-time validation.
@@ -74,7 +74,7 @@ PreparedStatement ps = dsl.select("*")
 
 **Note**: All builders use `.build(connection)` which automatically handles parameter binding, preventing SQL injection attacks. The `Connection` object must be managed by the caller (not closed automatically by the builder).
 
-For more examples, see the [DSL Usage Guide](data/wiki/DSL_USAGE_GUIDE.md).
+For more examples, see the [DSL Usage Guide](docs/DSL_USAGE_GUIDE.md).
 
 ## Project Structure
 
@@ -196,9 +196,9 @@ To run all tests including integration and E2E tests:
 
 ## Documentation
 
-- **[Migration Guide](data/wiki/MIGRATION_GUIDE.md)**: How to move from 1.4.4 to 2.0.0
-- **[DSL Usage Guide](data/wiki/DSL_USAGE_GUIDE.md)**: Comprehensive examples for all DSL operations (SELECT, INSERT, UPDATE, DELETE, MERGE, TRUNCATE, CREATE TABLE)
-- **[Developer Guide](data/wiki/DEVELOPER_GUIDE.md)**: Testing strategies, code coverage, formatting guidelines
-- **[Plugin Development Guide](data/wiki/PLUGIN_DEVELOPMENT.md)**: How to create custom dialect plugins
-- **[Build Hook Guide](data/wiki/BUILD_HOOK_GUIDE.md)**: How to enable build logging (property-based or programmatic), compose hook factories, and create custom BuildHook providers
+- **[Migration Guide](docs/MIGRATION_GUIDE.md)**: How to move from 1.4.4 to 2.0.0
+- **[DSL Usage Guide](docs/DSL_USAGE_GUIDE.md)**: Comprehensive examples for all DSL operations (SELECT, INSERT, UPDATE, DELETE, MERGE, TRUNCATE, CREATE TABLE)
+- **[Developer Guide](docs/DEVELOPER_GUIDE.md)**: Testing strategies, code coverage, formatting guidelines
+- **[Plugin Development Guide](docs/PLUGIN_DEVELOPMENT.md)**: How to create custom dialect plugins
+- **[Build Hook Guide](docs/BUILD_HOOK_GUIDE.md)**: How to enable build logging (property-based or programmatic), compose hook factories, and create custom BuildHook providers
 

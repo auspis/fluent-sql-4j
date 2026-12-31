@@ -285,7 +285,7 @@ JaCoCo is configured in the root `pom.xml` under the `<plugins>` section, ensuri
 
 To reduce conflicts, a hook is provided to automatically format code with Spotless on each commit.
 
-Every Maven build installs it, from `data/scripts/pre-commit`:
+Every Maven build installs it, from `scripts/pre-commit`:
 
 ```bash
 ./mvnw initialize
@@ -319,7 +319,7 @@ The project provides scripts to check for available updates to dependencies and 
 #### Dependencies
 
 ```bash
-data/scripts/dependency-updates-show.sh
+scripts/dependency-updates-show.sh
 ```
 
 This script displays available updates for all project dependencies.
@@ -327,7 +327,7 @@ This script displays available updates for all project dependencies.
 #### Plugins
 
 ```bash
-data/scripts/plugin-updates-show.sh
+scripts/plugin-updates-show.sh
 ```
 
 This script displays available updates for all Maven plugins.

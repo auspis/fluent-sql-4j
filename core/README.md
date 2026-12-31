@@ -406,10 +406,6 @@ PreparedStatement ps = dsl.mergeInto("products")
 - ✅ **Prepared Statements**: Full support for parameterized queries
 - ✅ **SQL:2008 Compliant**: Generates standard SQL MERGE statements
 
-### Technical Documentation
-
-For implementation details, architecture, and technical specifications, see [MERGE_IMPLEMENTATION.md](./MERGE_IMPLEMENTATION.md).
-
 ---
 
 ## Plugin Architecture
@@ -424,7 +420,7 @@ The SQL DSL uses a plugin system to support multiple database dialects. Each plu
 
 - **Standard SQL**: SQL:2008/2016 compliant (built-in)
 - **MySQL**: MySQL 8.0+ support (see [`plugins/mysql/`](../plugins/mysql/))
-- **Custom Dialects**: Create your own (see [Plugin Development Guide](../data/wiki/PLUGIN_DEVELOPMENT.md))
+- **Custom Dialects**: Create your own (see [Plugin Development Guide](../docs/PLUGIN_DEVELOPMENT.md))
 
 ### Creating Custom Plugins
 
@@ -436,14 +432,13 @@ To add support for a new database dialect:
 
 For complete examples and step-by-step instructions, see:
 
-- **[Plugin Development Guide](../data/wiki/PLUGIN_DEVELOPMENT.md)**: Comprehensive guide with PostgreSQL example
+- **[Plugin Development Guide](../docs/PLUGIN_DEVELOPMENT.md)**: Comprehensive guide with PostgreSQL example
 - **[MySQL Plugin](../plugins/mysql/)**: Reference implementation
 
 ---
 
 ## Additional Resources
 
-- **[DSL Usage Guide](../data/wiki/DSL_USAGE_GUIDE.md)**: Complete DSL reference with examples
-- **[Developer Guide](../data/wiki/DEVELOPER_GUIDE.md)**: Testing, coverage, and formatting
-- **[MERGE Implementation](./MERGE_IMPLEMENTATION.md)**: Technical details for MERGE statement
+- **[DSL Usage Guide](../docs/DSL_USAGE_GUIDE.md)**: Complete DSL reference with examples
+- **[Developer Guide](../docs/DEVELOPER_GUIDE.md)**: Testing, coverage, and formatting
 

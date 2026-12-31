@@ -702,7 +702,7 @@ String result = strategy.render(call, renderer, ctx);
 
 See the MySQL plugin implementation as a reference:
 
-- [`mysql/`](../../plugins/mysql/) - Complete working example
+- [`mysql/`](../plugins/mysql/) - Complete working example
 - Provider: `MysqlDialectPluginProvider`
 - DSL extension: `MysqlDSL` with `GROUP_CONCAT` support
 - Custom rendering: `MysqlCustomFunctionCallRenderStrategy`
@@ -712,5 +712,5 @@ See the MySQL plugin implementation as a reference:
 
 - [DSL Usage Guide](DSL_USAGE_GUIDE.md) - Examples of using the fluent-sql-4j DSL
 - [Developer Guide](DEVELOPER_GUIDE.md) - Testing and development workflow
-- [core README](../../core/README.md) - Core architecture and AST
+- [core README](../core/README.md) - Core architecture and AST
 

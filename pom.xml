@@ -339,7 +339,7 @@
               <executable>sh</executable>
               <workingDirectory>${project.basedir}</workingDirectory>
               <arguments>
-                <argument>data/scripts/install-git-hooks.sh</argument>
+                <argument>scripts/install-git-hooks.sh</argument>
               </arguments>
             </configuration>
           </execution>

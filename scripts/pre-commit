@@ -2,7 +2,7 @@
 
 # Formats the staged Java sources, pom.xml and Markdown files with Spotless before each commit, then stages the
 # result. Only the staged files are formatted: untracked notes and unstaged work are never touched.
-# Every Maven build installs this hook, through data/scripts/install-git-hooks.sh.
+# Every Maven build installs this hook, through scripts/install-git-hooks.sh.
 
 set -euo pipefail
 

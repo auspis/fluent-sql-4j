@@ -30,7 +30,7 @@ published artifacts. Do not create other test modules. To add a module, create i
 register it under `<modules>` in the root `pom.xml`. A new published module is also listed in `bom/pom.xml` and in
 `ModuleNamesTest`, with the `Automatic-Module-Name` of its `pom.xml`.
 
-More documentation is in `data/wiki/` and `core/data/`.
+More documentation is in `docs/`.
 
 ## Build and test
 
@@ -53,7 +53,7 @@ Integration and E2E tests use Testcontainers, which is slow: run only the ones y
 
 Run `./mvnw spotless:apply` before every commit: CI runs `spotless:check` and fails on any difference.
 Spotless formats Java and Markdown and sorts POMs. The build installs a git hook
-(`data/scripts/pre-commit`) that formats the staged files.
+(`scripts/pre-commit`) that formats the staged files.
 
 ## Java code
 
@@ -113,9 +113,9 @@ void build() throws SQLException {
 
 ## Release
 
-- `data/scripts/publish-new-version.sh` sets the version in every POM, writes the release notes in
-  `data/release-notes/`, then commits, tags and pushes, asking for confirmation.
+- `scripts/publish-new-version.sh` sets the version in every POM, writes the release notes in
+  `docs/release-notes/`, then commits, tags and pushes, asking for confirmation.
 - Pushing a `vX.Y.Z` tag starts `.github/workflows/release.yml`, which checks the tag against the POM version,
   runs the tests and uploads the artifacts to Maven Central, where they are published by hand. See
-  `data/wiki/PUBLISH_TO_MAVEN_CENTRAL.md`.
+  `docs/PUBLISH_TO_MAVEN_CENTRAL.md`.
 

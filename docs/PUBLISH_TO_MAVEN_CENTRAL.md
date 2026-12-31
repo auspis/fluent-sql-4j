@@ -17,8 +17,8 @@ namespace: replace the old secrets before tagging 2.0.0.
 
 - `CENTRAL_TOKEN_USERNAME` - User token username from step 1
 - `CENTRAL_TOKEN_PASSWORD` - User token password from step 1
-- `GPG_PRIVATE_KEY` (ASCII-armored) (use `data/scripts/generate-gpg-secrets.sh`)
-- `GPG_PASSPHRASE` (if applicable) (see `data/scripts/generate-gpg-secrets.sh`)
+- `GPG_PRIVATE_KEY` (ASCII-armored) (use `scripts/generate-gpg-secrets.sh`)
+- `GPG_PASSPHRASE` (if applicable) (see `scripts/generate-gpg-secrets.sh`)
 
 ## Release Workflow
 

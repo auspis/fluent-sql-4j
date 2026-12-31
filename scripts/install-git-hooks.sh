@@ -8,11 +8,11 @@ set -eu
 
 hooks=$(git rev-parse --git-path hooks 2>/dev/null) || exit 0
 if [ -n "$(git config core.hooksPath || true)" ]; then
-  echo "core.hooksPath is set: copy data/scripts/pre-commit to $hooks to format commits" >&2
+  echo "core.hooksPath is set: copy scripts/pre-commit to $hooks to format commits" >&2
   exit 0
 fi
 mkdir -p "$hooks"
-if ! cmp -s data/scripts/pre-commit "$hooks/pre-commit"; then
-  cp data/scripts/pre-commit "$hooks/pre-commit"
+if ! cmp -s scripts/pre-commit "$hooks/pre-commit"; then
+  cp scripts/pre-commit "$hooks/pre-commit"
   chmod +x "$hooks/pre-commit"
 fi
