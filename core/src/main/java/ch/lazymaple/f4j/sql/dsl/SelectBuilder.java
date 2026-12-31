@@ -50,6 +50,7 @@ public class SelectBuilder implements SupportsWhere<SelectBuilder>, StatementBui
         // The alias stands for the table, so that the columns of the other clauses can refer to the subquery
         baseTable = new TableIdentifier(alias);
         statementBuilder = statementBuilder.from(From.of(currentFromSource));
+        updateSelectClauseWithTable(baseTable);
     }
 
     private SelectBuilder(PreparedStatementSpecFactory specFactory, Select select) {

@@ -115,6 +115,9 @@ A join is added by `on(...)` to the query as it is at that moment, so a join or 
 and the like is no longer lost. Calling `on(...)` twice on the same join now adds it twice, where the second call used to
 replace the first.
 
+The columns selected from a subquery are now qualified with its alias, as those selected from a table already were:
+`dsl.select("id").from(subquery, "u")` renders `SELECT "u"."id"` where it used to render `SELECT "id"`.
+
 A query built up in steps is declared as a `SelectBuilder`, not with `var`: `from(table)` returns a
 `TableSelectBuilder`, which the later steps cannot be assigned to. For the same reason, a subclass of
 `SelectProjectionBuilder` that overrides `from(String)` returns `TableSelectBuilder`.

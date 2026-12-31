@@ -1,9 +1,12 @@
 package ch.lazymaple.f4j.sql.dsl;
 
+import static ch.lazymaple.f4j.sql.testsupport.SqlAssert.assertThatSql;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ch.lazymaple.f4j.sql.plugin.StandardSqlUtil;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
+import ch.lazymaple.f4j.sql.testsupport.SqlCaptureHelper;
+import java.sql.SQLException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullSource;
@@ -12,6 +15,17 @@ import org.junit.jupiter.params.provider.ValueSource;
 class FromBuilderTest {
 
     private final PreparedStatementSpecFactory specFactory = StandardSqlUtil.preparedStatementSpecFactory();
+
+    @Test
+    void from_shouldQualifyColumnsWithSubqueryAlias() throws SQLException {
+        final SqlCaptureHelper sqlCaptureHelper = new SqlCaptureHelper();
+        final SelectBuilder subquery = new FromBuilder(specFactory, "id").from("users");
+
+        new FromBuilder(specFactory, "id").from(subquery, "u").build(sqlCaptureHelper.getConnection());
+
+        assertThatSql(sqlCaptureHelper)
+                .isEqualTo("SELECT \"u\".\"id\" FROM (SELECT \"users\".\"id\" FROM \"users\") AS \"u\"");
+    }
 
     @ParameterizedTest
     @NullSource
