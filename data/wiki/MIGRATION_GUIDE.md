@@ -22,6 +22,9 @@ The groupId goes from `io.github.auspis.fluentsql4j` to `ch.lazymaple.f4j`.
 </dependency>
 ```
 
+The PostgreSQL plugin no longer brings in the JDBC driver and Testcontainers: declare `org.postgresql:postgresql`
+yourself, as for MySQL, unless you already do.
+
 A new BOM, `fluent-sql-4j-bom`, keeps the library and the plugins on the same version: import it and declare the
 dependencies without a `<version>`.
 
