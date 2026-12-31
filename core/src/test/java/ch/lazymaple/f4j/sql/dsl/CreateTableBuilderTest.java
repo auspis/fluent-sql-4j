@@ -288,17 +288,22 @@ class CreateTableBuilderTest {
     }
 
     @Test
-    void defaultConstraint() throws SQLException {
+    void defaultValue() throws SQLException {
         new CreateTableBuilder(specFactory, "Settings")
-                .column("id")
-                .integer()
-                .notNull()
                 .column("enabled")
                 .bool()
                 .defaultValue(Literal.of(true))
+                .notNull()
+                .column("theme")
+                .varchar(20)
+                .defaultValue(Literal.of("dark"))
                 .build(sqlCaptureHelper.getConnection());
 
-        assertThatSql(sqlCaptureHelper).contains("DEFAULT true");
+        assertThatSql(sqlCaptureHelper).isEqualTo("""
+                    CREATE TABLE "Settings" (\
+                    "enabled" BOOLEAN NOT NULL DEFAULT true, \
+                    "theme" VARCHAR(20) DEFAULT 'dark'\
+                    )""");
     }
 
     @Test

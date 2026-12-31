@@ -5,6 +5,7 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 
 import ch.lazymaple.f4j.sql.ast.ddl.ColumnDefinition;
+import ch.lazymaple.f4j.sql.ast.ddl.ConstraintDefinition.DefaultConstraintDefinition;
 import ch.lazymaple.f4j.sql.ast.ddl.ConstraintDefinition.NotNullConstraintDefinition;
 import ch.lazymaple.f4j.sql.ast.ddl.DataType;
 import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
@@ -54,6 +55,15 @@ public class ColumnBuilder {
         return this;
     }
 
+    /** The value of the column in the rows that do not give one: {@code defaultValue(Literal.of(0))}. */
+    public ColumnBuilder defaultValue(ScalarExpression value) {
+        if (value == null) {
+            throw new IllegalArgumentException("Default value cannot be null in defaultValue()");
+        }
+        columnBuilder.defaultConstraint(new DefaultConstraintDefinition(value));
+        return this;
+    }
+
     public ColumnBuilder column(String nextColumnName) {
         buildAndAdd();
         return new ColumnBuilder(tableBuilder, nextColumnName);
@@ -82,11 +92,6 @@ public class ColumnBuilder {
     public CreateTableBuilder check(Predicate expr) {
         buildAndAdd();
         return tableBuilder.check(expr);
-    }
-
-    public CreateTableBuilder defaultValue(ScalarExpression value) {
-        buildAndAdd();
-        return tableBuilder.defaultConstraint(value);
     }
 
     public PreparedStatement build(Connection connection) throws SQLException {

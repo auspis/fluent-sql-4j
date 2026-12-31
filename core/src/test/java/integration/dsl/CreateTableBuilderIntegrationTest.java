@@ -13,8 +13,10 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.dsl.DSL;
 import ch.lazymaple.f4j.sql.plugin.StandardSqlUtil;
+import ch.lazymaple.f4j.sql.testsupport.ResultSetUtil;
 import ch.lazymaple.f4j.sql.testsupport.TestDatabaseUtil;
 import ch.lazymaple.f4j.sql.testsupport.annotation.IntegrationTest;
 
@@ -192,6 +194,25 @@ class CreateTableBuilderIntegrationTest {
                 assertThat(rs.getString("name")).isEqualTo("Test");
             }
         }
+    }
+
+    @Test
+    void defaultValue() throws SQLException {
+        dsl.createTable("settings")
+                .column("id")
+                .integer()
+                .column("theme")
+                .varchar(20)
+                .defaultValue(Literal.of("dark"))
+                .notNull()
+                .build(connection)
+                .execute();
+
+        dsl.insertInto("settings").set("id", 1).build(connection).execute();
+
+        assertThat(ResultSetUtil.list(
+                        dsl.select("theme").from("settings").build(connection), r -> r.getString("theme")))
+                .containsExactly("dark");
     }
 
     private boolean tableExists(String tableName) throws SQLException {

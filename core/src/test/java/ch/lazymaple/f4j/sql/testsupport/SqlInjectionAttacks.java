@@ -438,11 +438,11 @@ public abstract class SqlInjectionAttacks {
     }
 
     private PreparedStatement createTargetWithDefault(Connection c, Object value) throws SQLException {
-        return createTarget(
-                c,
-                ColumnDefinition.builder("id", DataType.varchar(100))
-                        .defaultConstraint(new DefaultConstraintDefinition(new Literal<>(value)))
-                        .build());
+        return dsl().createTable("target")
+                .column("id")
+                .varchar(100)
+                .defaultValue(new Literal<>(value))
+                .build(c);
     }
 
     private PreparedStatement createTargetWithCheck(Connection c, Predicate predicate) throws SQLException {

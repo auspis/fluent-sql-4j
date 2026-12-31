@@ -121,15 +121,13 @@ class CreateTableBuilderNegativeBranchesTest {
     }
 
     @Test
-    void defaultConstraintWithNullValueThrowsException() {
-        CreateTableBuilder builder = dsl.createTable("settings");
-        builder.column("enabled").bool().buildColumn();
+    void defaultValueWithNullThrowsException() {
+        final ColumnBuilder column =
+                dsl.createTable("settings").column("enabled").bool();
 
-        assertThatThrownBy(
-                        () -> builder.defaultConstraint(null) // null value → throw
-                        )
+        assertThatThrownBy(() -> column.defaultValue(null))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Default value expression cannot be null in defaultConstraint()");
+                .hasMessageContaining("Default value cannot be null in defaultValue()");
     }
 
     @Test

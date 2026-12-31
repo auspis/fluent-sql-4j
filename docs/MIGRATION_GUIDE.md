@@ -299,4 +299,7 @@ SQL, each as the dialect reads it.
 - A dialect plugin declares how its database reads a text with `stringQuoting(...)` of the builder of
   `AstToPreparedStatementSpecVisitor`. A plugin that does not is refused the texts with
   a backslash.
+- `defaultValue(...)` writes the default in its column, where it used to produce an invalid statement. It returns the
+  `ColumnBuilder`, so what describes the column can follow it: `.integer().defaultValue(Literal.of(0)).notNull()`.
+  `CreateTableBuilder.defaultConstraint(...)`, which had no column to write it in, is gone.
 

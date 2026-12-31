@@ -15,7 +15,6 @@ import ch.lazymaple.f4j.sql.ast.ddl.DataType;
 import ch.lazymaple.f4j.sql.ast.ddl.IndexDefinition;
 import ch.lazymaple.f4j.sql.ast.ddl.ReferencesItem;
 import ch.lazymaple.f4j.sql.ast.ddl.TableDefinition;
-import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
 import ch.lazymaple.f4j.sql.ast.predicate.Predicate;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
@@ -181,21 +180,6 @@ public class CreateTableBuilder {
             throw new IllegalArgumentException("Predicate cannot be null in check()");
         }
         definitionBuilder = definitionBuilder.constraint(new ConstraintDefinition.CheckConstraintDefinition(expr));
-        return this;
-    }
-
-    /**
-     * Adds a DEFAULT constraint with the specified scalar expression value.
-     *
-     * @param value the default value expression (cannot be null)
-     * @return this builder instance
-     * @throws IllegalArgumentException if value is null
-     */
-    public CreateTableBuilder defaultConstraint(ScalarExpression value) {
-        if (value == null) {
-            throw new IllegalArgumentException("Default value expression cannot be null in defaultConstraint()");
-        }
-        definitionBuilder = definitionBuilder.constraint(new ConstraintDefinition.DefaultConstraintDefinition(value));
         return this;
     }
 
