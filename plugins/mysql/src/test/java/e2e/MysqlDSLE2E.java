@@ -68,6 +68,8 @@ class MysqlDSLE2E {
         TestDatabaseUtil.MySQL.createUsersTable(connection);
         TestDatabaseUtil.MySQL.dropOrdersTable(connection);
         TestDatabaseUtil.MySQL.createOrdersTable(connection);
+        TestDatabaseUtil.MySQL.createUsersUpdatesTable(connection);
+        TestDatabaseUtil.MySQL.insertSampleUsersUpdates(connection);
 
         nameMapper = r -> r.getString("name");
     }
@@ -149,8 +151,6 @@ class MysqlDSLE2E {
 
     @Test
     void mergeStatementWithRealDatabase() throws SQLException {
-        TestDatabaseUtil.MySQL.createUsersUpdatesTable(connection);
-        TestDatabaseUtil.MySQL.insertSampleUsersUpdates(connection);
         // Build and execute MERGE statement using DSL
         try (var ps = dsl.mergeInto("users")
                 .as("tgt")
@@ -210,6 +210,32 @@ class MysqlDSLE2E {
             assertThat(rs.next()).isTrue();
             assertThat(rs.getInt("cnt")).isEqualTo(11);
         }
+    }
+
+    @Test
+    void mergeInsertsOnlyTheRowsThatDoNotMatch() throws SQLException {
+        try (PreparedStatement ps = dsl.mergeInto("users")
+                .as("tgt")
+                .using("users_updates", "src")
+                .on("tgt", "name", "src", "name")
+                .whenNotMatched()
+                .set("id", ColumnReference.of("src", "id"))
+                .set("name", ColumnReference.of("src", "name"))
+                .set("email", ColumnReference.of("src", "email"))
+                .build(connection)) {
+            ps.executeUpdate();
+        }
+
+        final PreparedStatement users = dsl.select("email")
+                .from("users")
+                .where()
+                .column("name")
+                .in("John Doe", "New User")
+                .orderBy()
+                .asc("id")
+                .build(connection);
+        assertThat(ResultSetUtil.list(users, r -> r.getString("email")))
+                .containsExactly("john@example.com", "newuser@example.com");
     }
 
     @Test

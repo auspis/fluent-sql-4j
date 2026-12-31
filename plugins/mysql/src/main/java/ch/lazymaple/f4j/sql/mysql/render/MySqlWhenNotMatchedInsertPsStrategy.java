@@ -44,7 +44,7 @@ public class MySqlWhenNotMatchedInsertPsStrategy implements WhenNotMatchedInsert
                 .build();
     }
 
-    private List<? extends Expression> selectExpressions(WhenNotMatchedInsert item) {
+    static List<? extends Expression> selectExpressions(WhenNotMatchedInsert item) {
         // without values, the columns are read from the source, whose default alias is src
         return item.insertData() instanceof InsertData.InsertValues(List<Expression> valueExpressions)
                 ? valueExpressions

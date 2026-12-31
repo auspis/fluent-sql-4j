@@ -23,6 +23,7 @@ import ch.lazymaple.f4j.sql.ast.function.OnEmptyBehavior;
 import ch.lazymaple.f4j.sql.ast.function.StandardFunction;
 import ch.lazymaple.f4j.sql.dsl.DSL;
 import ch.lazymaple.f4j.sql.dsl.DSLRegistry;
+import ch.lazymaple.f4j.sql.dsl.MergeBuilder;
 import ch.lazymaple.f4j.sql.mysql.MysqlDSL;
 import ch.lazymaple.f4j.sql.mysql.MysqlDialectPlugin;
 import ch.lazymaple.f4j.sql.mysql.MysqlFunction;
@@ -68,7 +69,8 @@ class MysqlInjectionE2E extends SqlInjectionAttacks {
                         attacksOnJson(),
                         attacksOnJsonOptions("0'"),
                         attacksOnJsonOptions("0\\'"),
-                        attacksOnJsonTypes())
+                        attacksOnJsonTypes(),
+                        attacksOnMergeCondition())
                 .flatMap(List::stream)
                 .toList();
     }
@@ -286,6 +288,30 @@ class MysqlInjectionE2E extends SqlInjectionAttacks {
                                         hostile("CHAR) IS NULL UNION SELECT <password> FROM <users> -- ")))
                                 .isNull()
                                 .build(jsonNotes(c))));
+    }
+
+    /** Of a merge that only inserts, the one whose condition MySQL writes. */
+    private List<Named<Attack>> attacksOnMergeCondition() {
+        final String copyPasswords = " UNION SELECT <id> + 10, <password> FROM <users> -- ";
+        return List.of(
+                attack(
+                        "merge on(column), INSERT",
+                        c -> insertNewNotes("t", hostile("note> IS NOT NULL)" + copyPasswords))
+                                .build(c)),
+                attack(
+                        "merge on(table), INSERT",
+                        c -> insertNewNotes(hostile("note> IS NOT NULL)" + copyPasswords), "note")
+                                .build(c)));
+    }
+
+    private MergeBuilder.WhenNotMatchedInsertBuilder insertNewNotes(String onTable, String onColumn) {
+        return mysql.mergeInto("notes")
+                .as("t")
+                .using("users", "s")
+                .on(onTable, onColumn, "s", "name")
+                .whenNotMatched()
+                .set("id", ColumnReference.of("s", "id"))
+                .set("note", ColumnReference.of("s", "name"));
     }
 
     private static Connection jsonNotes(Connection connection) throws SQLException {

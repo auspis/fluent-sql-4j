@@ -852,7 +852,7 @@ public abstract class SqlInjectionAttacks {
         return dsl().mergeInto(hostile(table))
                 .as(hostile(alias))
                 .using(hostile(source), sourceReference)
-                .on("t", hostile(onColumn), "s", "id")
+                .on("t", hostile(onColumn), sourceReference, "id")
                 .whenMatched()
                 .set(hostile(updatedColumn), ColumnReference.of(sourceReference, "name"))
                 .whenNotMatched()

@@ -58,6 +58,37 @@ FROM `products`
 The type has to be one that MySQL takes there: `DataType.of(StandardDataType.CHAR)` and
 `DataType.of(MysqlDataType.SIGNED)`, not `DataType.varchar(50)` and `DataType.integer()`.
 
+### MERGE
+
+MySQL has no `MERGE`: `mergeInto` writes an `INSERT ... SELECT`.
+
+```java
+PreparedStatement ps = mysql.mergeInto("users")
+    .as("tgt")
+    .using("users_updates", "src")
+    .on("tgt", "id", "src", "id")
+    .whenMatched()
+        .set("name", ColumnReference.of("src", "name"))
+    .whenNotMatched()
+        .set("id", ColumnReference.of("src", "id"))
+        .set("name", ColumnReference.of("src", "name"))
+    .build(connection);
+```
+
+**Generated SQL:**
+
+```sql
+INSERT INTO `users` (`id`, `name`)
+SELECT `src`.`id`, `src`.`name` FROM `users_updates` AS `src`
+ON DUPLICATE KEY UPDATE `name` = VALUES(`name`)
+```
+
+- With `whenMatched()`, MySQL finds the rows that match on the primary key and on the unique keys of the table, not on
+  the condition. So `on(...)` has to name columns that are a key, and compare them with the values that
+  `whenNotMatched()` inserts in them. The library refuses any other comparison with an `IllegalArgumentException`, but
+  it cannot know which columns are a key: that is up to you.
+- With `whenNotMatched()` alone, any condition works: the rows that match are left out with `WHERE NOT EXISTS`.
+
 ### GROUP_CONCAT
 
 MySQL's `GROUP_CONCAT` function aggregates strings with custom separators and ordering.

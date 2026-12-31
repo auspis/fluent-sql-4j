@@ -306,3 +306,14 @@ SQL, each as the dialect reads it.
   `errorOnError()`. With one of them it writes `JSON_VALUE`, which needs MySQL 8.0.21 and takes the types of MySQL:
   `DataType.of(MysqlDataType.SIGNED)`, not `DataType.integer()`. `jsonQuery(...)` still ignores its options there.
 
+## 10. MERGE on MySQL
+
+MySQL has no `MERGE`, so `mergeInto(...)` writes an `INSERT`, which used to ignore the condition of `on(...)`.
+
+- A merge with `whenNotMatched()` alone now leaves out the rows that match, with `WHERE NOT EXISTS`. It used to insert
+  every row of the source.
+- A merge with `whenMatched()` still becomes `ON DUPLICATE KEY UPDATE`, where MySQL matches the rows on the keys of the
+  table. Its condition has to compare columns with the values that `whenNotMatched()` inserts in them, such as
+  `.on("tgt", "id", "src", "id")` with `.set("id", ColumnReference.of("src", "id"))`. Any other condition is refused with
+  an `IllegalArgumentException`, where it used to update the wrong rows.
+
