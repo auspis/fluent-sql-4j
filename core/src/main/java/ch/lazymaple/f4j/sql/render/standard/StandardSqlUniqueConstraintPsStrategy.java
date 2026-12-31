@@ -18,7 +18,7 @@ public class StandardSqlUniqueConstraintPsStrategy implements UniqueConstraintPs
         // Unique constraints are static DDL elements without parameters
         // Inline rendering logic from StandardSqlUniqueConstraintRenderStrategy
         String columns = constraint.columns().stream()
-                .map(c -> astToPsSpecVisitor.getEscapeStrategy().apply(c))
+                .map(c -> astToPsSpecVisitor.getIdentifierQuoting().quote(c))
                 .collect(java.util.stream.Collectors.joining(", "));
         String sql = String.format("UNIQUE (%s)", columns);
         return new PreparedStatementSpec(sql, List.of());

@@ -22,7 +22,7 @@ import ch.lazymaple.f4j.sql.testsupport.annotation.E2ETest;
 class TestDatabaseUtilPostgresE2ETest {
 
     @Container
-    private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:15");
+    private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:19-alpine");
 
     private Connection connection;
 

@@ -20,6 +20,7 @@ import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.ast.predicate.Comparison;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
+import ch.lazymaple.f4j.sql.render.IdentifierQuoting;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 
 class MySqlMergeStatementPsStrategyTest {
@@ -47,7 +48,7 @@ class MySqlMergeStatementPsStrategyTest {
 
         // TODO: use TestDialectPreparedStatementSpecFactoryFactory
         AstToPreparedStatementSpecVisitor specFactory = AstToPreparedStatementSpecVisitor.builder()
-                .escapeStrategy(new MysqlEscapeStrategy())
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .build();
         MySqlMergeStatementPsStrategy strategy = new MySqlMergeStatementPsStrategy();
         PreparedStatementSpec result = strategy.handle(stmt, specFactory, new AstContext());
@@ -72,7 +73,7 @@ class MySqlMergeStatementPsStrategyTest {
                 .build();
 
         AstToPreparedStatementSpecVisitor specFactory = AstToPreparedStatementSpecVisitor.builder()
-                .escapeStrategy(new MysqlEscapeStrategy())
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .build();
         MySqlMergeStatementPsStrategy strategy = new MySqlMergeStatementPsStrategy();
         PreparedStatementSpec result = strategy.handle(stmt, specFactory, new AstContext());
@@ -99,7 +100,7 @@ class MySqlMergeStatementPsStrategyTest {
                 .build();
 
         AstToPreparedStatementSpecVisitor specFactory = AstToPreparedStatementSpecVisitor.builder()
-                .escapeStrategy(new MysqlEscapeStrategy())
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .build();
         MySqlMergeStatementPsStrategy strategy = new MySqlMergeStatementPsStrategy();
         PreparedStatementSpec result = strategy.handle(stmt, specFactory, new AstContext());
@@ -123,7 +124,7 @@ class MySqlMergeStatementPsStrategyTest {
                 .build();
 
         AstToPreparedStatementSpecVisitor specFactory = AstToPreparedStatementSpecVisitor.builder()
-                .escapeStrategy(new MysqlEscapeStrategy())
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .build();
         MySqlMergeStatementPsStrategy strategy = new MySqlMergeStatementPsStrategy();
         assertThatThrownBy(() -> strategy.handle(stmt, specFactory, new AstContext()))
@@ -145,7 +146,7 @@ class MySqlMergeStatementPsStrategyTest {
                 .build();
 
         AstToPreparedStatementSpecVisitor specFactory = AstToPreparedStatementSpecVisitor.builder()
-                .escapeStrategy(new MysqlEscapeStrategy())
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .build();
         MySqlMergeStatementPsStrategy strategy = new MySqlMergeStatementPsStrategy();
         AstContext ctx = new AstContext();

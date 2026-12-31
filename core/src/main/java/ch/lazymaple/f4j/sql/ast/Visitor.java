@@ -91,11 +91,11 @@ import ch.lazymaple.f4j.sql.ast.query.Select;
 import ch.lazymaple.f4j.sql.ast.query.SelectStatement;
 import ch.lazymaple.f4j.sql.ast.query.Sorting;
 import ch.lazymaple.f4j.sql.ast.query.Where;
-import ch.lazymaple.f4j.sql.render.strategy.EscapeStrategy;
+import ch.lazymaple.f4j.sql.render.IdentifierQuoting;
 
 public interface Visitor<T> {
 
-    EscapeStrategy getEscapeStrategy();
+    IdentifierQuoting getIdentifierQuoting();
     // statements
     T visit(SelectStatement clause, AstContext ctx);
 

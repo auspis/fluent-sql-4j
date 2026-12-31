@@ -28,7 +28,8 @@ class SelectBuilderPreparedStatementTest {
 
     @Test
     void buildRequiresConnection() {
-        SelectBuilder builder = new FromBuilder(specFactory, "*")
+        SelectBuilder builder = new DSL(specFactory)
+                .selectAll()
                 .from("users")
                 .where()
                 .column("age")

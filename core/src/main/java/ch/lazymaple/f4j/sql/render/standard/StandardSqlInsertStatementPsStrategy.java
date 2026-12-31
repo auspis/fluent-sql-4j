@@ -13,8 +13,8 @@ import ch.lazymaple.f4j.sql.ast.dml.InsertData.InsertValues;
 import ch.lazymaple.f4j.sql.ast.dml.InsertStatement;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
+import ch.lazymaple.f4j.sql.render.IdentifierQuoting;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
-import ch.lazymaple.f4j.sql.render.strategy.EscapeStrategy;
 import ch.lazymaple.f4j.sql.render.strategy.InsertStatementPsStrategy;
 
 public class StandardSqlInsertStatementPsStrategy implements InsertStatementPsStrategy {
@@ -23,21 +23,21 @@ public class StandardSqlInsertStatementPsStrategy implements InsertStatementPsSt
         // TableIdentifier name
         TableIdentifier table = (TableIdentifier) stmt.table();
         String tableName = table.name();
-        EscapeStrategy escape = renderer.getEscapeStrategy();
+        IdentifierQuoting identifierQuoting = renderer.getIdentifierQuoting();
 
         InsertData data = stmt.data();
 
         if (data instanceof DefaultValues defaultValues) {
             // Handle DEFAULT VALUES case
             PreparedStatementSpec dataResult = defaultValues.accept(renderer, ctx);
-            String sql = "INSERT INTO " + escape.apply(tableName) + " " + dataResult.sql();
+            String sql = "INSERT INTO " + identifierQuoting.quote(tableName) + " " + dataResult.sql();
             return new PreparedStatementSpec(sql, dataResult.parameters());
         } else if (data instanceof InsertValues values) {
             // Handle explicit values case
             // Column names
             List<String> columns = stmt.columns().stream()
                     .map(ColumnReference::column)
-                    .map(escape::apply)
+                    .map(identifierQuoting::quote)
                     .collect(Collectors.toList());
             String columnList = String.join(", ", columns);
 
@@ -54,8 +54,8 @@ public class StandardSqlInsertStatementPsStrategy implements InsertStatementPsSt
                     })
                     .collect(Collectors.joining(", "));
 
-            String sql =
-                    "INSERT INTO " + escape.apply(tableName) + " (" + columnList + ") VALUES (" + placeholders + ")";
+            String sql = "INSERT INTO " + identifierQuoting.quote(tableName) + " (" + columnList + ") VALUES ("
+                    + placeholders + ")";
             return new PreparedStatementSpec(sql, params);
         } else {
             throw new UnsupportedOperationException("Unsupported InsertData type: " + data.getClass());

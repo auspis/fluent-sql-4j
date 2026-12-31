@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.dml.MergeAction.WhenMatchedDelete;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
+import ch.lazymaple.f4j.sql.render.IdentifierQuoting;
 
 class MySqlWhenMatchedDeletePsStrategyTest {
 
@@ -15,7 +16,7 @@ class MySqlWhenMatchedDeletePsStrategyTest {
         WhenMatchedDelete item = new WhenMatchedDelete(null);
 
         AstToPreparedStatementSpecVisitor visitor = AstToPreparedStatementSpecVisitor.builder()
-                .escapeStrategy(new MysqlEscapeStrategy())
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .build();
         MySqlWhenMatchedDeletePsStrategy strategy = new MySqlWhenMatchedDeletePsStrategy();
 

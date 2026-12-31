@@ -9,10 +9,6 @@ public record ColumnReference(String table, String column) implements ScalarExpr
         return new ColumnReference(table, name);
     }
 
-    public static ColumnReference star() {
-        return new ColumnReference("", "*");
-    }
-
     @Override
     public <T> T accept(Visitor<T> visitor, AstContext ctx) {
         return visitor.visit(this, ctx);

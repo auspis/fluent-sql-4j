@@ -61,8 +61,8 @@ public class MySqlMergeStatementPsStrategy implements MergeStatementPsStrategy {
             StringBuilder sql, MergeStatement stmt, AstToPreparedStatementSpecVisitor astToPsSpecVisitor) {
         sql.append("INSERT INTO ")
                 .append(astToPsSpecVisitor
-                        .getEscapeStrategy()
-                        .apply(stmt.targetTable().name()));
+                        .getIdentifierQuoting()
+                        .quote(stmt.targetTable().name()));
     }
 
     private void buildSelectAndFromClauses(

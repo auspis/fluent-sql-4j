@@ -14,10 +14,10 @@ public class StandardSqlTablePsStrategy implements TablePsStrategy {
     public PreparedStatementSpec handle(
             TableIdentifier table, Visitor<PreparedStatementSpec> renderer, AstContext ctx) {
         AstToPreparedStatementSpecVisitor astToPsSpecVisitor = (AstToPreparedStatementSpecVisitor) renderer;
-        String sql = astToPsSpecVisitor.getEscapeStrategy().apply(table.name());
+        String sql = astToPsSpecVisitor.getIdentifierQuoting().quote(table.name());
         String alias = table.alias() != null ? table.alias().name() : null;
         if (alias != null && !alias.isBlank()) {
-            sql += " AS " + astToPsSpecVisitor.getEscapeStrategy().apply(alias);
+            sql += " AS " + astToPsSpecVisitor.getIdentifierQuoting().quote(alias);
         }
         return new PreparedStatementSpec(sql, List.of());
     }

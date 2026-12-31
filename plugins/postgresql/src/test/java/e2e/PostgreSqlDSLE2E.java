@@ -43,7 +43,7 @@ class PostgreSqlDSLE2E {
 
     @Container
     @SuppressWarnings("resource")
-    private static final PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:15-alpine")
+    private static final PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:19-alpine")
             .withDatabaseName("testdb")
             .withUsername("test")
             .withPassword("test");

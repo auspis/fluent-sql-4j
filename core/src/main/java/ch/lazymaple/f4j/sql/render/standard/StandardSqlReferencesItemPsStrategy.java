@@ -6,8 +6,8 @@ import java.util.stream.Collectors;
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.ddl.ReferencesItem;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
+import ch.lazymaple.f4j.sql.render.IdentifierQuoting;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
-import ch.lazymaple.f4j.sql.render.strategy.EscapeStrategy;
 import ch.lazymaple.f4j.sql.render.strategy.ReferencesItemPsStrategy;
 
 public class StandardSqlReferencesItemPsStrategy implements ReferencesItemPsStrategy {
@@ -15,12 +15,12 @@ public class StandardSqlReferencesItemPsStrategy implements ReferencesItemPsStra
     @Override
     public PreparedStatementSpec handle(
             ReferencesItem item, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
-        EscapeStrategy escapeStrategy = astToPsSpecVisitor.getEscapeStrategy();
+        IdentifierQuoting identifierQuoting = astToPsSpecVisitor.getIdentifierQuoting();
 
         String sql = String.format(
                 "REFERENCES %s (%s)",
-                escapeStrategy.apply(item.table()),
-                item.columns().stream().map(escapeStrategy::apply).collect(Collectors.joining(", ")));
+                identifierQuoting.quote(item.table()),
+                item.columns().stream().map(identifierQuoting::quote).collect(Collectors.joining(", ")));
 
         return new PreparedStatementSpec(sql, Collections.emptyList());
     }

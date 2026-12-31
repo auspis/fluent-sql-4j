@@ -16,7 +16,7 @@ public class StandardSqlForeignKeyConstraintPsStrategy implements ForeignKeyCons
         // Foreign key constraints are static DDL elements without parameters
         // Inline rendering logic from StandardSqlForeignKeyConstraintRenderStrategy
         String columns = constraint.columns().stream()
-                .map(c -> astToPsSpecVisitor.getEscapeStrategy().apply(c))
+                .map(c -> astToPsSpecVisitor.getIdentifierQuoting().quote(c))
                 .collect(java.util.stream.Collectors.joining(", "));
         PreparedStatementSpec referencesDto = constraint.references().accept(astToPsSpecVisitor, ctx);
         String sql = String.format("FOREIGN KEY (%s) %s", columns, referencesDto.sql());

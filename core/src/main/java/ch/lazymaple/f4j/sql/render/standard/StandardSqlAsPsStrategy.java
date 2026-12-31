@@ -11,7 +11,7 @@ import ch.lazymaple.f4j.sql.render.strategy.AsPsStrategy;
 public class StandardSqlAsPsStrategy implements AsPsStrategy {
     @Override
     public PreparedStatementSpec handle(Alias as, Visitor<PreparedStatementSpec> renderer, AstContext ctx) {
-        String sql = renderer.getEscapeStrategy().apply(as.name());
+        String sql = renderer.getIdentifierQuoting().quote(as.name());
         return new PreparedStatementSpec(sql, List.of());
     }
 }

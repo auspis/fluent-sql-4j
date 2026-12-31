@@ -29,7 +29,7 @@ public class MySqlWhenNotMatchedInsertPsStrategy implements WhenNotMatchedInsert
         if (!item.columns().isEmpty()) {
             List<String> columns = new ArrayList<>();
             for (ColumnReference col : item.columns()) {
-                columns.add(visitor.getEscapeStrategy().apply(col.column()));
+                columns.add(visitor.getIdentifierQuoting().quote(col.column()));
             }
             sql.append("(").append(String.join(", ", columns)).append(")");
         }

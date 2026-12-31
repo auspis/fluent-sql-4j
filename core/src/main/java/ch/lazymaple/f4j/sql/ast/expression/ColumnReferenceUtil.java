@@ -62,16 +62,6 @@ public final class ColumnReferenceUtil {
     }
 
     /**
-     * Check if a ColumnReference is a wildcard (*).
-     *
-     * @param colRef the column reference to check
-     * @return true if the column is "*", false otherwise
-     */
-    public static boolean isWildcard(ColumnReference colRef) {
-        return "*".equals(colRef.column());
-    }
-
-    /**
      * Create a ColumnReference with a table reference from a table reference string and column name.
      *
      * <p>This is a null-safe wrapper around {@link ColumnReference#of(String, String)} that

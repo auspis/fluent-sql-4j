@@ -11,6 +11,7 @@ import ch.lazymaple.f4j.sql.ast.function.BehaviorKind;
 import ch.lazymaple.f4j.sql.ast.function.JsonValue;
 import ch.lazymaple.f4j.sql.ast.function.OnEmptyBehavior;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
+import ch.lazymaple.f4j.sql.render.IdentifierQuoting;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 
 class MysqlJsonValuePsStrategyTest {
@@ -18,7 +19,7 @@ class MysqlJsonValuePsStrategyTest {
     @Test
     void withBasicArguments() {
         AstToPreparedStatementSpecVisitor specFactory = AstToPreparedStatementSpecVisitor.builder()
-                .escapeStrategy(new MysqlEscapeStrategy())
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .build();
         MysqlJsonValuePsStrategy strategy = new MysqlJsonValuePsStrategy();
         JsonValue jsonValue = new JsonValue(ColumnReference.of("users", "address"), Literal.of("$.city"));
@@ -32,7 +33,7 @@ class MysqlJsonValuePsStrategyTest {
     @Test
     void withTableQualifiedColumn() {
         AstToPreparedStatementSpecVisitor specFactory = AstToPreparedStatementSpecVisitor.builder()
-                .escapeStrategy(new MysqlEscapeStrategy())
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .build();
         MysqlJsonValuePsStrategy strategy = new MysqlJsonValuePsStrategy();
         JsonValue jsonValue = new JsonValue(ColumnReference.of("products", "data"), Literal.of("$.price"));
@@ -48,7 +49,7 @@ class MysqlJsonValuePsStrategyTest {
     void withReturningTypeIsIgnored() {
         // MySQL does not support RETURNING - it should be ignored
         AstToPreparedStatementSpecVisitor specFactory = AstToPreparedStatementSpecVisitor.builder()
-                .escapeStrategy(new MysqlEscapeStrategy())
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .build();
         MysqlJsonValuePsStrategy strategy = new MysqlJsonValuePsStrategy();
         JsonValue jsonValue =
@@ -65,7 +66,7 @@ class MysqlJsonValuePsStrategyTest {
     void withOnEmptyAndOnErrorBehaviorsAreIgnored() {
         // MySQL does not support ON EMPTY or ON ERROR - they should be ignored
         AstToPreparedStatementSpecVisitor specFactory = AstToPreparedStatementSpecVisitor.builder()
-                .escapeStrategy(new MysqlEscapeStrategy())
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .build();
         MysqlJsonValuePsStrategy strategy = new MysqlJsonValuePsStrategy();
         JsonValue jsonValue = new JsonValue(
@@ -85,7 +86,7 @@ class MysqlJsonValuePsStrategyTest {
     @Test
     void withNestedJsonPath() {
         AstToPreparedStatementSpecVisitor specFactory = AstToPreparedStatementSpecVisitor.builder()
-                .escapeStrategy(new MysqlEscapeStrategy())
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .build();
         MysqlJsonValuePsStrategy strategy = new MysqlJsonValuePsStrategy();
         JsonValue jsonValue = new JsonValue(ColumnReference.of("orders", "metadata"), Literal.of("$.customer.name"));

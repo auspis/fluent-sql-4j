@@ -380,7 +380,8 @@ class WhereConditionBuilderTest {
 
     @Test
     void inOperatorWithStrings() throws SQLException {
-        new FromBuilder(specFactory, "*")
+        new DSL(specFactory)
+                .selectAll()
                 .from("users")
                 .where()
                 .column("status")
@@ -396,7 +397,8 @@ class WhereConditionBuilderTest {
 
     @Test
     void inOperatorWithNumbers() throws SQLException {
-        new FromBuilder(specFactory, "*")
+        new DSL(specFactory)
+                .selectAll()
                 .from("orders")
                 .where()
                 .column("customer_id")
@@ -413,7 +415,8 @@ class WhereConditionBuilderTest {
 
     @Test
     void inOperatorWithBooleans() throws SQLException {
-        new FromBuilder(specFactory, "*")
+        new DSL(specFactory)
+                .selectAll()
                 .from("users")
                 .where()
                 .column("active")
@@ -432,7 +435,8 @@ class WhereConditionBuilderTest {
         LocalDate date2 = LocalDate.of(2023, 6, 1);
         LocalDate date3 = LocalDate.of(2023, 12, 31);
 
-        new FromBuilder(specFactory, "*")
+        new DSL(specFactory)
+                .selectAll()
                 .from("events")
                 .where()
                 .column("event_date")
@@ -451,7 +455,8 @@ class WhereConditionBuilderTest {
         LocalDateTime dt1 = LocalDateTime.of(2023, 1, 1, 10, 0);
         LocalDateTime dt2 = LocalDateTime.of(2023, 6, 1, 15, 30);
 
-        new FromBuilder(specFactory, "*")
+        new DSL(specFactory)
+                .selectAll()
                 .from("logs")
                 .where()
                 .column("created_at")
@@ -466,7 +471,8 @@ class WhereConditionBuilderTest {
 
     @Test
     void inOperatorWithAndCondition() throws SQLException {
-        new FromBuilder(specFactory, "*")
+        new DSL(specFactory)
+                .selectAll()
                 .from("products")
                 .where()
                 .column("category")
@@ -485,7 +491,8 @@ class WhereConditionBuilderTest {
 
     @Test
     void inOperatorWithOrCondition() throws SQLException {
-        new FromBuilder(specFactory, "*")
+        new DSL(specFactory)
+                .selectAll()
                 .from("users")
                 .where()
                 .column("role")
@@ -504,7 +511,8 @@ class WhereConditionBuilderTest {
 
     @Test
     void inOperatorEmptyValues_throwsException() {
-        assertThatThrownBy(() -> new FromBuilder(specFactory, "*")
+        assertThatThrownBy(() -> new DSL(specFactory)
+                        .selectAll()
                         .from("users")
                         .where()
                         .column("status")
@@ -515,7 +523,8 @@ class WhereConditionBuilderTest {
 
     @Test
     void inOperatorNullValues_throwsException() {
-        assertThatThrownBy(() -> new FromBuilder(specFactory, "*")
+        assertThatThrownBy(() -> new DSL(specFactory)
+                        .selectAll()
                         .from("users")
                         .where()
                         .column("status")
@@ -526,7 +535,8 @@ class WhereConditionBuilderTest {
 
     @Test
     void jsonValueStringComparison() throws SQLException {
-        new FromBuilder(specFactory, "*")
+        new DSL(specFactory)
+                .selectAll()
                 .from("users")
                 .where()
                 .jsonValue("profile", "$.name")
@@ -541,7 +551,8 @@ class WhereConditionBuilderTest {
 
     @Test
     void jsonValueNumberComparison() throws SQLException {
-        new FromBuilder(specFactory, "*")
+        new DSL(specFactory)
+                .selectAll()
                 .from("users")
                 .where()
                 .jsonValue("profile", "$.age")
@@ -556,7 +567,8 @@ class WhereConditionBuilderTest {
 
     @Test
     void jsonValueNestedPathComparison() throws SQLException {
-        new FromBuilder(specFactory, "*")
+        new DSL(specFactory)
+                .selectAll()
                 .from("customers")
                 .where()
                 .jsonValue("details", "$.address.city")
@@ -571,7 +583,8 @@ class WhereConditionBuilderTest {
 
     @Test
     void jsonValueIsNull() throws SQLException {
-        new FromBuilder(specFactory, "*")
+        new DSL(specFactory)
+                .selectAll()
                 .from("products")
                 .where()
                 .jsonValue("metadata", "$.discount")
@@ -585,7 +598,8 @@ class WhereConditionBuilderTest {
 
     @Test
     void jsonExistsCondition() throws SQLException {
-        new FromBuilder(specFactory, "*")
+        new DSL(specFactory)
+                .selectAll()
                 .from("settings")
                 .where()
                 .jsonExists("config", "$.theme")
@@ -600,7 +614,8 @@ class WhereConditionBuilderTest {
 
     @Test
     void jsonNotExistsCondition() throws SQLException {
-        new FromBuilder(specFactory, "*")
+        new DSL(specFactory)
+                .selectAll()
                 .from("items")
                 .where()
                 .jsonExists("tags", "$.featured")
@@ -615,7 +630,8 @@ class WhereConditionBuilderTest {
 
     @Test
     void jsonValueWithMultipleConditions() throws SQLException {
-        new FromBuilder(specFactory, "*")
+        new DSL(specFactory)
+                .selectAll()
                 .from("users")
                 .where()
                 .jsonValue("profile", "$.verified")
@@ -634,7 +650,8 @@ class WhereConditionBuilderTest {
 
     @Test
     void jsonValueWithOrCondition() throws SQLException {
-        new FromBuilder(specFactory, "*")
+        new DSL(specFactory)
+                .selectAll()
                 .from("users")
                 .where()
                 .jsonValue("role", "$.type")
@@ -654,7 +671,8 @@ class WhereConditionBuilderTest {
 
     @Test
     void jsonQueryIsNotNull() throws SQLException {
-        new FromBuilder(specFactory, "*")
+        new DSL(specFactory)
+                .selectAll()
                 .from("records")
                 .where()
                 .jsonQuery("content", "$.data.items")
@@ -668,7 +686,8 @@ class WhereConditionBuilderTest {
 
     @Test
     void jsonValueWithBetweenCondition() throws SQLException {
-        new FromBuilder(specFactory, "*")
+        new DSL(specFactory)
+                .selectAll()
                 .from("products")
                 .where()
                 .jsonValue("metadata", "$.price")
@@ -689,7 +708,8 @@ class WhereConditionBuilderTest {
     // Cross-table WHERE conditions (multi-table context)
     @Test
     void crossTableWhereWithExplicitAliasAndColumn() throws SQLException {
-        new FromBuilder(specFactory, "*")
+        new DSL(specFactory)
+                .selectAll()
                 .from("users")
                 .as("u")
                 .innerJoin("orders")
@@ -713,7 +733,8 @@ class WhereConditionBuilderTest {
 
     @Test
     void crossTableWhereWithMultipleConditions() throws SQLException {
-        new FromBuilder(specFactory, "*")
+        new DSL(specFactory)
+                .selectAll()
                 .from("customers")
                 .as("c")
                 .leftJoin("orders")
@@ -744,7 +765,8 @@ class WhereConditionBuilderTest {
     void crossTableWhereWithDateComparisons() throws SQLException {
         LocalDate cutoffDate = LocalDate.of(2024, 1, 1);
 
-        new FromBuilder(specFactory, "*")
+        new DSL(specFactory)
+                .selectAll()
                 .from("employees")
                 .as("e")
                 .innerJoin("departments")
@@ -765,7 +787,8 @@ class WhereConditionBuilderTest {
 
     @Test
     void crossTableWhereWithNullChecks() throws SQLException {
-        new FromBuilder(specFactory, "*")
+        new DSL(specFactory)
+                .selectAll()
                 .from("users")
                 .as("u")
                 .leftJoin("profiles")
@@ -784,7 +807,8 @@ class WhereConditionBuilderTest {
 
     @Test
     void crossTableWhereWithInOperator() throws SQLException {
-        new FromBuilder(specFactory, "*")
+        new DSL(specFactory)
+                .selectAll()
                 .from("orders")
                 .as("o")
                 .innerJoin("customers")
@@ -811,7 +835,8 @@ class WhereConditionBuilderTest {
 
     @Test
     void crossTableWhereWithBetween() throws SQLException {
-        new FromBuilder(specFactory, "*")
+        new DSL(specFactory)
+                .selectAll()
                 .from("products")
                 .as("p")
                 .innerJoin("categories")
@@ -836,7 +861,8 @@ class WhereConditionBuilderTest {
 
     @Test
     void crossTableWhereWithLike() throws SQLException {
-        new FromBuilder(specFactory, "*")
+        new DSL(specFactory)
+                .selectAll()
                 .from("users")
                 .as("u")
                 .leftJoin("profiles")
@@ -942,7 +968,8 @@ class WhereConditionBuilderTest {
     // Column-to-column comparisons (new feature)
     @Test
     void columnToColumnComparisonWithEq() throws SQLException {
-        new FromBuilder(specFactory, "*")
+        new DSL(specFactory)
+                .selectAll()
                 .from("users")
                 .as("u")
                 .innerJoin("employees")
@@ -959,7 +986,8 @@ class WhereConditionBuilderTest {
 
     @Test
     void columnToColumnComparisonWithGt() throws SQLException {
-        new FromBuilder(specFactory, "*")
+        new DSL(specFactory)
+                .selectAll()
                 .from("users")
                 .as("u")
                 .innerJoin("employees")
@@ -976,7 +1004,8 @@ class WhereConditionBuilderTest {
 
     @Test
     void columnToColumnComparisonWithLt() throws SQLException {
-        new FromBuilder(specFactory, "*")
+        new DSL(specFactory)
+                .selectAll()
                 .from("orders")
                 .as("o")
                 .innerJoin("expected_orders")
@@ -993,7 +1022,8 @@ class WhereConditionBuilderTest {
 
     @Test
     void columnToColumnComparisonWithGte() throws SQLException {
-        new FromBuilder(specFactory, "*")
+        new DSL(specFactory)
+                .selectAll()
                 .from("products")
                 .as("p")
                 .innerJoin("thresholds")
@@ -1010,7 +1040,8 @@ class WhereConditionBuilderTest {
 
     @Test
     void columnToColumnComparisonWithLte() throws SQLException {
-        new FromBuilder(specFactory, "*")
+        new DSL(specFactory)
+                .selectAll()
                 .from("budget")
                 .as("b")
                 .innerJoin("spending")
@@ -1027,7 +1058,8 @@ class WhereConditionBuilderTest {
 
     @Test
     void columnToColumnComparisonWithNe() throws SQLException {
-        new FromBuilder(specFactory, "*")
+        new DSL(specFactory)
+                .selectAll()
                 .from("current")
                 .as("c")
                 .innerJoin("previous")
@@ -1044,7 +1076,8 @@ class WhereConditionBuilderTest {
 
     @Test
     void columnToColumnComparisonWithAndCondition() throws SQLException {
-        new FromBuilder(specFactory, "*")
+        new DSL(specFactory)
+                .selectAll()
                 .from("users")
                 .as("u")
                 .innerJoin("profiles")
@@ -1067,7 +1100,8 @@ class WhereConditionBuilderTest {
 
     @Test
     void columnToColumnComparisonWithOrCondition() throws SQLException {
-        new FromBuilder(specFactory, "*")
+        new DSL(specFactory)
+                .selectAll()
                 .from("left_table")
                 .as("l")
                 .innerJoin("right_table")

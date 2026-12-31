@@ -14,7 +14,7 @@ import ch.lazymaple.f4j.sql.ast.expression.ColumnReferenceUtil;
  * <p>
  * Example usage:
  * <pre>{@code
- * dsl.select("*")
+ * dsl.selectAll()
  *     .from("users")
  *     .where()
  *     .column("name").eq("John")

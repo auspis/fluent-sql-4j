@@ -1,7 +1,7 @@
 # Migrating from 1.4.4 to 2.0.0
 
 2.0.0 is a new start: coordinates, packages and configuration names change, and the old names are not kept as
-aliases. The way you write queries does not change.
+aliases. The way you write queries changes only where a string could become SQL (section 7).
 
 ## 1. Dependencies
 
@@ -141,6 +141,18 @@ Rename the provider files in `META-INF/services`, and the class names they conta
 | `io.github.auspis.fluentsql4j.plugin.SqlDialectPluginProvider` | `ch.lazymaple.f4j.sql.plugin.SqlDialectPluginProvider` |
 | `io.github.auspis.fluentsql4j.hook.build.BuildHookProvider`    | `ch.lazymaple.f4j.sql.hook.BuildHookProvider`          |
 
+A dialect no longer implements `EscapeStrategy`: it declares its quotes, and the library does the rest.
+
+```java
+// 1.4.4
+AstToPreparedStatementSpecVisitor.builder().escapeStrategy(new MysqlEscapeStrategy())
+// 2.0.0
+AstToPreparedStatementSpecVisitor.builder().identifierQuoting(new IdentifierQuoting('`', '`'))
+```
+
+In a rendering strategy, `renderer.getIdentifierQuoting().quote(name)` takes the place of
+`renderer.getEscapeStrategy().apply(name)`.
+
 If you registered a provider only with `provides` in `module-info.java`, add its file in `META-INF/services` when
 your JAR is used on the classpath.
 
@@ -195,3 +207,24 @@ SELECT "u"."name" FROM "users" AS "u"
 
 The database keeps the case of a quoted alias, so write it in the same way where you refer to it: `.as("U")` goes
 with `.column("U", "name")`. Only a test that compares the text of the SQL needs a change.
+
+## 7. Names
+
+A name (of a table, column, alias, constraint or index) is now always a name, whatever it contains:
+
+- a quote inside it is doubled, where it used to end the name and let the rest run as SQL;
+- an empty name, or one with the character NUL, `\` or `{`, throws an `IllegalArgumentException` when the statement is
+  built. Values are not affected: a JSON document keeps its braces;
+- `"*"` is the name of a column too: `select("*")` no longer selects every column, and `count("*")` no longer counts the
+  rows.
+
+```java
+// 1.4.4
+dsl.select("*").from("users")
+dsl.select().count("*").from("users")
+// 2.0.0
+dsl.selectAll().from("users")
+dsl.select().countStar().from("users")
+```
+
+For the same reason `ColumnReference.star()` and `ColumnReferenceUtil.isWildcard(...)` are gone.

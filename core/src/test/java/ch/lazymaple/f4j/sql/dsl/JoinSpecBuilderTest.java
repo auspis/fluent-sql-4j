@@ -23,7 +23,7 @@ class JoinSpecBuilderTest {
 
     @Test
     void on_shouldKeepJoinAddedSinceItsStart() throws SQLException {
-        final SelectBuilder selectBuilder = new FromBuilder(specFactory, "*").from("users");
+        final SelectBuilder selectBuilder = new DSL(specFactory).selectAll().from("users");
         final JoinSpecBuilder orders = selectBuilder.innerJoin("orders");
         final JoinSpecBuilder items = selectBuilder.leftJoin("items");
 
@@ -38,7 +38,8 @@ class JoinSpecBuilderTest {
 
     @Test
     void on_shouldKeepAliasSetSinceItsStart() throws SQLException {
-        final TableSelectBuilder tableSelectBuilder = new FromBuilder(specFactory, "*").from("users");
+        final TableSelectBuilder tableSelectBuilder =
+                new DSL(specFactory).selectAll().from("users");
         final JoinSpecBuilder orders = tableSelectBuilder.innerJoin("orders");
         tableSelectBuilder.as("u");
 

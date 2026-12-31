@@ -71,18 +71,6 @@ class ColumnReferenceUtilTest {
     }
 
     @Test
-    void detectWildcardColumn() {
-        ColumnReference wildcard = ColumnReference.of("users", "*");
-        assertThat(ColumnReferenceUtil.isWildcard(wildcard)).isTrue();
-    }
-
-    @Test
-    void detectNonWildcardColumn() {
-        ColumnReference colRef = ColumnReference.of("users", "name");
-        assertThat(ColumnReferenceUtil.isWildcard(colRef)).isFalse();
-    }
-
-    @Test
     void cannotInstantiateUtilityClass() throws NoSuchMethodException {
         Constructor<ColumnReferenceUtil> constructor = ColumnReferenceUtil.class.getDeclaredConstructor();
         constructor.setAccessible(true);

@@ -171,7 +171,7 @@ PreparedStatement ps = dsl.select("name", "age", "active")
     .build(connection);
 
 // WHERE with multiple JOINs (cross-table references with explicit aliases)
-PreparedStatement ps = dsl.select("*")
+PreparedStatement ps = dsl.selectAll()
     .from("users").as("u")
     .innerJoin("orders").as("o")
     .on("u", "id", "o", "user_id")
@@ -184,7 +184,7 @@ PreparedStatement ps = dsl.select("*")
     .build(connection);
 
 // Complex multi-table WHERE with multiple JOINs
-PreparedStatement ps = dsl.select("*")
+PreparedStatement ps = dsl.selectAll()
     .from("customers").as("c")
     .leftJoin("orders").as("o")
     .on("c", "id", "o", "customer_id")
@@ -209,48 +209,48 @@ DSLRegistry registry = DSLRegistry.createWithServiceLoader();
 DSL dsl = registry.dslFor("mysql", "8.0.35").orElseThrow();
 
 // INNER JOIN
-PreparedStatement ps = dsl.select("*")
+PreparedStatement ps = dsl.selectAll()
     .from("users")
     .innerJoin("orders")
     .on("users", "id", "orders", "user_id")
     .build(connection);
 
 // LEFT JOIN
-PreparedStatement ps = dsl.select("*")
+PreparedStatement ps = dsl.selectAll()
     .from("users")
     .leftJoin("profiles")
     .on("users", "id", "profiles", "user_id")
     .build(connection);
 
 // RIGHT JOIN
-PreparedStatement ps = dsl.select("*")
+PreparedStatement ps = dsl.selectAll()
     .from("users")
     .rightJoin("departments")
     .on("users", "dept_id", "departments", "id")
     .build(connection);
 
 // FULL JOIN
-PreparedStatement ps = dsl.select("*")
+PreparedStatement ps = dsl.selectAll()
     .from("users")
     .fullJoin("roles")
     .on("users", "role_id", "roles", "id")
     .build(connection);
 
 // CROSS JOIN
-PreparedStatement ps = dsl.select("*")
+PreparedStatement ps = dsl.selectAll()
     .from("users")
     .crossJoin("settings")
     .build(connection);
 
 // JOIN with table aliases
-PreparedStatement ps = dsl.select("*")
+PreparedStatement ps = dsl.selectAll()
     .from("users").as("u")
     .innerJoin("orders").as("o")
     .on("u", "id", "o", "user_id")
     .build(connection);
 
 // Multiple JOINs
-PreparedStatement ps = dsl.select("*")
+PreparedStatement ps = dsl.selectAll()
     .from("users").as("u")
     .innerJoin("orders").as("o")
     .on("u", "id", "o", "user_id")
@@ -259,7 +259,7 @@ PreparedStatement ps = dsl.select("*")
     .build(connection);
 
 // JOIN with WHERE clause
-PreparedStatement ps = dsl.select("*")
+PreparedStatement ps = dsl.selectAll()
     .from("users").as("u")
     .innerJoin("orders").as("o")
     .on("u", "id", "o", "user_id")
@@ -365,7 +365,7 @@ PreparedStatement ps = dsl.select("user_id")
     .build(connection);
 
 // HAVING with cross-table references (multiple JOINs)
-PreparedStatement ps = dsl.select("*")
+PreparedStatement ps = dsl.selectAll()
     .from("orders").as("o")
     .innerJoin("customers").as("c")
     .on("o.customer_id", "c.id")

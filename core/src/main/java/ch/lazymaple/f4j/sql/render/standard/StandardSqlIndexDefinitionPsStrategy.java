@@ -17,9 +17,9 @@ public class StandardSqlIndexDefinitionPsStrategy implements IndexDefinitionPsSt
         // Inline rendering logic from StandardSqlIndexDefinitionRenderStrategy
         String sql = String.format(
                 "INDEX %s (%s)",
-                astToPsSpecVisitor.getEscapeStrategy().apply(index.name()),
+                astToPsSpecVisitor.getIdentifierQuoting().quote(index.name()),
                 index.columnNames().stream()
-                        .map(astToPsSpecVisitor.getEscapeStrategy()::apply)
+                        .map(astToPsSpecVisitor.getIdentifierQuoting()::quote)
                         .collect(java.util.stream.Collectors.joining(", ")));
         return new PreparedStatementSpec(sql, List.of());
     }

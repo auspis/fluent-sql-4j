@@ -92,7 +92,7 @@ class SelectBuilderIntegrationTest {
         TestDatabaseUtil.H2.createOrdersTable(connection);
         TestDatabaseUtil.H2.insertSampleOrders(connection);
 
-        try (PreparedStatement ps = dsl.select("*")
+        try (PreparedStatement ps = dsl.selectAll()
                 .from("users")
                 .as("U")
                 .innerJoin("orders")

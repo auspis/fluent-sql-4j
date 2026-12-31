@@ -30,7 +30,7 @@ class IsNullTest {
     @Test
     void isNullSimple() throws SQLException {
         new DSL(specFactory)
-                .select("*")
+                .selectAll()
                 .from("users")
                 .where()
                 .column("email")
@@ -43,7 +43,7 @@ class IsNullTest {
     @Test
     void isNullOnName() throws SQLException {
         new DSL(specFactory)
-                .select("*")
+                .selectAll()
                 .from("products")
                 .where()
                 .column("description")
@@ -56,7 +56,7 @@ class IsNullTest {
     @Test
     void isNullOnId() throws SQLException {
         new DSL(specFactory)
-                .select("*")
+                .selectAll()
                 .from("orders")
                 .where()
                 .column("parent_order_id")
@@ -69,7 +69,7 @@ class IsNullTest {
     @Test
     void isNullOnTimestamp() throws SQLException {
         new DSL(specFactory)
-                .select("*")
+                .selectAll()
                 .from("events")
                 .where()
                 .column("deleted_at")
@@ -82,7 +82,7 @@ class IsNullTest {
     @Test
     void isNullOnNumericColumn() throws SQLException {
         new DSL(specFactory)
-                .select("*")
+                .selectAll()
                 .from("data")
                 .where()
                 .column("value")
@@ -95,7 +95,7 @@ class IsNullTest {
     @Test
     void isNullOnBooleanColumn() throws SQLException {
         new DSL(specFactory)
-                .select("*")
+                .selectAll()
                 .from("settings")
                 .where()
                 .column("enabled")
@@ -109,7 +109,7 @@ class IsNullTest {
     @Test
     void isNullWithAnd() throws SQLException {
         new DSL(specFactory)
-                .select("*")
+                .selectAll()
                 .from("users")
                 .where()
                 .column("email")
@@ -125,7 +125,7 @@ class IsNullTest {
     @Test
     void isNullWithOr() throws SQLException {
         new DSL(specFactory)
-                .select("*")
+                .selectAll()
                 .from("users")
                 .where()
                 .column("email")
@@ -141,7 +141,7 @@ class IsNullTest {
     @Test
     void isNullWithAndComparison() throws SQLException {
         new DSL(specFactory)
-                .select("*")
+                .selectAll()
                 .from("users")
                 .where()
                 .column("email")
@@ -158,7 +158,7 @@ class IsNullTest {
     @Test
     void isNullWithOrComparison() throws SQLException {
         new DSL(specFactory)
-                .select("*")
+                .selectAll()
                 .from("products")
                 .where()
                 .column("discount")
@@ -176,7 +176,7 @@ class IsNullTest {
     @Test
     void isNullWithIn() throws SQLException {
         new DSL(specFactory)
-                .select("*")
+                .selectAll()
                 .from("users")
                 .where()
                 .column("status")
@@ -196,7 +196,7 @@ class IsNullTest {
     @Test
     void isNullWithLike() throws SQLException {
         new DSL(specFactory)
-                .select("*")
+                .selectAll()
                 .from("users")
                 .where()
                 .column("email")

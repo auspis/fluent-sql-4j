@@ -3,10 +3,9 @@ package ch.lazymaple.f4j.sql.render.standard;
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.Visitor;
 import ch.lazymaple.f4j.sql.ast.query.AggregateExpressionProjection;
-import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
+import ch.lazymaple.f4j.sql.render.IdentifierQuoting;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 import ch.lazymaple.f4j.sql.render.strategy.AggregationFunctionProjectionPsStrategy;
-import ch.lazymaple.f4j.sql.render.strategy.EscapeStrategy;
 
 public class StandardSqlAggregationFunctionProjectionPsStrategy implements AggregationFunctionProjectionPsStrategy {
     @Override
@@ -14,10 +13,7 @@ public class StandardSqlAggregationFunctionProjectionPsStrategy implements Aggre
             AggregateExpressionProjection aggregateExpressionProjection,
             Visitor<PreparedStatementSpec> renderer,
             AstContext ctx) {
-        EscapeStrategy escapeStrategy = renderer.getEscapeStrategy();
-        if (renderer instanceof AstToPreparedStatementSpecVisitor astToPsSpecVisitor) {
-            escapeStrategy = astToPsSpecVisitor.getEscapeStrategy();
-        }
+        IdentifierQuoting identifierQuoting = renderer.getIdentifierQuoting();
 
         // The AggregateExpressionProjection wraps an AggregateExpression (e.g., COUNT, SUM, etc.)
         var expr = aggregateExpressionProjection.expression();
@@ -28,7 +24,7 @@ public class StandardSqlAggregationFunctionProjectionPsStrategy implements Aggre
                 ? aggregateExpressionProjection.as().name()
                 : null;
         if (alias != null && !alias.isBlank()) {
-            sql += " AS " + escapeStrategy.apply(alias);
+            sql += " AS " + identifierQuoting.quote(alias);
         }
         return new PreparedStatementSpec(sql, exprResult.parameters());
     }

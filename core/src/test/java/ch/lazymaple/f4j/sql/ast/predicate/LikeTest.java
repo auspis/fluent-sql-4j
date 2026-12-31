@@ -30,7 +30,7 @@ class LikeTest {
     @Test
     void likeExactMatch() throws SQLException {
         new DSL(specFactory)
-                .select("*")
+                .selectAll()
                 .from("users")
                 .where()
                 .column("name")
@@ -44,7 +44,7 @@ class LikeTest {
     @Test
     void likeWildcardStart() throws SQLException {
         new DSL(specFactory)
-                .select("*")
+                .selectAll()
                 .from("users")
                 .where()
                 .column("name")
@@ -58,7 +58,7 @@ class LikeTest {
     @Test
     void likeWildcardEnd() throws SQLException {
         new DSL(specFactory)
-                .select("*")
+                .selectAll()
                 .from("users")
                 .where()
                 .column("name")
@@ -72,7 +72,7 @@ class LikeTest {
     @Test
     void likeWildcardBoth() throws SQLException {
         new DSL(specFactory)
-                .select("*")
+                .selectAll()
                 .from("users")
                 .where()
                 .column("name")
@@ -86,7 +86,7 @@ class LikeTest {
     @Test
     void likeUnderscorePattern() throws SQLException {
         new DSL(specFactory)
-                .select("*")
+                .selectAll()
                 .from("users")
                 .where()
                 .column("code")
@@ -100,7 +100,7 @@ class LikeTest {
     @Test
     void likeMultipleUnderscores() throws SQLException {
         new DSL(specFactory)
-                .select("*")
+                .selectAll()
                 .from("orders")
                 .where()
                 .column("reference")
@@ -114,7 +114,7 @@ class LikeTest {
     @Test
     void likeCombinedWildcards() throws SQLException {
         new DSL(specFactory)
-                .select("*")
+                .selectAll()
                 .from("products")
                 .where()
                 .column("title")
@@ -128,7 +128,7 @@ class LikeTest {
     @Test
     void likeEmptyPattern() throws SQLException {
         new DSL(specFactory)
-                .select("*")
+                .selectAll()
                 .from("users")
                 .where()
                 .column("name")
@@ -142,7 +142,7 @@ class LikeTest {
     @Test
     void likeWithSpecialCharacters() throws SQLException {
         new DSL(specFactory)
-                .select("*")
+                .selectAll()
                 .from("users")
                 .where()
                 .column("email")
@@ -156,7 +156,7 @@ class LikeTest {
     @Test
     void likeNumericPattern() throws SQLException {
         new DSL(specFactory)
-                .select("*")
+                .selectAll()
                 .from("orders")
                 .where()
                 .column("order_id")
@@ -188,7 +188,7 @@ class LikeTest {
     @Test
     void likeWithAnd() throws SQLException {
         new DSL(specFactory)
-                .select("*")
+                .selectAll()
                 .from("users")
                 .where()
                 .column("name")
@@ -208,7 +208,7 @@ class LikeTest {
     @Test
     void likeWithOr() throws SQLException {
         new DSL(specFactory)
-                .select("*")
+                .selectAll()
                 .from("users")
                 .where()
                 .column("name")

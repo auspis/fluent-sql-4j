@@ -32,7 +32,7 @@ class BetweenTest {
     @Test
     void betweenIntegerRange() throws SQLException {
         new DSL(specFactory)
-                .select("*")
+                .selectAll()
                 .from("products")
                 .where()
                 .column("price")
@@ -47,7 +47,7 @@ class BetweenTest {
     @Test
     void betweenDecimalRange() throws SQLException {
         new DSL(specFactory)
-                .select("*")
+                .selectAll()
                 .from("orders")
                 .where()
                 .column("amount")
@@ -62,7 +62,7 @@ class BetweenTest {
     @Test
     void betweenNegativeRange() throws SQLException {
         new DSL(specFactory)
-                .select("*")
+                .selectAll()
                 .from("temperatures")
                 .where()
                 .column("celsius")
@@ -77,7 +77,7 @@ class BetweenTest {
     @Test
     void betweenLongRange() throws SQLException {
         new DSL(specFactory)
-                .select("*")
+                .selectAll()
                 .from("transactions")
                 .where()
                 .column("id")
@@ -95,7 +95,7 @@ class BetweenTest {
         LocalDate end = LocalDate.of(2023, 12, 31);
 
         new DSL(specFactory)
-                .select("*")
+                .selectAll()
                 .from("events")
                 .where()
                 .column("event_date")
@@ -113,7 +113,7 @@ class BetweenTest {
         LocalDateTime end = LocalDateTime.of(2023, 6, 30, 23, 59);
 
         new DSL(specFactory)
-                .select("*")
+                .selectAll()
                 .from("logs")
                 .where()
                 .column("timestamp")
@@ -128,7 +128,7 @@ class BetweenTest {
     @Test
     void betweenWithAnd() throws SQLException {
         new DSL(specFactory)
-                .select("*")
+                .selectAll()
                 .from("products")
                 .where()
                 .column("price")
@@ -147,7 +147,7 @@ class BetweenTest {
     @Test
     void betweenWithOr() throws SQLException {
         new DSL(specFactory)
-                .select("*")
+                .selectAll()
                 .from("products")
                 .where()
                 .column("price")
@@ -204,7 +204,7 @@ class BetweenTest {
     @Test
     void multipleBetweenConditions() throws SQLException {
         new DSL(specFactory)
-                .select("*")
+                .selectAll()
                 .from("products")
                 .where()
                 .column("price")

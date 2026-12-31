@@ -2,6 +2,7 @@ package ch.lazymaple.f4j.sql.dsl;
 
 import java.util.Objects;
 
+import ch.lazymaple.f4j.sql.ast.query.Select;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
 
 /**
@@ -74,7 +75,7 @@ public class DSL {
     }
 
     public FromBuilder selectAll() {
-        return new FromBuilder(specFactory, "*");
+        return new FromBuilder(specFactory, Select.of());
     }
 
     public InsertBuilder insertInto(String tableName) {

@@ -4,9 +4,8 @@ import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.Visitor;
 import ch.lazymaple.f4j.sql.ast.expression.Expression;
 import ch.lazymaple.f4j.sql.ast.query.ScalarExpressionProjection;
-import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
+import ch.lazymaple.f4j.sql.render.IdentifierQuoting;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
-import ch.lazymaple.f4j.sql.render.strategy.EscapeStrategy;
 import ch.lazymaple.f4j.sql.render.strategy.ScalarExpressionProjectionPsStrategy;
 
 public class StandardSqlScalarExpressionProjectionPsStrategy implements ScalarExpressionProjectionPsStrategy {
@@ -15,10 +14,7 @@ public class StandardSqlScalarExpressionProjectionPsStrategy implements ScalarEx
             ScalarExpressionProjection scalarExpressionProjection,
             Visitor<PreparedStatementSpec> renderer,
             AstContext ctx) {
-        EscapeStrategy escapeStrategy = renderer.getEscapeStrategy();
-        if (renderer instanceof AstToPreparedStatementSpecVisitor astToPsSpecVisitor) {
-            escapeStrategy = astToPsSpecVisitor.getEscapeStrategy();
-        }
+        IdentifierQuoting identifierQuoting = renderer.getIdentifierQuoting();
 
         Expression expr = scalarExpressionProjection.expression();
         String alias = scalarExpressionProjection.as().name();
@@ -27,7 +23,7 @@ public class StandardSqlScalarExpressionProjectionPsStrategy implements ScalarEx
         String sql = exprResult.sql();
 
         if (!alias.isBlank()) {
-            sql += " AS " + escapeStrategy.apply(alias);
+            sql += " AS " + identifierQuoting.quote(alias);
         }
         return new PreparedStatementSpec(sql, exprResult.parameters());
     }

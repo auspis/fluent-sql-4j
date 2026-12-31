@@ -33,7 +33,7 @@ class FromBuilderTest {
     @NullSource
     @ValueSource(strings = {"", "   "})
     void from_shouldRejectBlankTableName(String tableName) {
-        final FromBuilder fromBuilder = new FromBuilder(specFactory, "*");
+        final FromBuilder fromBuilder = new DSL(specFactory).selectAll();
 
         assertThatThrownBy(() -> fromBuilder.from(tableName))
                 .isInstanceOf(IllegalArgumentException.class)
@@ -42,7 +42,7 @@ class FromBuilderTest {
 
     @Test
     void from_shouldRejectNullSubquery() {
-        final FromBuilder fromBuilder = new FromBuilder(specFactory, "*");
+        final FromBuilder fromBuilder = new DSL(specFactory).selectAll();
 
         assertThatThrownBy(() -> fromBuilder.from((SelectBuilder) null, "alias"))
                 .isInstanceOf(IllegalArgumentException.class)
@@ -51,8 +51,8 @@ class FromBuilderTest {
 
     @Test
     void from_shouldRejectNullSubqueryAlias() {
-        final SelectBuilder subquery = new FromBuilder(specFactory, "*").from("users");
-        final FromBuilder fromBuilder = new FromBuilder(specFactory, "*");
+        final SelectBuilder subquery = new DSL(specFactory).selectAll().from("users");
+        final FromBuilder fromBuilder = new DSL(specFactory).selectAll();
 
         assertThatThrownBy(() -> fromBuilder.from(subquery, null))
                 .isInstanceOf(IllegalArgumentException.class)
@@ -61,8 +61,8 @@ class FromBuilderTest {
 
     @Test
     void from_shouldRejectEmptySubqueryAlias() {
-        final SelectBuilder subquery = new FromBuilder(specFactory, "*").from("users");
-        final FromBuilder fromBuilder = new FromBuilder(specFactory, "*");
+        final SelectBuilder subquery = new DSL(specFactory).selectAll().from("users");
+        final FromBuilder fromBuilder = new DSL(specFactory).selectAll();
 
         assertThatThrownBy(() -> fromBuilder.from(subquery, ""))
                 .isInstanceOf(IllegalArgumentException.class)

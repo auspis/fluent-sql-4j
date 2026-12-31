@@ -60,7 +60,8 @@ class TableSelectBuilderTest {
 
     @Test
     void as_shouldRejectNullAlias() {
-        final TableSelectBuilder tableSelectBuilder = new FromBuilder(specFactory, "*").from("users");
+        final TableSelectBuilder tableSelectBuilder =
+                new DSL(specFactory).selectAll().from("users");
 
         assertThatThrownBy(() -> tableSelectBuilder.as(null))
                 .isInstanceOf(IllegalArgumentException.class)
@@ -69,7 +70,8 @@ class TableSelectBuilderTest {
 
     @Test
     void as_shouldRejectEmptyAlias() {
-        final TableSelectBuilder tableSelectBuilder = new FromBuilder(specFactory, "*").from("users");
+        final TableSelectBuilder tableSelectBuilder =
+                new DSL(specFactory).selectAll().from("users");
 
         assertThatThrownBy(() -> tableSelectBuilder.as(""))
                 .isInstanceOf(IllegalArgumentException.class)
@@ -78,7 +80,8 @@ class TableSelectBuilderTest {
 
     @Test
     void as_shouldRejectBlankAlias() {
-        final TableSelectBuilder tableSelectBuilder = new FromBuilder(specFactory, "*").from("users");
+        final TableSelectBuilder tableSelectBuilder =
+                new DSL(specFactory).selectAll().from("users");
 
         assertThatThrownBy(() -> tableSelectBuilder.as("   "))
                 .isInstanceOf(IllegalArgumentException.class)
@@ -88,7 +91,8 @@ class TableSelectBuilderTest {
     @ParameterizedTest
     @MethodSource("stepsAfterFrom")
     void as_shouldRejectBuilderChangedSinceFrom(Consumer<TableSelectBuilder> step) {
-        final TableSelectBuilder tableSelectBuilder = new FromBuilder(specFactory, "*").from("users");
+        final TableSelectBuilder tableSelectBuilder =
+                new DSL(specFactory).selectAll().from("users");
         step.accept(tableSelectBuilder);
 
         assertThatThrownBy(() -> tableSelectBuilder.as("u"))

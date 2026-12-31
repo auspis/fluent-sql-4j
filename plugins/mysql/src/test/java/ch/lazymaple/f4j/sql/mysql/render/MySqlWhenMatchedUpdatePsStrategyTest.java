@@ -12,6 +12,7 @@ import ch.lazymaple.f4j.sql.ast.dml.UpdateItem;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
+import ch.lazymaple.f4j.sql.render.IdentifierQuoting;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 
 class MySqlWhenMatchedUpdatePsStrategyTest {
@@ -23,7 +24,7 @@ class MySqlWhenMatchedUpdatePsStrategyTest {
                 new UpdateItem(ColumnReference.of("", "status"), ColumnReference.of("src", "status"))));
 
         AstToPreparedStatementSpecVisitor visitor = AstToPreparedStatementSpecVisitor.builder()
-                .escapeStrategy(new MysqlEscapeStrategy())
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .build();
         MySqlWhenMatchedUpdatePsStrategy strategy = new MySqlWhenMatchedUpdatePsStrategy();
         PreparedStatementSpec result = strategy.handle(item, visitor, new AstContext());
@@ -40,7 +41,7 @@ class MySqlWhenMatchedUpdatePsStrategyTest {
                 new UpdateItem(ColumnReference.of("", "active"), Literal.of(true))));
 
         AstToPreparedStatementSpecVisitor visitor = AstToPreparedStatementSpecVisitor.builder()
-                .escapeStrategy(new MysqlEscapeStrategy())
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .build();
         MySqlWhenMatchedUpdatePsStrategy strategy = new MySqlWhenMatchedUpdatePsStrategy();
         PreparedStatementSpec result = strategy.handle(item, visitor, new AstContext());
@@ -56,7 +57,7 @@ class MySqlWhenMatchedUpdatePsStrategyTest {
                 new UpdateItem(ColumnReference.of("", "modified_at"), Literal.of("2025-01-24"))));
 
         AstToPreparedStatementSpecVisitor visitor = AstToPreparedStatementSpecVisitor.builder()
-                .escapeStrategy(new MysqlEscapeStrategy())
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .build();
         MySqlWhenMatchedUpdatePsStrategy strategy = new MySqlWhenMatchedUpdatePsStrategy();
         PreparedStatementSpec result = strategy.handle(item, visitor, new AstContext());

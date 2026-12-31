@@ -626,7 +626,7 @@ class SelectDSLComponentTest {
 
     @Test
     void whereWithMixedJsonFunctionsAndRegularColumns() throws SQLException {
-        dsl.select("*")
+        dsl.selectAll()
                 .from("orders")
                 .as("o")
                 .where()

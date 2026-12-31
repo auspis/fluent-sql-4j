@@ -61,7 +61,7 @@ PreparedStatement ps = dsl.insertInto("users")
 
 ```java
 // Query with explicit cross-table column references
-PreparedStatement ps = dsl.select("*")
+PreparedStatement ps = dsl.selectAll()
     .from("users").as("u")
     .innerJoin("orders").as("o")
     .on("u", "id", "o", "user_id")

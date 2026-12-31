@@ -39,8 +39,8 @@ public class MySqlWhenMatchedUpdatePsStrategy implements WhenMatchedUpdatePsStra
 
             // MySQL-specific: Use VALUES() function when value is a ColumnReference
             if (updateItem.value() instanceof ColumnReference colRef) {
-                String escapedColName = visitor.getEscapeStrategy().apply(colRef.column());
-                updateClauses.add(columnName + " = VALUES(" + escapedColName + ")");
+                String quotedColumnName = visitor.getIdentifierQuoting().quote(colRef.column());
+                updateClauses.add(columnName + " = VALUES(" + quotedColumnName + ")");
             } else {
                 // For literals and other expressions, use parameterized value
                 PreparedStatementSpec valDto = updateItem.value().accept(visitor, ctx);

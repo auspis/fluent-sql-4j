@@ -96,7 +96,6 @@ import ch.lazymaple.f4j.sql.ast.query.Select;
 import ch.lazymaple.f4j.sql.ast.query.SelectStatement;
 import ch.lazymaple.f4j.sql.ast.query.Sorting;
 import ch.lazymaple.f4j.sql.ast.query.Where;
-import ch.lazymaple.f4j.sql.render.strategy.EscapeStrategy;
 
 /**
  * A visitor that traverses an AST and enriches the context with detected features (JOIN, UNION,
@@ -108,8 +107,8 @@ import ch.lazymaple.f4j.sql.render.strategy.EscapeStrategy;
 public class ContextPreparationVisitor implements Visitor<AstContext> {
 
     @Override
-    public EscapeStrategy getEscapeStrategy() {
-        throw new UnsupportedOperationException("ContextPreparationVisitor does not support escape strategy");
+    public IdentifierQuoting getIdentifierQuoting() {
+        throw new UnsupportedOperationException("ContextPreparationVisitor does not quote identifiers");
     }
 
     @Override

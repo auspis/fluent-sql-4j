@@ -23,8 +23,7 @@ public class StandardSqlColumnDefinitionPsStrategy implements ColumnDefinitionPs
         StringBuilder builder = new StringBuilder();
         List<Object> parameters = new ArrayList<>();
 
-        // Handle column name - use escape strategy from visitor
-        String columnName = astToPsSpecVisitor.getEscapeStrategy().apply(columnDefinition.name());
+        String columnName = astToPsSpecVisitor.getIdentifierQuoting().quote(columnDefinition.name());
         builder.append(columnName);
 
         // Handle data type - use AstToPreparedStatementSpecVisitor directly

@@ -10,6 +10,7 @@ import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.ast.function.BehaviorKind;
 import ch.lazymaple.f4j.sql.ast.function.JsonExists;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
+import ch.lazymaple.f4j.sql.render.IdentifierQuoting;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 
 class MysqlJsonExistsPsStrategyTest {
@@ -17,7 +18,7 @@ class MysqlJsonExistsPsStrategyTest {
     @Test
     void withBasicArguments() {
         AstToPreparedStatementSpecVisitor specFactory = AstToPreparedStatementSpecVisitor.builder()
-                .escapeStrategy(new MysqlEscapeStrategy())
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .build();
         MysqlJsonExistsPsStrategy strategy = new MysqlJsonExistsPsStrategy();
         JsonExists jsonExists = new JsonExists(ColumnReference.of("users", "address"), Literal.of("$.city"));
@@ -31,7 +32,7 @@ class MysqlJsonExistsPsStrategyTest {
     @Test
     void withTableQualifiedColumn() {
         AstToPreparedStatementSpecVisitor specFactory = AstToPreparedStatementSpecVisitor.builder()
-                .escapeStrategy(new MysqlEscapeStrategy())
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .build();
         MysqlJsonExistsPsStrategy strategy = new MysqlJsonExistsPsStrategy();
         JsonExists jsonExists = new JsonExists(ColumnReference.of("users", "data"), Literal.of("$.email"));
@@ -47,7 +48,7 @@ class MysqlJsonExistsPsStrategyTest {
     void withOnErrorBehaviorIsIgnored() {
         // MySQL does not support ON ERROR - it should be ignored
         AstToPreparedStatementSpecVisitor specFactory = AstToPreparedStatementSpecVisitor.builder()
-                .escapeStrategy(new MysqlEscapeStrategy())
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .build();
         MysqlJsonExistsPsStrategy strategy = new MysqlJsonExistsPsStrategy();
         JsonExists jsonExists =
@@ -63,7 +64,7 @@ class MysqlJsonExistsPsStrategyTest {
     @Test
     void withComplexJsonPath() {
         AstToPreparedStatementSpecVisitor specFactory = AstToPreparedStatementSpecVisitor.builder()
-                .escapeStrategy(new MysqlEscapeStrategy())
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .build();
         MysqlJsonExistsPsStrategy strategy = new MysqlJsonExistsPsStrategy();
         JsonExists jsonExists = new JsonExists(ColumnReference.of("orders", "metadata"), Literal.of("$.items[0].id"));

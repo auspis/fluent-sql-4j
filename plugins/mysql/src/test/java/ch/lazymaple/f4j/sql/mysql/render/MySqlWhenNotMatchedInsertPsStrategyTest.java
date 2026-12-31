@@ -12,6 +12,7 @@ import ch.lazymaple.f4j.sql.ast.dml.MergeAction.WhenNotMatchedInsert;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
+import ch.lazymaple.f4j.sql.render.IdentifierQuoting;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 
 class MySqlWhenNotMatchedInsertPsStrategyTest {
@@ -23,7 +24,7 @@ class MySqlWhenNotMatchedInsertPsStrategyTest {
                 InsertData.InsertValues.of(ColumnReference.of("src", "id"), Literal.of("John")));
 
         AstToPreparedStatementSpecVisitor visitor = AstToPreparedStatementSpecVisitor.builder()
-                .escapeStrategy(new MysqlEscapeStrategy())
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .build();
         MySqlWhenNotMatchedInsertPsStrategy strategy = new MySqlWhenNotMatchedInsertPsStrategy();
         PreparedStatementSpec result = strategy.handle(item, visitor, new AstContext());
@@ -38,7 +39,7 @@ class MySqlWhenNotMatchedInsertPsStrategyTest {
                 List.of(), InsertData.InsertValues.of(Literal.of(1), Literal.of("Alice"), Literal.of("active")));
 
         AstToPreparedStatementSpecVisitor visitor = AstToPreparedStatementSpecVisitor.builder()
-                .escapeStrategy(new MysqlEscapeStrategy())
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .build();
         MySqlWhenNotMatchedInsertPsStrategy strategy = new MySqlWhenNotMatchedInsertPsStrategy();
         PreparedStatementSpec result = strategy.handle(item, visitor, new AstContext());
@@ -54,7 +55,7 @@ class MySqlWhenNotMatchedInsertPsStrategyTest {
                 InsertData.InsertValues.of(ColumnReference.of("src", "id"), Literal.of("Bob"), Literal.of("pending")));
 
         AstToPreparedStatementSpecVisitor visitor = AstToPreparedStatementSpecVisitor.builder()
-                .escapeStrategy(new MysqlEscapeStrategy())
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .build();
         MySqlWhenNotMatchedInsertPsStrategy strategy = new MySqlWhenNotMatchedInsertPsStrategy();
         PreparedStatementSpec result = strategy.handle(item, visitor, new AstContext());

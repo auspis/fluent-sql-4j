@@ -33,7 +33,8 @@ class OrderByBuilderTest {
 
     @Test
     void buildConnection() throws SQLException {
-        PreparedStatement result = new FromBuilder(specFactory, "*")
+        PreparedStatement result = new DSL(specFactory)
+                .selectAll()
                 .from("orders")
                 .orderBy()
                 .asc("created_at")
@@ -45,7 +46,8 @@ class OrderByBuilderTest {
 
     @Test
     void buildConnectionWithMultipleSortings() throws SQLException {
-        PreparedStatement result = new FromBuilder(specFactory, "*")
+        PreparedStatement result = new DSL(specFactory)
+                .selectAll()
                 .from("orders")
                 .orderBy()
                 .asc("created_at")
@@ -59,7 +61,8 @@ class OrderByBuilderTest {
 
     @Test
     void buildConnectionWithJoinAndExplicitAlias() throws SQLException {
-        PreparedStatement result = new FromBuilder(specFactory, "*")
+        PreparedStatement result = new DSL(specFactory)
+                .selectAll()
                 .from("orders")
                 .as("o")
                 .innerJoin("customers")
@@ -77,7 +80,8 @@ class OrderByBuilderTest {
 
     @Test
     void fetchDelegatesToParent() throws SQLException {
-        PreparedStatement result = new FromBuilder(specFactory, "*")
+        PreparedStatement result = new DSL(specFactory)
+                .selectAll()
                 .from("orders")
                 .orderBy()
                 .asc("created_at")
@@ -91,7 +95,8 @@ class OrderByBuilderTest {
 
     @Test
     void offsetDelegatesToParent() throws SQLException {
-        PreparedStatement result = new FromBuilder(specFactory, "*")
+        PreparedStatement result = new DSL(specFactory)
+                .selectAll()
                 .from("orders")
                 .orderBy()
                 .asc("created_at")
@@ -107,7 +112,8 @@ class OrderByBuilderTest {
 
     @Test
     void doneReturnsParentBuilder() throws SQLException {
-        SelectBuilder result = new FromBuilder(specFactory, "*")
+        SelectBuilder result = new DSL(specFactory)
+                .selectAll()
                 .from("orders")
                 .orderBy()
                 .desc("status")
@@ -120,8 +126,7 @@ class OrderByBuilderTest {
 
     @Test
     void buildWithoutSortingsThrowsException() {
-        OrderByBuilder builder =
-                new FromBuilder(specFactory, "*").from("orders").orderBy();
+        OrderByBuilder builder = new DSL(specFactory).selectAll().from("orders").orderBy();
 
         assertThatThrownBy(builder::build)
                 .isInstanceOf(IllegalStateException.class)
@@ -130,8 +135,7 @@ class OrderByBuilderTest {
 
     @Test
     void buildConnectionWithoutSortingsThrowsException() {
-        OrderByBuilder builder =
-                new FromBuilder(specFactory, "*").from("orders").orderBy();
+        OrderByBuilder builder = new DSL(specFactory).selectAll().from("orders").orderBy();
 
         Connection connection = sqlCaptureHelper.getConnection();
         assertThatThrownBy(() -> builder.build(connection))
@@ -146,7 +150,7 @@ class OrderByBuilderTest {
         @MethodSource("invalidColumns")
         void rejectsInvalidSingleColumn(String column, String expectedMessage) {
             OrderByBuilder builder =
-                    new FromBuilder(specFactory, "*").from("orders").orderBy();
+                    new DSL(specFactory).selectAll().from("orders").orderBy();
 
             assertThatThrownBy(() -> builder.asc(column))
                     .isInstanceOf(IllegalArgumentException.class)
@@ -164,7 +168,7 @@ class OrderByBuilderTest {
         @MethodSource("invalidAliasColumns")
         void rejectsInvalidAliasColumn(String alias, String column, String expectedMessage) {
             OrderByBuilder builder =
-                    new FromBuilder(specFactory, "*").from("orders").as("o").orderBy();
+                    new DSL(specFactory).selectAll().from("orders").as("o").orderBy();
 
             assertThatThrownBy(() -> builder.asc(alias, column))
                     .isInstanceOf(IllegalArgumentException.class)
@@ -187,7 +191,7 @@ class OrderByBuilderTest {
         @MethodSource("invalidColumns")
         void rejectsInvalidSingleColumn(String column, String expectedMessage) {
             OrderByBuilder builder =
-                    new FromBuilder(specFactory, "*").from("orders").orderBy();
+                    new DSL(specFactory).selectAll().from("orders").orderBy();
 
             assertThatThrownBy(() -> builder.desc(column))
                     .isInstanceOf(IllegalArgumentException.class)
@@ -205,7 +209,7 @@ class OrderByBuilderTest {
         @MethodSource("invalidAliasColumns")
         void rejectsInvalidAliasColumn(String alias, String column, String expectedMessage) {
             OrderByBuilder builder =
-                    new FromBuilder(specFactory, "*").from("orders").as("o").orderBy();
+                    new DSL(specFactory).selectAll().from("orders").as("o").orderBy();
 
             assertThatThrownBy(() -> builder.desc(alias, column))
                     .isInstanceOf(IllegalArgumentException.class)

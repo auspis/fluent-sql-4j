@@ -120,7 +120,6 @@ import ch.lazymaple.f4j.sql.render.standard.StandardSqlDefaultConstraintPsStrate
 import ch.lazymaple.f4j.sql.render.standard.StandardSqlDefaultValuesPsStrategy;
 import ch.lazymaple.f4j.sql.render.standard.StandardSqlDeleteStatementPsStrategy;
 import ch.lazymaple.f4j.sql.render.standard.StandardSqlDenseRankPsStrategy;
-import ch.lazymaple.f4j.sql.render.standard.StandardSqlEscapeStrategy;
 import ch.lazymaple.f4j.sql.render.standard.StandardSqlExceptExpressionPsStrategy;
 import ch.lazymaple.f4j.sql.render.standard.StandardSqlExtractDatePartPsStrategy;
 import ch.lazymaple.f4j.sql.render.standard.StandardSqlForeignKeyConstraintPsStrategy;
@@ -213,7 +212,6 @@ import ch.lazymaple.f4j.sql.render.strategy.DefaultConstraintPsStrategy;
 import ch.lazymaple.f4j.sql.render.strategy.DefaultValuesPsStrategy;
 import ch.lazymaple.f4j.sql.render.strategy.DeleteStatementPsStrategy;
 import ch.lazymaple.f4j.sql.render.strategy.DenseRankPsStrategy;
-import ch.lazymaple.f4j.sql.render.strategy.EscapeStrategy;
 import ch.lazymaple.f4j.sql.render.strategy.ExceptExpressionPsStrategy;
 import ch.lazymaple.f4j.sql.render.strategy.ExtractDatePartPsStrategy;
 import ch.lazymaple.f4j.sql.render.strategy.FetchPsStrategy;
@@ -284,7 +282,7 @@ import ch.lazymaple.f4j.sql.render.strategy.WhenNotMatchedInsertPsStrategy;
 import ch.lazymaple.f4j.sql.render.strategy.WhereClausePsStrategy;
 
 public class AstToPreparedStatementSpecVisitor implements Visitor<PreparedStatementSpec> {
-    private final EscapeStrategy escapeStrategy;
+    private final IdentifierQuoting identifierQuoting;
 
     private final SelectClausePsStrategy selectClauseStrategy;
 
@@ -475,7 +473,7 @@ public class AstToPreparedStatementSpecVisitor implements Visitor<PreparedStatem
     }
 
     private AstToPreparedStatementSpecVisitor(Builder builder) {
-        this.escapeStrategy = builder.escapeStrategy;
+        this.identifierQuoting = builder.identifierQuoting;
         this.selectClauseStrategy = builder.selectClauseStrategy;
         this.fromClauseStrategy = builder.fromClauseStrategy;
         this.whereClauseStrategy = builder.whereClauseStrategy;
@@ -575,8 +573,8 @@ public class AstToPreparedStatementSpecVisitor implements Visitor<PreparedStatem
     }
 
     @Override
-    public EscapeStrategy getEscapeStrategy() {
-        return escapeStrategy;
+    public IdentifierQuoting getIdentifierQuoting() {
+        return identifierQuoting;
     }
 
     @Override
@@ -1051,7 +1049,7 @@ public class AstToPreparedStatementSpecVisitor implements Visitor<PreparedStatem
 
     public static final class Builder {
 
-        private EscapeStrategy escapeStrategy = new StandardSqlEscapeStrategy();
+        private IdentifierQuoting identifierQuoting = IdentifierQuoting.standard();
         private SelectClausePsStrategy selectClauseStrategy = new StandardSqlSelectClausePsStrategy();
         private FromClausePsStrategy fromClauseStrategy = new StandardSqlFromClausePsStrategy();
         private WhereClausePsStrategy whereClauseStrategy = new StandardSqlWhereClausePsStrategy();
@@ -1159,8 +1157,8 @@ public class AstToPreparedStatementSpecVisitor implements Visitor<PreparedStatem
 
         private Builder() {}
 
-        public Builder escapeStrategy(EscapeStrategy escapeStrategy) {
-            this.escapeStrategy = escapeStrategy;
+        public Builder identifierQuoting(IdentifierQuoting identifierQuoting) {
+            this.identifierQuoting = identifierQuoting;
             return this;
         }
 

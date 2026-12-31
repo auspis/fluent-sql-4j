@@ -12,6 +12,7 @@ import ch.lazymaple.f4j.sql.ast.function.JsonQuery;
 import ch.lazymaple.f4j.sql.ast.function.OnEmptyBehavior;
 import ch.lazymaple.f4j.sql.ast.function.WrapperBehavior;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
+import ch.lazymaple.f4j.sql.render.IdentifierQuoting;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 
 class MysqlJsonQueryPsStrategyTest {
@@ -19,7 +20,7 @@ class MysqlJsonQueryPsStrategyTest {
     @Test
     void withBasicArguments() {
         AstToPreparedStatementSpecVisitor specFactory = AstToPreparedStatementSpecVisitor.builder()
-                .escapeStrategy(new MysqlEscapeStrategy())
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .build();
         MysqlJsonQueryPsStrategy strategy = new MysqlJsonQueryPsStrategy();
         JsonQuery jsonQuery = new JsonQuery(ColumnReference.of("users", "address"), Literal.of("$"));
@@ -33,7 +34,7 @@ class MysqlJsonQueryPsStrategyTest {
     @Test
     void withTableQualifiedColumn() {
         AstToPreparedStatementSpecVisitor specFactory = AstToPreparedStatementSpecVisitor.builder()
-                .escapeStrategy(new MysqlEscapeStrategy())
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .build();
         MysqlJsonQueryPsStrategy strategy = new MysqlJsonQueryPsStrategy();
         JsonQuery jsonQuery = new JsonQuery(ColumnReference.of("products", "data"), Literal.of("$.items"));
@@ -49,7 +50,7 @@ class MysqlJsonQueryPsStrategyTest {
     void withReturningTypeIsIgnored() {
         // MySQL does not support RETURNING - it should be ignored
         AstToPreparedStatementSpecVisitor specFactory = AstToPreparedStatementSpecVisitor.builder()
-                .escapeStrategy(new MysqlEscapeStrategy())
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .build();
         MysqlJsonQueryPsStrategy strategy = new MysqlJsonQueryPsStrategy();
         JsonQuery jsonQuery = new JsonQuery(
@@ -71,7 +72,7 @@ class MysqlJsonQueryPsStrategyTest {
     void withWrapperBehaviorIsIgnored() {
         // MySQL does not support wrapper behavior - it should be ignored
         AstToPreparedStatementSpecVisitor specFactory = AstToPreparedStatementSpecVisitor.builder()
-                .escapeStrategy(new MysqlEscapeStrategy())
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .build();
         MysqlJsonQueryPsStrategy strategy = new MysqlJsonQueryPsStrategy();
         JsonQuery jsonQuery = new JsonQuery(
@@ -93,7 +94,7 @@ class MysqlJsonQueryPsStrategyTest {
     void withAllOptionsIgnored() {
         // MySQL does not support RETURNING, wrapper, ON EMPTY, or ON ERROR
         AstToPreparedStatementSpecVisitor specFactory = AstToPreparedStatementSpecVisitor.builder()
-                .escapeStrategy(new MysqlEscapeStrategy())
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .build();
         MysqlJsonQueryPsStrategy strategy = new MysqlJsonQueryPsStrategy();
         JsonQuery jsonQuery = new JsonQuery(
@@ -114,7 +115,7 @@ class MysqlJsonQueryPsStrategyTest {
     @Test
     void withArrayPath() {
         AstToPreparedStatementSpecVisitor specFactory = AstToPreparedStatementSpecVisitor.builder()
-                .escapeStrategy(new MysqlEscapeStrategy())
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .build();
         MysqlJsonQueryPsStrategy strategy = new MysqlJsonQueryPsStrategy();
         JsonQuery jsonQuery = new JsonQuery(ColumnReference.of("documents", "metadata"), Literal.of("$.tags[*]"));

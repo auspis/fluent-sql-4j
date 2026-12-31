@@ -180,7 +180,7 @@ class DSLRegistryComponentTest {
         assertThat(result.isSuccess()).isTrue();
         DSL dsl = result.orElseThrow();
 
-        dsl.select("*").from("test").build(connection);
+        dsl.selectAll().from("test").build(connection);
         // Should still use MySQL dialect (backticks)
         assertThat(sqlCaptor.getValue()).contains("\"test\"");
     }

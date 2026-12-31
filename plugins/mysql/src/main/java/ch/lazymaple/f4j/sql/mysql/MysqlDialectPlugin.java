@@ -8,12 +8,12 @@ import ch.lazymaple.f4j.sql.mysql.render.MysqlCurrentDatePsStrategy;
 import ch.lazymaple.f4j.sql.mysql.render.MysqlCurrentDateTimePsStrategy;
 import ch.lazymaple.f4j.sql.mysql.render.MysqlCustomFunctionCallPsStrategy;
 import ch.lazymaple.f4j.sql.mysql.render.MysqlDateArithmeticRenderStrategy;
-import ch.lazymaple.f4j.sql.mysql.render.MysqlEscapeStrategy;
 import ch.lazymaple.f4j.sql.mysql.render.MysqlJsonExistsPsStrategy;
 import ch.lazymaple.f4j.sql.mysql.render.MysqlJsonQueryPsStrategy;
 import ch.lazymaple.f4j.sql.mysql.render.MysqlJsonValuePsStrategy;
 import ch.lazymaple.f4j.sql.plugin.SqlDialectPlugin;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
+import ch.lazymaple.f4j.sql.render.IdentifierQuoting;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
 
 /**
@@ -168,7 +168,7 @@ public final class MysqlDialectPlugin {
      */
     private static PreparedStatementSpecFactory createPreparedStatementSpecFactory(BuildHookFactory hookFactory) {
         AstToPreparedStatementSpecVisitor astToPsSpecVisitor = AstToPreparedStatementSpecVisitor.builder()
-                .escapeStrategy(new MysqlEscapeStrategy())
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .currentDateStrategy(new MysqlCurrentDatePsStrategy())
                 .currentDateTimeStrategy(new MysqlCurrentDateTimePsStrategy())
                 .dateArithmeticStrategy(new MysqlDateArithmeticRenderStrategy())

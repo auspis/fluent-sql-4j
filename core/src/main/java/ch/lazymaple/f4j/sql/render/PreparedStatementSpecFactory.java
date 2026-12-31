@@ -21,7 +21,7 @@ import ch.lazymaple.f4j.sql.hook.BuildHookFactory;
  * <b>Example usage:</b>
  * <pre>{@code
  * AstToPreparedStatementSpecVisitor astToPsSpecVisitor = AstToPreparedStatementSpecVisitor.builder()
- *     .escapeStrategy(new MysqlEscapeStrategy())
+ *     .identifierQuoting(new IdentifierQuoting('`', '`'))
  *     .build();
  * PreparedStatementSpecFactory specFactory = new PreparedStatementSpecFactory(astToPsSpecVisitor);
  *

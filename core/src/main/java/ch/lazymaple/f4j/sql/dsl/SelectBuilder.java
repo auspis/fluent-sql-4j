@@ -140,7 +140,7 @@ public class SelectBuilder implements SupportsWhere<SelectBuilder>, StatementBui
             return scalarProj;
         }
 
-        if (ColumnReferenceUtil.isWildcard(colRef) || !ColumnReferenceUtil.shouldRetarget(colRef, table.name())) {
+        if (!ColumnReferenceUtil.shouldRetarget(colRef, table.name())) {
             return scalarProj;
         }
 

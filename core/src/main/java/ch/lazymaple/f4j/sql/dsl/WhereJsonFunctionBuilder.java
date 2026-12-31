@@ -21,7 +21,7 @@ import ch.lazymaple.f4j.sql.ast.predicate.IsNull;
  * <p>
  * Example usage:
  * <pre>{@code
- * dsl.select("*")
+ * dsl.selectAll()
  *     .from("users")
  *     .where()
  *     .jsonValue("info", "$.city").eq("Rome")

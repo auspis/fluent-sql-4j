@@ -360,7 +360,7 @@ class PostgreSqlE2E {
     
     @Container
     private static final PostgreSQLContainer<?> postgres = 
-        new PostgreSQLContainer<>("postgres:15.0");
+        new PostgreSQLContainer<>("postgres:19-alpine");
     
     @Test
     void shouldExecuteStringAgg() throws SQLException {
@@ -609,7 +609,7 @@ class PostgreSqlE2E {
     
     @Container
     private static final PostgreSQLContainer<?> postgres = 
-        new PostgreSQLContainer<>("postgres:15.0")
+        new PostgreSQLContainer<>("postgres:19-alpine")
             .withDatabaseName("testdb")
             .withUsername("test")
             .withPassword("test");
