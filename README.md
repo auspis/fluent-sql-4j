@@ -22,7 +22,7 @@ A type-safe SQL builder for Java with multi-dialect support through a plugin sys
 - ✅ Multi-dialect support (MySQL, PostgreSQL, Standard SQL)
 - ✅ Plugin architecture for custom dialects
 - ✅ Fluent DSL API
-- ✅ PreparedStatement support with automatic parameter binding and SQL injection prevention
+- ✅ PreparedStatement support: values are bound, names are quoted, [SQL injection is prevented](docs/DSL_USAGE_GUIDE.md#sql-injection-prevention)
 - ✅ Complex queries: JOINs, subqueries, window functions, aggregates
 - ✅ DDL operations: CREATE TABLE, ALTER, DROP
 - ✅ DML operations: SELECT, INSERT, UPDATE, DELETE, MERGE, TRUNCATE
@@ -72,7 +72,7 @@ PreparedStatement ps = dsl.selectAll()
     .build(connection);
 ```
 
-**Note**: All builders use `.build(connection)` which automatically handles parameter binding, preventing SQL injection attacks. The `Connection` object must be managed by the caller (not closed automatically by the builder).
+**Note**: All builders use `.build(connection)` which binds the values and quotes the names: a string you pass never becomes SQL. What is left to you is in [SQL Injection Prevention](docs/DSL_USAGE_GUIDE.md#sql-injection-prevention). The `Connection` object must be managed by the caller (not closed automatically by the builder).
 
 For more examples, see the [DSL Usage Guide](docs/DSL_USAGE_GUIDE.md).
 

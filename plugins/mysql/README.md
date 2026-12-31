@@ -43,49 +43,48 @@ MySQL's `GROUP_CONCAT` function aggregates strings with custom separators and or
 ```java
 PreparedStatement ps = mysql.select()
     .column("department")
-    .expression(
-        mysql.groupConcat("name")
-            .separator(", ")
-            .build()
-    ).as("employee_names")
+    .groupConcat("name").separator(", ").as("employee_names")
     .from("employees")
-    .groupBy("department")
+    .groupBy()
+        .column("department")
     .build(connection);
 ```
 
 **Generated SQL:**
 
 ```sql
-SELECT "employees"."department",
-       GROUP_CONCAT("employees"."name" SEPARATOR ', ') AS employee_names
-FROM "employees"
-GROUP BY "employees"."department"
+SELECT `department`, GROUP_CONCAT(`name` SEPARATOR ?) AS `employee_names`
+FROM `employees`
+GROUP BY `department`
 ```
 
-#### Advanced Usage with DISTINCT and ORDER BY
+#### Advanced Usage with ORDER BY
+
+The order goes through `CustomFunctionCall`, whose options are `DISTINCT`, `ORDER_BY` and `SEPARATOR`:
 
 ```java
+CustomFunctionCall topProducts = new CustomFunctionCall(
+    FunctionName.of(MysqlFunction.GROUP_CONCAT),
+    List.of(ColumnReference.of("", "product_name")),
+    Map.of(
+        FunctionOptionKeys.ORDER_BY, OrderBy.of(Sorting.desc(ColumnReference.of("", "price"))),
+        FunctionOptionKeys.SEPARATOR, " | "));
+
 PreparedStatement ps = mysql.select()
     .column("category")
-    .expression(
-        mysql.groupConcat("product_name")
-            .distinct()
-            .orderBy("price DESC")
-            .separator(" | ")
-            .build()
-    ).as("top_products")
+    .expression(topProducts).as("top_products")
     .from("products")
-    .groupBy("category")
+    .groupBy()
+        .column("category")
     .build(connection);
 ```
 
 **Generated SQL:**
 
 ```sql
-SELECT "products"."category",
-       GROUP_CONCAT(DISTINCT "products"."product_name" ORDER BY price DESC SEPARATOR ' | ') AS top_products
-FROM "products"
-GROUP BY "products"."category"
+SELECT `category`, GROUP_CONCAT(`product_name` ORDER BY `price` DESC SEPARATOR ?) AS `top_products`
+FROM `products`
+GROUP BY `category`
 ```
 
 #### Complex Query Example
@@ -93,36 +92,30 @@ GROUP BY "products"."category"
 ```java
 PreparedStatement ps = mysql.select()
     .column("department")
-    .expression(
-        mysql.groupConcat("name")
-            .orderBy("salary DESC")
-            .separator(", ")
-            .build()
-    ).as("employees_by_salary")
-    .expression(AggregateCall.avg(ColumnReference.of("employees", "salary")))
-        .as("avg_salary")
-    .expression(AggregateCall.count(ColumnReference.of("employees", "id")))
-        .as("employee_count")
+    .groupConcat("name").separator(", ").as("employees")
+    .avg("salary").as("avg_salary")
+    .count("id").as("employee_count")
     .from("employees")
-    .groupBy("department")
+    .groupBy()
+        .column("department")
     .having()
-        .column("employee_count")
-        .gt(5)
-    .orderBy("avg_salary DESC")
+        .column("employee_count").gt(1)
+    .orderBy()
+        .desc("avg_salary")
     .build(connection);
 ```
 
 **Generated SQL:**
 
 ```sql
-SELECT "employees"."department",
-       GROUP_CONCAT("employees"."name" ORDER BY salary DESC SEPARATOR ', ') AS employees_by_salary,
-       AVG("employees"."salary") AS avg_salary,
-       COUNT("employees"."id") AS employee_count
-FROM "employees"
-GROUP BY "employees"."department"
-HAVING COUNT("employees"."id") > 5
-ORDER BY avg_salary DESC
+SELECT `department`,
+       GROUP_CONCAT(`name` SEPARATOR ?) AS `employees`,
+       AVG(`salary`) AS `avg_salary`,
+       COUNT(`id`) AS `employee_count`
+FROM `employees`
+GROUP BY `department`
+HAVING `employee_count` > ?
+ORDER BY `avg_salary` DESC
 ```
 
 ### Combining Standard and MySQL-Specific Features
@@ -130,35 +123,26 @@ ORDER BY avg_salary DESC
 You can use both standard SQL features and MySQL-specific functions:
 
 ```java
-// Use both standard window functions and MySQL GROUP_CONCAT
 PreparedStatement ps = mysql.select()
-    .column("region")
-    .rowNumber()
-        .partitionBy("region")
-        .orderByDesc("total_sales")
-        .as("region_rank")
-    .expression(
-        mysql.groupConcat("store_name")
-            .orderBy("total_sales DESC")
-            .separator(" > ")
-            .build()
-    ).as("top_stores")
-    .expression(AggregateCall.sum(ColumnReference.of("stores", "total_sales")))
-        .as("region_total")
-    .from("stores")
-    .groupBy("region")
+    .column("department")
+    .rank().orderByDesc("department").as("department_rank")
+    .groupConcat("name").separator(" > ").as("employees")
+    .sum("salary").as("total_salary")
+    .from("employees")
+    .groupBy()
+        .column("department")
     .build(connection);
 ```
 
 **Generated SQL:**
 
 ```sql
-SELECT "stores"."region",
-       ROW_NUMBER() OVER (PARTITION BY "stores"."region" ORDER BY "stores"."total_sales" DESC) AS region_rank,
-       GROUP_CONCAT("stores"."store_name" ORDER BY total_sales DESC SEPARATOR ' > ') AS top_stores,
-       SUM("stores"."total_sales") AS region_total
-FROM "stores"
-GROUP BY "stores"."region"
+SELECT `department`,
+       RANK() OVER (ORDER BY `department` DESC) AS `department_rank`,
+       GROUP_CONCAT(`name` SEPARATOR ?) AS `employees`,
+       SUM(`salary`) AS `total_salary`
+FROM `employees`
+GROUP BY `department`
 ```
 
 ## Additional Resources

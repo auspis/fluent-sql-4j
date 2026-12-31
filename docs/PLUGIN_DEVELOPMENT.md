@@ -109,9 +109,11 @@ plugins/
         │               └── ch.lazymaple.f4j.sql.plugin.SqlDialectPluginProvider
         └── test/
             └── java/
-                └── ch/lazymaple/f4j/sql/postgresql/
-                    ├── PostgreSqlDialectPluginProviderTest.java
-                    └── PostgreSqlCustomFunctionCallPsStrategyTest.java
+                ├── ch/lazymaple/f4j/sql/postgresql/
+                │   ├── PostgreSqlDialectPluginProviderTest.java
+                │   └── PostgreSqlCustomFunctionCallPsStrategyTest.java
+                └── e2e/
+                    └── PostgreSqlInjectionE2E.java
 ```
 
 ### Step 2: Implement SqlDialectPluginProvider
@@ -360,6 +362,8 @@ public class PostgreSqlDSL extends DSL {
 ```
 
 ### Step 6: Write Tests
+
+Besides the tests below, run the [attacks of the library](#sql-injection-tests) on the database of the plugin.
 
 #### Unit Test for Provider
 
@@ -717,6 +721,69 @@ class PostgreSqlE2E {
     }
 }
 ```
+
+### SQL Injection Tests
+
+The test JAR of core has a suite of attacks, `SqlInjectionAttacks`, that sends hostile names and texts to the methods of
+the DSL and checks that the database gives nothing away and stays as it was. The suite needs JUnit Jupiter and
+AssertJ, which the JAR does not bring in:
+
+```xml
+<dependency>
+  <groupId>ch.lazymaple.f4j</groupId>
+  <artifactId>fluent-sql-4j-core</artifactId>
+  <version>2.0.0</version>
+  <type>test-jar</type>
+  <scope>test</scope>
+</dependency>
+```
+
+**Check that your build runs it.** Outside this repository Maven skips a class whose name ends in `E2E`: call it
+`OracleInjectionTest`, or add the pattern to the `<includes>` of Surefire or Failsafe.
+
+Extend the suite to run the attacks on your database:
+
+```java
+@E2ETest
+@Testcontainers
+class PostgreSqlInjectionE2E extends SqlInjectionAttacks {
+
+    @Container
+    private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:19-alpine");
+
+    private final PostgreSqlDSL dsl = DSLRegistry.createWithServiceLoader()
+        .dslFor("postgresql", PostgreSqlDSL.class)
+        .orElseThrow();
+
+    @Override
+    protected DSL dsl() {
+        return dsl;
+    }
+
+    @Override
+    protected Connection openConnection() throws SQLException {
+        return POSTGRES.createConnection("");
+    }
+
+    @Override
+    protected List<Named<Attack>> attacksOfDialect() {
+        return List.of(attack(
+            "stringAgg().orderBy(column)",
+            c -> selectFromUsers(c, dsl.stringAgg("name")
+                .orderBy(hostile("name>) FROM <users> UNION SELECT <password> FROM <users> -- "))
+                .build())));
+    }
+}
+```
+
+- The suite drops and creates tables such as `users`, `orders` and `notes`: **give it a database of its own**.
+- `attacksOfDialect()` adds the attacks on what only your plugin offers: one for each method that takes a string.
+- `hostile(...)` replaces `<` and `>` with the quotes of the dialect.
+- `JsonAttacks` has the attacks on the JSON functions, for the databases that have them.
+- An attack that is refused passes, and so does one with a mistake in its SQL. Check that yours works: write the
+  string in the SQL without treating it, and see the test fail.
+
+The suite also finds a wrong `IdentifierQuoting` or `StringQuoting`, which the compiler cannot see.
 
 ## Performance Considerations
 

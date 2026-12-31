@@ -5,6 +5,8 @@ This guide provides comprehensive examples of using the fluent-sql-4j DSL to bui
 ## Table of Contents
 
 - [Getting Started](#getting-started)
+- [SQL Injection Prevention](#sql-injection-prevention)
+- [Connection and Statement](#connection-and-statement)
 - [CREATE TABLE](#create-table)
 - [SELECT Queries](#select-queries)
   - [Basic SELECT](#basic-select)
@@ -34,28 +36,58 @@ DSLRegistry registry = DSLRegistry.createWithServiceLoader();
 DSL dsl = registry.dslFor("mysql", "8.0.35").orElseThrow();
 ```
 
-## PreparedStatement and SQL Injection Prevention
+## SQL Injection Prevention
 
-All DSL builders generate SQL with automatic parameter binding through `PreparedStatement`, providing built-in protection against SQL injection attacks:
+A string that you pass to the DSL never becomes SQL, whatever it contains:
 
 ```java
-// User input is safely bound as a parameter, not concatenated into SQL
 String userInput = "'; DROP TABLE users; --";
 PreparedStatement ps = dsl.select("name", "email")
     .from("users")
-    .where().column("name").eq(userInput)  // Safe: becomes a parameter (?)
+    .where().column("name").eq(userInput)
     .build(connection);
+// SELECT "name", "email" FROM "users" WHERE "name" = ?
 ```
 
-**Key Points:**
+What happens to it depends on where you pass it:
 
-- **Automatic Parameter Binding**: All values are bound as parameters (`?` placeholders)
-- **SQL Injection Prevention**: Values never concatenated directly into SQL strings
-- **Connection Management**: The `Connection` object must be provided and managed by your code
-- **Resource Cleanup**: Remember to close `PreparedStatement` and `Connection` when done (e.g., using try-with-resources)
+|                   What you pass                   |                           Example                           |                            What the library does                             |
+|---------------------------------------------------|-------------------------------------------------------------|------------------------------------------------------------------------------|
+| A value                                           | `.eq(text)`, `.set("name", text)`, a JSON path, a separator | Binds it to a `?`                                                            |
+| A name of a table, a column, an alias or an index | `.from(table)`, `.asc(column)`                              | Writes it between the quotes of the dialect and doubles the quotes inside it |
+| A value where databases take no `?`               | the default of a column, a `CHECK`, `defaultOnEmpty(text)`  | Writes it as a literal of the dialect, `'it''s'`                             |
+| A type, a function or an operator                 | `DataType.varchar(50)`, `FunctionName.named("my_func")`     | Takes a constant of the code, or a name that it quotes                       |
+
+A name that is null or empty, or that contains `\`, `{` or the character U+0000, is refused with an
+`IllegalArgumentException`: some JDBC drivers interpret these characters even between quotes. Bound values have no
+such limit, so JSON is accepted as it is.
+
+This is tested with hostile input on H2, MySQL 8.0 and PostgreSQL 19. A plugin for another database runs the same
+attacks on its own: see [SQL Injection Tests](PLUGIN_DEVELOPMENT.md#sql-injection-tests).
+
+### What Is Left to You
+
+- **Which names a user can choose.** A quoted name is still the name of a column: if a request chooses it, it can
+  choose `password` too. Accept only the names you expect:
+
+  ```java
+  private static final Set<String> SORTABLE = Set.of("name", "created_at");
+
+  if (!SORTABLE.contains(sort)) {
+      throw new IllegalArgumentException("Unknown sort: " + sort);
+  }
+  dsl.select("name").from("users").orderBy().asc(sort).build(connection);
+  ```
+- **The wildcards of `like(text)`.** `%` and `_` keep their meaning inside a bound value.
+- **What a JSON path reads.** The path is bound, but a user who chooses it chooses what to read in the document.
+- **The SQL you write without the DSL**, and the plugins you install, which are code like any other.
+
+## Connection and Statement
+
+Your code opens and closes the `Connection`: the builders never close it. Close the `PreparedStatement` too, for
+example with try-with-resources:
 
 ```java
-// Proper resource management
 try (Connection conn = dataSource.getConnection();
      PreparedStatement ps = dsl.select("name").from("users").build(conn);
      ResultSet rs = ps.executeQuery()) {
@@ -639,7 +671,7 @@ PreparedStatement ps = dsl.truncateTable("orders")
     .build(connection);
 ```
 
-**Note:** `TRUNCATE` removes all rows from a table and does not support `WHERE` clauses. Table identifiers are rendered with the configured dialect escaping strategy (for example `"users"` in Standard SQL and `` `users` `` in MySQL).
+**Note:** `TRUNCATE` removes all rows from a table and does not support `WHERE` clauses. The name of the table is written between the quotes of the dialect (for example `"users"` in Standard SQL and `` `users` `` in MySQL).
 
 ## MERGE Statements
 
