@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.Test;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
+import ch.lazymaple.f4j.sql.ast.ddl.DataType;
+import ch.lazymaple.f4j.sql.ast.ddl.StandardDataType;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.ast.function.BehaviorKind;
@@ -38,7 +40,7 @@ class StandardSqlJsonQueryPsStrategyTest {
         JsonQuery jsonQuery = new JsonQuery(
                 ColumnReference.of("products", "data"),
                 Literal.of("$.tags"),
-                "JSON",
+                DataType.of(StandardDataType.JSON),
                 WrapperBehavior.WITH_WRAPPER,
                 OnEmptyBehavior.defaultValue("EMPTY ARRAY"),
                 BehaviorKind.NONE);

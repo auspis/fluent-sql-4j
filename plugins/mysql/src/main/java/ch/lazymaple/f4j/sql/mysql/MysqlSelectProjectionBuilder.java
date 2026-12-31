@@ -9,8 +9,8 @@ import ch.lazymaple.f4j.sql.ast.expression.ColumnReferenceUtil;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
 import ch.lazymaple.f4j.sql.ast.function.CustomFunctionCall;
+import ch.lazymaple.f4j.sql.ast.function.FunctionName;
 import ch.lazymaple.f4j.sql.dsl.SelectProjectionBuilder;
-import ch.lazymaple.f4j.sql.mysql.render.MysqlFunctionCallNames;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
 
 /**
@@ -115,8 +115,8 @@ public class MysqlSelectProjectionBuilder extends SelectProjectionBuilder<MysqlS
 
         Literal<String> formatLiteral = Literal.of(format);
 
-        CustomFunctionCall dateFormatCall =
-                new CustomFunctionCall(MysqlFunctionCallNames.DATE_FORMAT, List.of(columnRef, formatLiteral), Map.of());
+        CustomFunctionCall dateFormatCall = new CustomFunctionCall(
+                FunctionName.of(MysqlFunction.DATE_FORMAT), List.of(columnRef, formatLiteral), Map.of());
 
         return expression(dateFormatCall);
     }
@@ -159,8 +159,8 @@ public class MysqlSelectProjectionBuilder extends SelectProjectionBuilder<MysqlS
 
         Literal<String> defaultLiteral = Literal.of(defaultValue);
 
-        CustomFunctionCall ifnullCall =
-                new CustomFunctionCall(MysqlFunctionCallNames.IFNULL, List.of(columnRef, defaultLiteral), Map.of());
+        CustomFunctionCall ifnullCall = new CustomFunctionCall(
+                FunctionName.of(MysqlFunction.IFNULL), List.of(columnRef, defaultLiteral), Map.of());
 
         return expression(ifnullCall);
     }
@@ -178,8 +178,8 @@ public class MysqlSelectProjectionBuilder extends SelectProjectionBuilder<MysqlS
         Objects.requireNonNull(expression, "Expression must not be null");
         Objects.requireNonNull(defaultExpression, "Default expression must not be null");
 
-        CustomFunctionCall ifnullCall =
-                new CustomFunctionCall(MysqlFunctionCallNames.IFNULL, List.of(expression, defaultExpression), Map.of());
+        CustomFunctionCall ifnullCall = new CustomFunctionCall(
+                FunctionName.of(MysqlFunction.IFNULL), List.of(expression, defaultExpression), Map.of());
 
         return expression(ifnullCall);
     }

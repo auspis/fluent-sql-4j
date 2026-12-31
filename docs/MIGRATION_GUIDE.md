@@ -228,3 +228,41 @@ dsl.select().countStar().from("users")
 ```
 
 For the same reason `ColumnReference.star()` and `ColumnReferenceUtil.isWildcard(...)` are gone.
+
+## 8. Types, functions and operators
+
+A type, a function name or an arithmetic operator used to be a string that ran as SQL. It is now a constant of an enum,
+or the name of something that you created, which is quoted.
+
+```java
+// 1.4.4
+Cast.of(age, "VARCHAR(50)")
+Cast.of(age, "SIGNED")
+.jsonValue("data", "$.price").returning("DECIMAL(10,2)")
+new CustomFunctionCall("UPPER", arguments, Map.of())
+new CustomFunctionCall("my_func", arguments, Map.of())
+new BinaryArithmeticExpression(price, "*", quantity)
+// 2.0.0
+Cast.of(age, DataType.varchar(50))
+Cast.of(age, DataType.of(MysqlDataType.SIGNED))
+.jsonValue("data", "$.price").returning(DataType.decimal(10, 2))
+new CustomFunctionCall(FunctionName.of(StandardFunction.UPPER), arguments, Map.of())
+new CustomFunctionCall(FunctionName.named("my_func"), arguments, Map.of())
+new BinaryArithmeticExpression(price, ArithmeticOperator.MULTIPLICATION, quantity)
+```
+
+- The types are in `StandardDataType`, `MysqlDataType` and `PostgreSqlDataType`, the functions in `StandardFunction`,
+  `MysqlFunction` and `PostgreSqlFunction`. For one that is missing, write an enum of yours that implements `SqlSyntax`.
+- The parameters of a type are whole numbers: `new ParameterizedDataType(...)` takes a `List<Integer>`, no longer a
+  list of expressions.
+- `DataType.named(...)` and `FunctionName.named(...)` are for the types and the functions that you created. The name is
+  quoted, so its case has to match: on PostgreSQL a function created as `My_Func` without quotes is `"my_func"`. With a
+  schema: `FunctionName.named("app", "my_func")`.
+- `orderBy(...)` of `stringAgg`, `arrayAgg` and `jsonbAgg` on PostgreSQL takes the name of a column:
+  `.orderBy("created_at DESC")` becomes `.orderByDesc("created_at")`, and a second call adds a second column.
+- `FunctionCallNames`, `MysqlFunctionCallNames` and `PostgreSqlFunctionCallNames` are gone. The keys of the options of a
+  `CustomFunctionCall` are in `FunctionOptionKeys`, and the value of `ORDER_BY` is an `OrderBy`.
+- On MySQL a `CustomFunctionCall` accepts only the options of `GROUP_CONCAT` (`DISTINCT`, `ORDER_BY` and `SEPARATOR`) and
+  refuses any other with an `IllegalArgumentException`. The classes that wrote the options,
+  `CustomFunctionCallOptions` and its implementations, are gone.
+

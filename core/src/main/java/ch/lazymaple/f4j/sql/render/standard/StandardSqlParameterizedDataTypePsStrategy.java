@@ -1,5 +1,6 @@
 package ch.lazymaple.f4j.sql.render.standard;
 
+import java.util.List;
 import java.util.stream.Collectors;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
@@ -13,19 +14,10 @@ public class StandardSqlParameterizedDataTypePsStrategy implements Parameterized
     @Override
     public PreparedStatementSpec handle(
             ParameterizedDataType type, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
-        var parameterResults = type.parameters().stream()
-                .map(param -> param.accept(astToPsSpecVisitor, ctx))
-                .collect(Collectors.toList());
+        // written in the SQL, since a database takes no placeholder inside a type
+        String parameters = type.parameters().stream().map(String::valueOf).collect(Collectors.joining(", "));
 
-        var combinedParameters = parameterResults.stream()
-                .flatMap(dto -> dto.parameters().stream())
-                .collect(Collectors.toList());
-
-        var parameterSql =
-                parameterResults.stream().map(PreparedStatementSpec::sql).collect(Collectors.joining(", "));
-
-        var sql = String.format("%s(%s)", type.name(), parameterSql);
-
-        return new PreparedStatementSpec(sql, combinedParameters);
+        return new PreparedStatementSpec(
+                type.name().sql(astToPsSpecVisitor.getIdentifierQuoting()::quote) + "(" + parameters + ")", List.of());
     }
 }

@@ -1,5 +1,6 @@
 package ch.lazymaple.f4j.sql.dsl;
 
+import ch.lazymaple.f4j.sql.ast.ddl.DataType;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReferenceUtil;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
@@ -22,7 +23,7 @@ import ch.lazymaple.f4j.sql.ast.function.WrapperBehavior;
  * dsl.select()
  *     .column("name")
  *     .jsonExists("data", "$.email").as("has_email")
- *     .jsonValue("data", "$.price").returning("DECIMAL(10,2)").as("price")
+ *     .jsonValue("data", "$.price").returning(DataType.decimal(10, 2)).as("price")
  *     .jsonQuery("data", "$.items").withWrapper().as("items")
  *     .from("products")
  *     .build();
@@ -38,7 +39,7 @@ public class JsonFunctionBuilder<PARENT extends SelectProjectionBuilder<PARENT>>
     private final JsonFunctionType functionType;
 
     // Configuration options
-    private String returningType;
+    private DataType returningType;
     private WrapperBehavior wrapperBehavior;
     private OnEmptyBehavior onEmptyBehavior;
     private BehaviorKind onErrorBehavior;
@@ -59,10 +60,10 @@ public class JsonFunctionBuilder<PARENT extends SelectProjectionBuilder<PARENT>>
     /**
      * Specifies the return type for JSON_VALUE or JSON_QUERY functions.
      *
-     * @param type the SQL data type (e.g., "DECIMAL(10,2)", "VARCHAR(100)", "JSON")
+     * @param type the SQL data type, such as {@code DataType.decimal(10, 2)}
      * @return this builder for method chaining
      */
-    public JsonFunctionBuilder<PARENT> returning(String type) {
+    public JsonFunctionBuilder<PARENT> returning(DataType type) {
         this.returningType = type;
         return this;
     }

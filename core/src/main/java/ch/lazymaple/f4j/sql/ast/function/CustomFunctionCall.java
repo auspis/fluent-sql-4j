@@ -16,21 +16,22 @@ import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
  * <p>
  * The function is represented by:
  * <ul>
- *   <li><b>functionName</b>: The name of the function (e.g., "GROUP_CONCAT")</li>
+ *   <li><b>functionName</b>: The name of the function, one of the database or one that you created</li>
  *   <li><b>arguments</b>: List of scalar expressions as function arguments</li>
- *   <li><b>options</b>: Additional options/modifiers (e.g., ORDER BY, SEPARATOR, DISTINCT)</li>
+ *   <li><b>options</b>: Additional options/modifiers (see {@link FunctionOptionKeys})</li>
  * </ul>
  *
  * @param functionName the name of the custom function
  * @param arguments the list of arguments to the function
  * @param options additional options/modifiers as key-value pairs
  */
-public record CustomFunctionCall(String functionName, List<ScalarExpression> arguments, Map<String, Object> options)
+public record CustomFunctionCall(
+        FunctionName functionName, List<ScalarExpression> arguments, Map<String, Object> options)
         implements ScalarExpression {
 
     public CustomFunctionCall {
-        if (functionName == null || functionName.trim().isEmpty()) {
-            throw new IllegalArgumentException("Function name cannot be null or empty");
+        if (functionName == null) {
+            throw new IllegalArgumentException("Function name cannot be null");
         }
         arguments = arguments == null ? List.of() : List.copyOf(arguments);
         options = options == null ? Map.of() : Map.copyOf(options);

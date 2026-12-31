@@ -6,6 +6,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
+import ch.lazymaple.f4j.sql.ast.ddl.DataType;
 import ch.lazymaple.f4j.sql.ast.expression.Cast;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
@@ -28,7 +29,7 @@ class StandardSqlCastPsStrategyTest {
     @Test
     void handleCastWithLiteral() {
         // Given
-        Cast cast = Cast.of(Literal.of("hello"), "VARCHAR(100)");
+        Cast cast = Cast.of(Literal.of("hello"), DataType.varchar(100));
 
         // When
         PreparedStatementSpec result = strategy.handle(cast, specFactory, ctx);
@@ -41,7 +42,7 @@ class StandardSqlCastPsStrategyTest {
     @Test
     void handleCastWithColumnReference() {
         // Given
-        Cast cast = Cast.of(ColumnReference.of("users", "user_id"), "VARCHAR(50)");
+        Cast cast = Cast.of(ColumnReference.of("users", "user_id"), DataType.varchar(50));
 
         // When
         PreparedStatementSpec result = strategy.handle(cast, specFactory, ctx);
@@ -54,17 +55,17 @@ class StandardSqlCastPsStrategyTest {
     @Test
     void handleCastWithDifferentDataTypes() {
         // Given INT cast
-        Cast intCast = Cast.of(Literal.of("123"), "INT");
+        Cast intCast = Cast.of(Literal.of("123"), DataType.integer());
 
         // When
         PreparedStatementSpec intResult = strategy.handle(intCast, specFactory, ctx);
 
         // Then
-        assertThat(intResult.sql()).isEqualTo("CAST(? AS INT)");
+        assertThat(intResult.sql()).isEqualTo("CAST(? AS INTEGER)");
         assertThat(intResult.parameters()).containsExactly("123");
 
         // Given DATE cast
-        Cast dateCast = Cast.of(Literal.of("2023-01-01"), "DATE");
+        Cast dateCast = Cast.of(Literal.of("2023-01-01"), DataType.date());
 
         // When
         PreparedStatementSpec dateResult = strategy.handle(dateCast, specFactory, ctx);

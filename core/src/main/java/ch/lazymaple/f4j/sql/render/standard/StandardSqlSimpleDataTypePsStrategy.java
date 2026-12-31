@@ -15,6 +15,6 @@ public class StandardSqlSimpleDataTypePsStrategy implements SimpleDataTypePsStra
             SimpleDataType type, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
         // Simple data types are static DDL elements without parameters
         // Inline rendering logic from StandardSqlSimpleDataTypeRenderStrategy
-        return new PreparedStatementSpec(type.name(), List.of());
+        return new PreparedStatementSpec(type.name().sql(astToPsSpecVisitor.getIdentifierQuoting()::quote), List.of());
     }
 }

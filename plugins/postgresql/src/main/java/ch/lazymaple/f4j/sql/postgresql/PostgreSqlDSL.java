@@ -1,6 +1,5 @@
 package ch.lazymaple.f4j.sql.postgresql;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -9,9 +8,10 @@ import ch.lazymaple.f4j.sql.ast.expression.ColumnReferenceUtil;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
 import ch.lazymaple.f4j.sql.ast.function.CustomFunctionCall;
+import ch.lazymaple.f4j.sql.ast.function.FunctionName;
+import ch.lazymaple.f4j.sql.ast.function.FunctionOptionKeys;
+import ch.lazymaple.f4j.sql.ast.function.StandardFunction;
 import ch.lazymaple.f4j.sql.dsl.DSL;
-import ch.lazymaple.f4j.sql.postgresql.render.PostgreSqlFunctionCallNames;
-import ch.lazymaple.f4j.sql.postgresql.render.PostgreSqlFunctionCallNames.Options;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
 
 /**
@@ -89,7 +89,7 @@ public class PostgreSqlDSL extends DSL {
      */
     public ScalarExpression toChar(ScalarExpression expression, String format) {
         return new CustomFunctionCall(
-                PostgreSqlFunctionCallNames.TO_CHAR, List.of(expression, Literal.of(format)), Map.of());
+                FunctionName.of(PostgreSqlFunction.TO_CHAR), List.of(expression, Literal.of(format)), Map.of());
     }
 
     /**
@@ -103,7 +103,7 @@ public class PostgreSqlDSL extends DSL {
      */
     public ScalarExpression dateTrunc(String field, ScalarExpression expression) {
         return new CustomFunctionCall(
-                PostgreSqlFunctionCallNames.DATE_TRUNC, List.of(Literal.of(field), expression), Map.of());
+                FunctionName.of(PostgreSqlFunction.DATE_TRUNC), List.of(Literal.of(field), expression), Map.of());
     }
 
     /**
@@ -119,7 +119,7 @@ public class PostgreSqlDSL extends DSL {
         if (expressions.length == 0 || expressions.length > 2) {
             throw new IllegalArgumentException("AGE requires 1 or 2 arguments");
         }
-        return new CustomFunctionCall(PostgreSqlFunctionCallNames.AGE, List.of(expressions), Map.of());
+        return new CustomFunctionCall(FunctionName.of(PostgreSqlFunction.AGE), List.of(expressions), Map.of());
     }
 
     /**
@@ -134,7 +134,7 @@ public class PostgreSqlDSL extends DSL {
         if (expressions.length < 2) {
             throw new IllegalArgumentException("COALESCE requires at least 2 arguments");
         }
-        return new CustomFunctionCall(PostgreSqlFunctionCallNames.COALESCE, List.of(expressions), Map.of());
+        return new CustomFunctionCall(FunctionName.of(StandardFunction.COALESCE), List.of(expressions), Map.of());
     }
 
     /**
@@ -147,15 +147,14 @@ public class PostgreSqlDSL extends DSL {
      * @return a CustomFunctionCall representing NULLIF
      */
     public ScalarExpression nullIf(ScalarExpression expr1, ScalarExpression expr2) {
-        return new CustomFunctionCall(PostgreSqlFunctionCallNames.NULLIF, List.of(expr1, expr2), Map.of());
+        return new CustomFunctionCall(FunctionName.of(StandardFunction.NULLIF), List.of(expr1, expr2), Map.of());
     }
 
     /**
      * Builder for STRING_AGG function with all its options.
      */
-    public class StringAggBuilder {
+    public class StringAggBuilder extends OrderedAggregateBuilder<StringAggBuilder> {
         private final ColumnReference column;
-        private String orderBy;
         private String separator = ",";
         private boolean distinct = false;
 
@@ -167,14 +166,8 @@ public class PostgreSqlDSL extends DSL {
             this.column = ColumnReferenceUtil.createWithTableReference(table, column);
         }
 
-        /**
-         * Adds ORDER BY clause to STRING_AGG.
-         *
-         * @param orderBy the order by expression
-         * @return this builder
-         */
-        public StringAggBuilder orderBy(String orderBy) {
-            this.orderBy = orderBy;
+        @Override
+        StringAggBuilder self() {
             return this;
         }
 
@@ -205,31 +198,27 @@ public class PostgreSqlDSL extends DSL {
          * @return a CustomFunctionCall representing STRING_AGG
          */
         public ScalarExpression build() {
-            Map<String, Object> options = new HashMap<>();
-            if (orderBy != null) {
-                options.put(Options.ORDER_BY, orderBy);
-            }
-            options.put(Options.SEPARATOR, separator);
-            options.put(Options.DISTINCT, distinct);
+            Map<String, Object> options = options();
+            options.put(FunctionOptionKeys.SEPARATOR, separator);
+            options.put(FunctionOptionKeys.DISTINCT, distinct);
 
-            return new CustomFunctionCall(PostgreSqlFunctionCallNames.STRING_AGG, List.of(column), options);
+            return new CustomFunctionCall(FunctionName.of(PostgreSqlFunction.STRING_AGG), List.of(column), options);
         }
     }
 
     /**
      * Builder for ARRAY_AGG function.
      */
-    public class ArrayAggBuilder {
+    public class ArrayAggBuilder extends OrderedAggregateBuilder<ArrayAggBuilder> {
         private final ColumnReference column;
-        private String orderBy;
         private boolean distinct = false;
 
         ArrayAggBuilder(String column) {
             this.column = ColumnReferenceUtil.createWithTableReference("", column);
         }
 
-        public ArrayAggBuilder orderBy(String orderBy) {
-            this.orderBy = orderBy;
+        @Override
+        ArrayAggBuilder self() {
             return this;
         }
 
@@ -239,39 +228,30 @@ public class PostgreSqlDSL extends DSL {
         }
 
         public ScalarExpression build() {
-            Map<String, Object> options = new HashMap<>();
-            if (orderBy != null) {
-                options.put(Options.ORDER_BY, orderBy);
-            }
-            options.put(Options.DISTINCT, distinct);
+            Map<String, Object> options = options();
+            options.put(FunctionOptionKeys.DISTINCT, distinct);
 
-            return new CustomFunctionCall(PostgreSqlFunctionCallNames.ARRAY_AGG, List.of(column), options);
+            return new CustomFunctionCall(FunctionName.of(PostgreSqlFunction.ARRAY_AGG), List.of(column), options);
         }
     }
 
     /**
      * Builder for JSONB_AGG function.
      */
-    public class JsonbAggBuilder {
+    public class JsonbAggBuilder extends OrderedAggregateBuilder<JsonbAggBuilder> {
         private final ColumnReference column;
-        private String orderBy;
 
         JsonbAggBuilder(String column) {
             this.column = ColumnReferenceUtil.createWithTableReference("", column);
         }
 
-        public JsonbAggBuilder orderBy(String orderBy) {
-            this.orderBy = orderBy;
+        @Override
+        JsonbAggBuilder self() {
             return this;
         }
 
         public ScalarExpression build() {
-            Map<String, Object> options = new HashMap<>();
-            if (orderBy != null) {
-                options.put(Options.ORDER_BY, orderBy);
-            }
-
-            return new CustomFunctionCall(PostgreSqlFunctionCallNames.JSONB_AGG, List.of(column), options);
+            return new CustomFunctionCall(FunctionName.of(PostgreSqlFunction.JSONB_AGG), List.of(column), options());
         }
     }
 }

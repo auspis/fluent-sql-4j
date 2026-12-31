@@ -32,7 +32,8 @@ public class StandardSqlCustomFunctionCallPsStrategy implements CustomFunctionCa
                 })
                 .collect(Collectors.joining(", "));
 
-        String sql = functionCall.functionName() + "(" + args + ")";
+        String sql = functionCall.functionName().term().sql(astToPsSpecVisitor.getIdentifierQuoting()::quote) + "("
+                + args + ")";
         return new PreparedStatementSpec(sql, allParams);
     }
 }

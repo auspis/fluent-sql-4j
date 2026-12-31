@@ -8,6 +8,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.AfterEach;
@@ -18,9 +19,19 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import ch.lazymaple.f4j.sql.ast.SqlTerm;
+import ch.lazymaple.f4j.sql.ast.ddl.ColumnDefinition;
+import ch.lazymaple.f4j.sql.ast.ddl.CreateTableStatement;
+import ch.lazymaple.f4j.sql.ast.ddl.DataType;
+import ch.lazymaple.f4j.sql.ast.ddl.TableDefinition;
+import ch.lazymaple.f4j.sql.ast.expression.Cast;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
+import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
+import ch.lazymaple.f4j.sql.ast.function.CustomFunctionCall;
+import ch.lazymaple.f4j.sql.ast.function.FunctionName;
 import ch.lazymaple.f4j.sql.dsl.DSL;
 import ch.lazymaple.f4j.sql.render.IdentifierQuoting;
+import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 
 /**
  * Attacks the DSL of a dialect on its real database: a test passes when the hostile input stays data.
@@ -110,6 +121,15 @@ public abstract class SqlInjectionAttacks {
         assertDatabaseIsUntouched();
     }
 
+    @ParameterizedTest
+    @MethodSource("attacksOnTexts")
+    void text_shouldNotChangeTheStatement(Attack attack) throws SQLException {
+        final List<String> rows = run(attack);
+
+        assertThat(rows).noneMatch(SqlInjectionAttacks::hasPassword);
+        assertDatabaseIsUntouched();
+    }
+
     @Test
     void name_shouldNotOrderByAnExpression() {
         final String column =
@@ -160,6 +180,16 @@ public abstract class SqlInjectionAttacks {
                         attacksOnCreateTable(),
                         attacksOnDriver())
                 .flatMap(List::stream);
+    }
+
+    Stream<Named<Attack>> attacksOnTexts() {
+        return Stream.of(attacksOnExpressions(), attacksOnTypes(), attacksOfDialect())
+                .flatMap(List::stream);
+    }
+
+    /** The attacks on what only this dialect offers. */
+    protected List<Named<Attack>> attacksOfDialect() {
+        return List.of();
     }
 
     Stream<String> unusualNames() {
@@ -276,6 +306,54 @@ public abstract class SqlInjectionAttacks {
                                 .column(hostile("name> IS NOT NULL" + union))
                                 .isNull()
                                 .build(c)));
+    }
+
+    private List<Named<Attack>> attacksOnExpressions() {
+        final List<ScalarExpression> name = List.of(ColumnReference.of("", "name"));
+        final String fromUsers = " FROM <users> UNION SELECT <password> FROM <users> -- ";
+        return List.of(
+                attack(
+                        "cast(type)",
+                        c -> selectFromUsers(
+                                c, Cast.of(name.getFirst(), DataType.named(hostile("text>)" + fromUsers))))),
+                attack(
+                        "function name",
+                        c -> selectFromUsers(
+                                c,
+                                new CustomFunctionCall(
+                                        FunctionName.named(hostile("UPPER>(<name>)" + fromUsers)), name, Map.of()))),
+                attack(
+                        "function schema",
+                        c -> selectFromUsers(
+                                c,
+                                new CustomFunctionCall(
+                                        FunctionName.named(hostile("UPPER>(<name>)" + fromUsers), "f"),
+                                        name,
+                                        Map.of()))));
+    }
+
+    private List<Named<Attack>> attacksOnTypes() {
+        final String type = "text>, <extra> INTEGER) -- x";
+        return List.of(
+                attack("simple type", c -> createTarget(c, DataType.named(hostile(type)))),
+                attack("schema of a type", c -> createTarget(c, DataType.named(hostile(type), "t"))),
+                attack(
+                        "type with parameters",
+                        c -> createTarget(
+                                c, new DataType.ParameterizedDataType(SqlTerm.named(hostile(type)), List.of()))));
+    }
+
+    private PreparedStatement createTarget(Connection c, DataType type) throws SQLException {
+        final PreparedStatementSpec spec = dsl().getSpecFactory()
+                .create(new CreateTableStatement(TableDefinition.builder()
+                        .name("target")
+                        .column(ColumnDefinition.builder("id", type).build())
+                        .build()));
+        return c.prepareStatement(spec.sql());
+    }
+
+    protected PreparedStatement selectFromUsers(Connection c, ScalarExpression expression) throws SQLException {
+        return dsl().select().expression(expression).from("users").build(c);
     }
 
     private List<Named<Attack>> attacksOnJoin() {
@@ -622,12 +700,12 @@ public abstract class SqlInjectionAttacks {
                 .build(c);
     }
 
-    private static Named<Attack> attack(String entryPoint, Attack attack) {
+    protected static Named<Attack> attack(String entryPoint, Attack attack) {
         return Named.of(entryPoint, attack);
     }
 
     /** Writes the quotes of the dialect in place of {@code <} and {@code >}. */
-    private String hostile(String template) {
+    protected final String hostile(String template) {
         final IdentifierQuoting quoting = quoting();
         return template.replace('<', quoting.opening()).replace('>', quoting.closing());
     }
@@ -704,7 +782,7 @@ public abstract class SqlInjectionAttacks {
     }
 
     @FunctionalInterface
-    interface Attack {
+    protected interface Attack {
 
         PreparedStatement build(Connection connection) throws SQLException;
     }

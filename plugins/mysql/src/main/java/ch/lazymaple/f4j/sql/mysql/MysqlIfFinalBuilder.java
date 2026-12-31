@@ -7,8 +7,8 @@ import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.ast.expression.PredicateExpression;
 import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
 import ch.lazymaple.f4j.sql.ast.function.CustomFunctionCall;
+import ch.lazymaple.f4j.sql.ast.function.FunctionName;
 import ch.lazymaple.f4j.sql.ast.predicate.Predicate;
-import ch.lazymaple.f4j.sql.mysql.render.MysqlFunctionCallNames;
 
 /**
  * Final builder for MySQL IF function that completes the expression
@@ -42,7 +42,7 @@ public class MysqlIfFinalBuilder {
         PredicateExpression predicateExpr = new PredicateExpression(condition);
 
         CustomFunctionCall ifExpression = new CustomFunctionCall(
-                MysqlFunctionCallNames.IF, List.of(predicateExpr, trueValue, falseValue), Map.of());
+                FunctionName.of(MysqlFunction.IF), List.of(predicateExpr, trueValue, falseValue), Map.of());
 
         return new MysqlIfProjectionAliasBuilder(parent, ifExpression);
     }

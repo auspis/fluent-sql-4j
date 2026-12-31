@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.Test;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
+import ch.lazymaple.f4j.sql.ast.ddl.DataType;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.ast.function.BehaviorKind;
@@ -53,7 +54,7 @@ class MysqlJsonValuePsStrategyTest {
                 .build();
         MysqlJsonValuePsStrategy strategy = new MysqlJsonValuePsStrategy();
         JsonValue jsonValue =
-                new JsonValue(ColumnReference.of("products", "price"), Literal.of("$.amount"), "DECIMAL(10,2)");
+                new JsonValue(ColumnReference.of("products", "price"), Literal.of("$.amount"), DataType.decimal(10, 2));
 
         PreparedStatementSpec result = strategy.handle(jsonValue, specFactory, new AstContext());
 
@@ -72,7 +73,7 @@ class MysqlJsonValuePsStrategyTest {
         JsonValue jsonValue = new JsonValue(
                 ColumnReference.of("products", "data"),
                 Literal.of("$.discount"),
-                "DECIMAL(10,2)",
+                DataType.decimal(10, 2),
                 OnEmptyBehavior.defaultValue("0.00"),
                 BehaviorKind.ERROR);
 

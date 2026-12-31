@@ -7,8 +7,9 @@ import static org.mockito.Mockito.mock;
 import org.junit.jupiter.api.Test;
 
 import ch.lazymaple.f4j.sql.ast.function.CustomFunctionCall;
+import ch.lazymaple.f4j.sql.ast.function.FunctionName;
+import ch.lazymaple.f4j.sql.ast.function.FunctionOptionKeys;
 import ch.lazymaple.f4j.sql.dsl.DSL;
-import ch.lazymaple.f4j.sql.mysql.render.MysqlFunctionCallNames;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
 
 class MysqlDSLTest {
@@ -31,9 +32,9 @@ class MysqlDSLTest {
 
         assertThat(result).isInstanceOf(CustomFunctionCall.class);
         CustomFunctionCall call = (CustomFunctionCall) result;
-        assertThat(call.functionName()).isEqualTo(MysqlFunctionCallNames.GROUP_CONCAT);
+        assertThat(call.functionName()).isEqualTo(FunctionName.of(MysqlFunction.GROUP_CONCAT));
         assertThat(call.arguments()).hasSize(1);
-        assertThat(call.options()).containsEntry(MysqlFunctionCallNames.Options.SEPARATOR, ", ");
+        assertThat(call.options()).containsEntry(FunctionOptionKeys.SEPARATOR, ", ");
     }
 
     @Test

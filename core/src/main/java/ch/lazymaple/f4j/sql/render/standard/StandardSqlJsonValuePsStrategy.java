@@ -28,7 +28,11 @@ public class StandardSqlJsonValuePsStrategy implements JsonValuePsStrategy {
         sql.append(pathResult.sql());
 
         if (jsonValue.returningType() != null) {
-            sql.append(" RETURNING ").append(jsonValue.returningType());
+            sql.append(" RETURNING ")
+                    .append(jsonValue
+                            .returningType()
+                            .accept(astToPsSpecVisitor, ctx)
+                            .sql());
         }
 
         if (jsonValue.onEmptyBehavior().kind() != BehaviorKind.NONE) {

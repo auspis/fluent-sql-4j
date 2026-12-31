@@ -100,6 +100,7 @@ plugins/
         │   │       ├── PostgreSqlDialectPluginProvider.java
         │   │       ├── PostgreSqlDialectPlugin.java
         │   │       ├── PostgreSqlDSL.java
+        │   │       ├── PostgreSqlFunction.java
         │   │       └── render/
         │   │           └── PostgreSqlCustomFunctionCallPsStrategy.java
         │   └── resources/
@@ -173,65 +174,76 @@ On the **module path**, a provider in a module with its own `module-info.java` i
 
 ### Step 4: Create Custom Rendering Strategy
 
-Implement dialect-specific SQL rendering for prepared statements:
+List the functions that only your database has in an enum. Only an enum becomes SQL as it is, so a string that arrives at
+run time cannot end up in the statement:
+
+```java
+package ch.lazymaple.f4j.sql.postgresql;
+
+import ch.lazymaple.f4j.sql.ast.SqlSyntax;
+
+public enum PostgreSqlFunction implements SqlSyntax {
+    STRING_AGG;
+
+    @Override
+    public String sql() {
+        return name();
+    }
+}
+```
+
+Declare the types that only your database has in the same way, for `DataType.of(...)`. The functions and the types of
+standard SQL are already in `StandardFunction` and `StandardDataType`.
+
+Then implement the dialect-specific SQL rendering for prepared statements:
 
 ```java
 package ch.lazymaple.f4j.sql.postgresql.render;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
-import ch.lazymaple.f4j.sql.ast.function.CustomFunctionCall;
+
 import ch.lazymaple.f4j.sql.ast.AstContext;
+import ch.lazymaple.f4j.sql.ast.function.CustomFunctionCall;
+import ch.lazymaple.f4j.sql.ast.function.FunctionName;
+import ch.lazymaple.f4j.sql.ast.function.FunctionOptionKeys;
+import ch.lazymaple.f4j.sql.ast.query.OrderBy;
+import ch.lazymaple.f4j.sql.postgresql.PostgreSqlFunction;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
+import ch.lazymaple.f4j.sql.render.standard.StandardSqlCustomFunctionCallPsStrategy;
 import ch.lazymaple.f4j.sql.render.strategy.CustomFunctionCallPsStrategy;
 
 public class PostgreSqlCustomFunctionCallPsStrategy implements CustomFunctionCallPsStrategy {
 
+    private static final FunctionName STRING_AGG = FunctionName.of(PostgreSqlFunction.STRING_AGG);
+
+    private final CustomFunctionCallPsStrategy standard = new StandardSqlCustomFunctionCallPsStrategy();
+
     @Override
     public PreparedStatementSpec handle(
-            CustomFunctionCall functionCall, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
-        return switch (functionCall.functionName()) {
-            case FUN_STRING_AGG -> renderStringAgg(functionCall, astToPsSpecVisitor, ctx);
-            default -> renderGeneric(functionCall, astToPsSpecVisitor, ctx);
-        };
+            CustomFunctionCall functionCall, AstToPreparedStatementSpecVisitor visitor, AstContext ctx) {
+        return STRING_AGG.equals(functionCall.functionName())
+                ? renderStringAgg(functionCall, visitor, ctx)
+                : standard.handle(functionCall, visitor, ctx);
     }
 
     private PreparedStatementSpec renderStringAgg(
-            CustomFunctionCall call, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
-        List<Object> params = new ArrayList<>();
+            CustomFunctionCall call, AstToPreparedStatementSpecVisitor visitor, AstContext ctx) {
+        PreparedStatementSpec column = call.arguments().getFirst().accept(visitor, ctx);
+        List<Object> params = new ArrayList<>(column.parameters());
 
-        PreparedStatementSpec expr = call.arguments().get(0).accept(astToPsSpecVisitor, ctx);
-        params.addAll(expr.parameters());
+        StringBuilder sql = new StringBuilder("STRING_AGG(").append(column.sql()).append(", ?");
+        params.add(call.options().get(FunctionOptionKeys.SEPARATOR)); // a value: bound, never written in the SQL
 
-        StringBuilder sql = new StringBuilder("STRING_AGG(").append(expr.sql());
-
-        String separator = (String) call.options().get(FunctionCallNames.Options.SEPARATOR);
-        sql.append(", '").append(separator).append("'");
-
-        if (call.options().containsKey(FunctionCallNames.Options.ORDER_BY)) {
-            sql.append(" ORDER BY ").append(call.options().get(FunctionCallNames.Options.ORDER_BY));
+        OrderBy orderBy = (OrderBy) call.options().get(FunctionOptionKeys.ORDER_BY);
+        if (orderBy != null) {
+            PreparedStatementSpec sortings = orderBy.accept(visitor, ctx); // its columns are quoted
+            sql.append(" ORDER BY ").append(sortings.sql());
+            params.addAll(sortings.parameters());
         }
 
-        sql.append(")");
-        return new PreparedStatementSpec(sql.toString(), params);
-    }
-
-    private PreparedStatementSpec renderGeneric(
-            CustomFunctionCall call, AstToPreparedStatementSpecVisitor astToPsSpecVisitor, AstContext ctx) {
-        List<Object> params = new ArrayList<>();
-
-        String args = call.arguments().stream()
-                .map(arg -> {
-                    PreparedStatementSpec spec = arg.accept(astToPsSpecVisitor, ctx);
-                    params.addAll(spec.parameters());
-                    return spec.sql();
-                })
-                .collect(Collectors.joining(", "));
-
-        String sql = call.functionName() + "(" + args + ")";
-        return new PreparedStatementSpec(sql, params);
+        return new PreparedStatementSpec(sql.append(")").toString(), params);
     }
 }
 ```
@@ -282,12 +294,14 @@ public class PostgreSqlDSL extends DSL {
         public ScalarExpression build() {
             Map<String, Object> options = new HashMap<>();
             if (orderBy != null) {
-                options.put(FunctionCallNames.Options.ORDER_BY, orderBy);
+                options.put(
+                    FunctionOptionKeys.ORDER_BY,
+                    OrderBy.of(Sorting.by(ColumnReference.of("", orderBy))));
             }
-            options.put(FunctionCallNames.Options.SEPARATOR, separator);
+            options.put(FunctionOptionKeys.SEPARATOR, separator);
             
             return new CustomFunctionCall(
-                PostgreSqlFunctionCallNames.STRING_AGG,
+                FunctionName.of(PostgreSqlFunction.STRING_AGG),
                 List.of(ColumnReference.of("", column)),
                 options
             );
@@ -434,13 +448,13 @@ public class BadRenderStrategy implements CustomFunctionCallPsStrategy {
 ```java
 // ✅ GOOD: Immutable options
 Map<String, Object> options = Map.of(
-    FunctionCallNames.Options.ORDER_BY, orderBy,
-    FunctionCallNames.Options.SEPARATOR, separator
+    FunctionOptionKeys.ORDER_BY, orderBy,
+    FunctionOptionKeys.SEPARATOR, separator
 );
 
 // ❌ BAD: Mutable options
 Map<String, Object> options = new HashMap<>();
-options.put(FunctionCallNames.Options.ORDER_BY, orderBy); // Can be modified externally
+options.put(FunctionOptionKeys.ORDER_BY, orderBy); // Can be modified externally
 ```
 
 ### Error Handling
@@ -499,7 +513,7 @@ public class MyStrategy implements CustomFunctionCallPsStrategy {
 
     @Override
     public PreparedStatementSpec handle(CustomFunctionCall call, AstToPreparedStatementSpecVisitor visitor, AstContext ctx) {
-        buffer.append(call.functionName());
+        buffer.append(call.arguments().size());
         return new PreparedStatementSpec(buffer.toString(), List.of());
     }
 }
@@ -509,7 +523,7 @@ public class MyStrategy implements CustomFunctionCallPsStrategy {
     @Override
     public PreparedStatementSpec handle(CustomFunctionCall call, AstToPreparedStatementSpecVisitor visitor, AstContext ctx) {
         StringBuilder buffer = new StringBuilder(); // Thread-local
-        buffer.append(call.functionName());
+        buffer.append(call.arguments().size());
         return new PreparedStatementSpec(buffer.toString(), List.of());
     }
 }
@@ -554,18 +568,18 @@ Test individual components in isolation:
 @Test
 void shouldRenderStringAggWithSeparator() {
     CustomFunctionCall call = new CustomFunctionCall(
-        PostgreSqlFunctionCallNames.STRING_AGG,
+        FunctionName.of(PostgreSqlFunction.STRING_AGG),
         List.of(ColumnReference.of("employees", "name")),
-        Map.of(FunctionCallNames.Options.SEPARATOR, ", ")
+        Map.of(FunctionOptionKeys.SEPARATOR, ", ")
     );
 
     AstToPreparedStatementSpecVisitor visitor = AstToPreparedStatementSpecVisitor.builder()
         .customFunctionCallStrategy(new PostgreSqlCustomFunctionCallPsStrategy())
         .build();
 
-    PreparedStatementSpec spec = call.accept(visitor, AstContext.empty());
+    PreparedStatementSpec spec = call.accept(visitor, new AstContext());
 
-    assertThat(spec.sql()).isEqualTo("STRING_AGG(\"employees\".\"name\", ', ')");
+    assertThat(spec.sql()).isEqualTo("STRING_AGG(\"name\", ?)");
 }
 ```
 

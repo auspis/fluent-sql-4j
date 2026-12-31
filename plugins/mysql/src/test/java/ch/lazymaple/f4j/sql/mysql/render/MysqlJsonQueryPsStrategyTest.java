@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.Test;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
+import ch.lazymaple.f4j.sql.ast.ddl.DataType;
+import ch.lazymaple.f4j.sql.ast.ddl.StandardDataType;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.ast.function.BehaviorKind;
@@ -56,7 +58,7 @@ class MysqlJsonQueryPsStrategyTest {
         JsonQuery jsonQuery = new JsonQuery(
                 ColumnReference.of("orders", "items"),
                 Literal.of("$.products"),
-                "JSON",
+                DataType.of(StandardDataType.JSON),
                 WrapperBehavior.NONE,
                 OnEmptyBehavior.returnNull(),
                 BehaviorKind.NONE);
@@ -100,7 +102,7 @@ class MysqlJsonQueryPsStrategyTest {
         JsonQuery jsonQuery = new JsonQuery(
                 ColumnReference.of("orders", "data"),
                 Literal.of("$.history"),
-                "JSON",
+                DataType.of(StandardDataType.JSON),
                 WrapperBehavior.WITHOUT_WRAPPER,
                 OnEmptyBehavior.defaultValue("{}"),
                 BehaviorKind.ERROR);

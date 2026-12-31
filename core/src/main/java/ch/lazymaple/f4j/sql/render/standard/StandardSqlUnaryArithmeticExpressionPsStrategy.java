@@ -11,7 +11,7 @@ public class StandardSqlUnaryArithmeticExpressionPsStrategy implements UnaryArit
     public PreparedStatementSpec handle(
             UnaryArithmeticExpression expression, Visitor<PreparedStatementSpec> renderer, AstContext ctx) {
         PreparedStatementSpec exprResult = expression.expression().accept(renderer, ctx);
-        String sql = String.format("(%s%s)", expression.operator(), exprResult.sql());
+        String sql = String.format("(%s%s)", expression.operator().sql(), exprResult.sql());
         return new PreparedStatementSpec(sql, exprResult.parameters());
     }
 }

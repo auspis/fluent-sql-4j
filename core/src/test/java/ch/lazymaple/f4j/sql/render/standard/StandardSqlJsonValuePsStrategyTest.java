@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.Test;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
+import ch.lazymaple.f4j.sql.ast.ddl.DataType;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.ast.function.BehaviorKind;
@@ -37,13 +38,13 @@ class StandardSqlJsonValuePsStrategyTest {
         JsonValue jsonValue = new JsonValue(
                 ColumnReference.of("products", "data"),
                 Literal.of("$.price"),
-                "DECIMAL(10,2)",
+                DataType.decimal(10, 2),
                 OnEmptyBehavior.defaultValue("0.0"),
                 BehaviorKind.NONE);
 
         PreparedStatementSpec result = strategy.handle(jsonValue, specFactory, new AstContext());
 
-        assertThat(result.sql()).isEqualTo("JSON_VALUE(\"data\", ? RETURNING DECIMAL(10,2) DEFAULT 0.0 ON EMPTY)");
+        assertThat(result.sql()).isEqualTo("JSON_VALUE(\"data\", ? RETURNING DECIMAL(10, 2) DEFAULT 0.0 ON EMPTY)");
         assertThat(result.parameters()).containsExactly("$.price");
     }
 }

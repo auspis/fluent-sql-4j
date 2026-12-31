@@ -17,7 +17,7 @@ class ArithmeticExpressionTest {
         BinaryArithmeticExpression expr = ArithmeticExpression.addition(Literal.of(5), Literal.of(3));
 
         assertThat(expr.lhs()).isInstanceOf(Literal.class);
-        assertThat(expr.operator()).isEqualTo("+");
+        assertThat(expr.operator()).isEqualTo(ArithmeticOperator.ADDITION);
         assertThat(expr.rhs()).isInstanceOf(Literal.class);
     }
 
@@ -28,7 +28,7 @@ class ArithmeticExpressionTest {
         BinaryArithmeticExpression expr = ArithmeticExpression.addition(col1, col2);
 
         assertThat(expr.lhs()).isEqualTo(col1);
-        assertThat(expr.operator()).isEqualTo("+");
+        assertThat(expr.operator()).isEqualTo(ArithmeticOperator.ADDITION);
         assertThat(expr.rhs()).isEqualTo(col2);
     }
 
@@ -39,7 +39,7 @@ class ArithmeticExpressionTest {
         BinaryArithmeticExpression expr = ArithmeticExpression.addition(col, lit);
 
         assertThat(expr.lhs()).isEqualTo(col);
-        assertThat(expr.operator()).isEqualTo("+");
+        assertThat(expr.operator()).isEqualTo(ArithmeticOperator.ADDITION);
         assertThat(expr.rhs()).isEqualTo(lit);
     }
 
@@ -48,7 +48,7 @@ class ArithmeticExpressionTest {
         BinaryArithmeticExpression expr = ArithmeticExpression.subtraction(Literal.of(10), Literal.of(4));
 
         assertThat(expr.lhs()).isInstanceOf(Literal.class);
-        assertThat(expr.operator()).isEqualTo("-");
+        assertThat(expr.operator()).isEqualTo(ArithmeticOperator.SUBTRACTION);
         assertThat(expr.rhs()).isInstanceOf(Literal.class);
     }
 
@@ -58,7 +58,7 @@ class ArithmeticExpressionTest {
         ColumnReference col2 = ColumnReference.of("t2", "b");
         BinaryArithmeticExpression expr = ArithmeticExpression.subtraction(col1, col2);
 
-        assertThat(expr.operator()).isEqualTo("-");
+        assertThat(expr.operator()).isEqualTo(ArithmeticOperator.SUBTRACTION);
         assertThat(expr.lhs()).isEqualTo(col1);
         assertThat(expr.rhs()).isEqualTo(col2);
     }
@@ -68,7 +68,7 @@ class ArithmeticExpressionTest {
         BinaryArithmeticExpression expr = ArithmeticExpression.multiplication(Literal.of(6), Literal.of(7));
 
         assertThat(expr.lhs()).isInstanceOf(Literal.class);
-        assertThat(expr.operator()).isEqualTo("*");
+        assertThat(expr.operator()).isEqualTo(ArithmeticOperator.MULTIPLICATION);
         assertThat(expr.rhs()).isInstanceOf(Literal.class);
     }
 
@@ -78,7 +78,7 @@ class ArithmeticExpressionTest {
         ColumnReference col2 = ColumnReference.of("orders", "unitPrice");
         BinaryArithmeticExpression expr = ArithmeticExpression.multiplication(col1, col2);
 
-        assertThat(expr.operator()).isEqualTo("*");
+        assertThat(expr.operator()).isEqualTo(ArithmeticOperator.MULTIPLICATION);
         assertThat(expr.lhs()).isEqualTo(col1);
         assertThat(expr.rhs()).isEqualTo(col2);
     }
@@ -88,7 +88,7 @@ class ArithmeticExpressionTest {
         BinaryArithmeticExpression expr = ArithmeticExpression.division(Literal.of(20), Literal.of(4));
 
         assertThat(expr.lhs()).isInstanceOf(Literal.class);
-        assertThat(expr.operator()).isEqualTo("/");
+        assertThat(expr.operator()).isEqualTo(ArithmeticOperator.DIVISION);
         assertThat(expr.rhs()).isInstanceOf(Literal.class);
     }
 
@@ -98,7 +98,7 @@ class ArithmeticExpressionTest {
         ColumnReference col2 = ColumnReference.of("stats", "count");
         BinaryArithmeticExpression expr = ArithmeticExpression.division(col1, col2);
 
-        assertThat(expr.operator()).isEqualTo("/");
+        assertThat(expr.operator()).isEqualTo(ArithmeticOperator.DIVISION);
         assertThat(expr.lhs()).isEqualTo(col1);
         assertThat(expr.rhs()).isEqualTo(col2);
     }
@@ -108,7 +108,7 @@ class ArithmeticExpressionTest {
         BinaryArithmeticExpression expr = ArithmeticExpression.modulo(Literal.of(17), Literal.of(5));
 
         assertThat(expr.lhs()).isInstanceOf(Literal.class);
-        assertThat(expr.operator()).isEqualTo("%");
+        assertThat(expr.operator()).isEqualTo(ArithmeticOperator.MODULO);
         assertThat(expr.rhs()).isInstanceOf(Literal.class);
     }
 
@@ -118,7 +118,7 @@ class ArithmeticExpressionTest {
         ColumnReference col2 = ColumnReference.of("numbers", "divisor");
         BinaryArithmeticExpression expr = ArithmeticExpression.modulo(col1, col2);
 
-        assertThat(expr.operator()).isEqualTo("%");
+        assertThat(expr.operator()).isEqualTo(ArithmeticOperator.MODULO);
         assertThat(expr.lhs()).isEqualTo(col1);
         assertThat(expr.rhs()).isEqualTo(col2);
     }
@@ -127,7 +127,7 @@ class ArithmeticExpressionTest {
     void createsUnaryNegationWithLiteral() {
         UnaryArithmeticExpression expr = ArithmeticExpression.negation(Literal.of(42));
 
-        assertThat(expr.operator()).isEqualTo("-");
+        assertThat(expr.operator()).isEqualTo(ArithmeticOperator.SUBTRACTION);
         assertThat(expr.expression()).isInstanceOf(Literal.class);
     }
 
@@ -136,7 +136,7 @@ class ArithmeticExpressionTest {
         ColumnReference col = ColumnReference.of("table", "value");
         UnaryArithmeticExpression expr = ArithmeticExpression.negation(col);
 
-        assertThat(expr.operator()).isEqualTo("-");
+        assertThat(expr.operator()).isEqualTo(ArithmeticOperator.SUBTRACTION);
         assertThat(expr.expression()).isEqualTo(col);
     }
 
@@ -145,7 +145,7 @@ class ArithmeticExpressionTest {
         NullScalarExpression nullExpr = new NullScalarExpression();
         UnaryArithmeticExpression expr = ArithmeticExpression.negation(nullExpr);
 
-        assertThat(expr.operator()).isEqualTo("-");
+        assertThat(expr.operator()).isEqualTo(ArithmeticOperator.SUBTRACTION);
         assertThat(expr.expression()).isEqualTo(nullExpr);
     }
 
@@ -157,7 +157,7 @@ class ArithmeticExpressionTest {
         BinaryArithmeticExpression expr =
                 ArithmeticExpression.addition(ArithmeticExpression.multiplication(col, lit1), lit2);
 
-        assertThat(expr.operator()).isEqualTo("+");
+        assertThat(expr.operator()).isEqualTo(ArithmeticOperator.ADDITION);
         assertThat(expr.lhs()).isInstanceOf(BinaryArithmeticExpression.class);
         assertThat(expr.rhs()).isEqualTo(lit2);
     }
@@ -202,7 +202,7 @@ class ArithmeticExpressionTest {
         BinaryArithmeticExpression totalPrice = ArithmeticExpression.multiplication(qtyTimesPrice, oneMinusDiscount);
 
         assertThat(totalPrice.lhs()).isEqualTo(qtyTimesPrice);
-        assertThat(totalPrice.operator()).isEqualTo("*");
+        assertThat(totalPrice.operator()).isEqualTo(ArithmeticOperator.MULTIPLICATION);
         assertThat(totalPrice.rhs()).isEqualTo(oneMinusDiscount);
     }
 
@@ -213,7 +213,7 @@ class ArithmeticExpressionTest {
         BinaryArithmeticExpression addition = ArithmeticExpression.addition(col1, col2);
         UnaryArithmeticExpression negated = ArithmeticExpression.negation(addition);
 
-        assertThat(negated.operator()).isEqualTo("-");
+        assertThat(negated.operator()).isEqualTo(ArithmeticOperator.SUBTRACTION);
         assertThat(negated.expression()).isEqualTo(addition);
     }
 
@@ -240,6 +240,6 @@ class ArithmeticExpressionTest {
 
         assertThat(expr.lhs()).isInstanceOf(Literal.class);
         assertThat(expr.rhs()).isEqualTo(nullExpr);
-        assertThat(expr.operator()).isEqualTo("+");
+        assertThat(expr.operator()).isEqualTo(ArithmeticOperator.ADDITION);
     }
 }

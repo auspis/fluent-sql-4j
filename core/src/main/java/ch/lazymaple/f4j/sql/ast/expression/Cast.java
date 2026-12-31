@@ -2,24 +2,12 @@ package ch.lazymaple.f4j.sql.ast.expression;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.Visitor;
+import ch.lazymaple.f4j.sql.ast.ddl.DataType;
 import ch.lazymaple.f4j.sql.ast.function.FunctionCall;
 
-public record Cast(ScalarExpression expression, String dataType) implements FunctionCall {
+public record Cast(ScalarExpression expression, DataType dataType) implements FunctionCall {
 
-    // TODO: move to DSL
-    // TODO: evaluate enum see UnaryString
-    //    public static final String SQL_VARCHAR_255 = "VARCHAR(255)";
-    //    public static final String SQL_NVARCHAR_50 = "NVARCHAR(50)";
-    //    public static final String SQL_INT = "INT";
-    //    public static final String SQL_BIGINT = "BIGINT";
-    //    public static final String SQL_DECIMAL_10_2 = "DECIMAL(10,2)";
-    //    public static final String SQL_DATE = "DATE";
-    //    public static final String SQL_DATETIME = "DATETIME";
-    //    public static final String SQL_TIMESTAMP = "TIMESTAMP";
-    //    public static final String SQL_BOOLEAN = "BOOLEAN";
-    //    public static final String SQL_TEXT = "TEXT";
-
-    public static Cast of(ScalarExpression expression, String dataType) {
+    public static Cast of(ScalarExpression expression, DataType dataType) {
         return new Cast(expression, dataType);
     }
 

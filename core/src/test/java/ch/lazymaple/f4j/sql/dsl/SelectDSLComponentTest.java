@@ -15,6 +15,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import ch.lazymaple.f4j.sql.ast.ddl.DataType;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.ast.function.JsonValue;
@@ -92,7 +93,7 @@ class SelectDSLComponentTest {
                 .jsonExists("products", "metadata", "$.tags")
                 .as("has_tags")
                 .jsonValue("products", "metadata", "$.price")
-                .returning("DECIMAL(10,2)")
+                .returning(DataType.decimal(10, 2))
                 .as("price")
                 .jsonQuery("products", "metadata", "$.details")
                 .as("details")
@@ -105,7 +106,7 @@ class SelectDSLComponentTest {
         assertThat(sqlCaptor.getValue()).isEqualTo("""
                 SELECT "name", \
                 JSON_EXISTS("metadata", ?) AS "has_tags", \
-                JSON_VALUE("metadata", ? RETURNING DECIMAL(10,2)) AS "price", \
+                JSON_VALUE("metadata", ? RETURNING DECIMAL(10, 2)) AS "price", \
                 JSON_QUERY("metadata", ?) AS "details" \
                 FROM "products" \
                 WHERE "category" = ?\
@@ -122,7 +123,7 @@ class SelectDSLComponentTest {
                 .column("products", "id")
                 .column("products", "name")
                 .jsonValue("products", "data", "$.discount")
-                .returning("DECIMAL(5,2)")
+                .returning(DataType.decimal(5, 2))
                 .defaultOnEmpty("0.00")
                 .as("discount")
                 .from("products")
@@ -132,7 +133,7 @@ class SelectDSLComponentTest {
 
         assertThat(sqlCaptor.getValue()).isEqualTo("""
                 SELECT "id", "name", \
-                JSON_VALUE("data", ? RETURNING DECIMAL(5,2) DEFAULT 0.00 ON EMPTY) AS "discount" \
+                JSON_VALUE("data", ? RETURNING DECIMAL(5, 2) DEFAULT 0.00 ON EMPTY) AS "discount" \
                 FROM "products" \
                 ORDER BY "name" ASC\
                 """);
@@ -145,7 +146,7 @@ class SelectDSLComponentTest {
         JsonValue jsonDiscount = new JsonValue(
                 ColumnReference.of("products", "data"),
                 Literal.of("$.discount"),
-                "DECIMAL(5,2)",
+                DataType.decimal(5, 2),
                 OnEmptyBehavior.defaultValue("0.00"),
                 null);
 
@@ -157,7 +158,7 @@ class SelectDSLComponentTest {
 
         assertThat(sqlCaptor.getValue()).isEqualTo("""
                 SELECT "name", \
-                JSON_VALUE("data", ? RETURNING DECIMAL(5,2) DEFAULT 0.00 ON EMPTY) AS "discount" \
+                JSON_VALUE("data", ? RETURNING DECIMAL(5, 2) DEFAULT 0.00 ON EMPTY) AS "discount" \
                 FROM "products"\
                 """);
         verify(ps).setObject(1, "$.discount");

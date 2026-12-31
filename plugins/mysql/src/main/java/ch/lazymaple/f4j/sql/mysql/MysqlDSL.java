@@ -8,9 +8,10 @@ import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.ast.expression.PredicateExpression;
 import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
 import ch.lazymaple.f4j.sql.ast.function.CustomFunctionCall;
+import ch.lazymaple.f4j.sql.ast.function.FunctionName;
+import ch.lazymaple.f4j.sql.ast.function.FunctionOptionKeys;
 import ch.lazymaple.f4j.sql.ast.predicate.Predicate;
 import ch.lazymaple.f4j.sql.dsl.DSL;
-import ch.lazymaple.f4j.sql.mysql.render.MysqlFunctionCallNames;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
 
 /**
@@ -105,9 +106,9 @@ public class MysqlDSL extends DSL {
         java.util.Objects.requireNonNull(separator, "Separator must not be null");
 
         return new CustomFunctionCall(
-                MysqlFunctionCallNames.GROUP_CONCAT,
+                FunctionName.of(MysqlFunction.GROUP_CONCAT),
                 List.of(toScalarExpression(column)),
-                Map.of(MysqlFunctionCallNames.Options.SEPARATOR, separator));
+                Map.of(FunctionOptionKeys.SEPARATOR, separator));
     }
 
     /**

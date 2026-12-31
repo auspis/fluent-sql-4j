@@ -29,7 +29,11 @@ public class StandardSqlJsonQueryPsStrategy implements JsonQueryPsStrategy {
         sql.append(pathResult.sql());
 
         if (jsonQuery.returningType() != null) {
-            sql.append(" RETURNING ").append(jsonQuery.returningType());
+            sql.append(" RETURNING ")
+                    .append(jsonQuery
+                            .returningType()
+                            .accept(astToPsSpecVisitor, ctx)
+                            .sql());
         }
 
         if (jsonQuery.wrapperBehavior() != WrapperBehavior.NONE) {

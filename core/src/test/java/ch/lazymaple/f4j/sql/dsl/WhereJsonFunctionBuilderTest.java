@@ -8,6 +8,7 @@ import java.sql.SQLException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import ch.lazymaple.f4j.sql.ast.ddl.DataType;
 import ch.lazymaple.f4j.sql.ast.function.BehaviorKind;
 import ch.lazymaple.f4j.sql.plugin.StandardSqlUtil;
 import ch.lazymaple.f4j.sql.testsupport.SqlCaptureHelper;
@@ -221,7 +222,7 @@ class WhereJsonFunctionBuilderTest {
                 .from("collections")
                 .where()
                 .jsonQuery("items", "$.list")
-                .returning("VARCHAR(500)")
+                .returning(DataType.varchar(500))
                 .ne("[]")
                 .build(sqlCaptureHelper.getConnection());
 

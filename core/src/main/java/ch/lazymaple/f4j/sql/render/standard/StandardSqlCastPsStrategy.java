@@ -15,7 +15,8 @@ public class StandardSqlCastPsStrategy implements CastPsStrategy {
         PreparedStatementSpec expressionDto = cast.expression().accept(astToPsSpecVisitor, ctx);
 
         // Build the CAST SQL syntax
-        String sql = "CAST(" + expressionDto.sql() + " AS " + cast.dataType() + ")";
+        String sql = "CAST(" + expressionDto.sql() + " AS "
+                + cast.dataType().accept(astToPsSpecVisitor, ctx).sql() + ")";
 
         // Return the parameters from the inner expression
         return new PreparedStatementSpec(sql, expressionDto.parameters());

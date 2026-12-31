@@ -5,7 +5,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.Test;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
+import ch.lazymaple.f4j.sql.ast.ddl.DataType;
 import ch.lazymaple.f4j.sql.ast.ddl.DataType.SimpleDataType;
+import ch.lazymaple.f4j.sql.ast.ddl.StandardDataType;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 import ch.lazymaple.f4j.sql.render.strategy.SimpleDataTypePsStrategy;
@@ -18,7 +20,7 @@ class StandardSqlSimpleDataTypePsStrategyTest {
 
     @Test
     void integerType() {
-        SimpleDataType dataType = new SimpleDataType("INTEGER");
+        SimpleDataType dataType = DataType.of(StandardDataType.INTEGER);
 
         PreparedStatementSpec result = strategy.handle(dataType, specFactory, ctx);
 
@@ -28,7 +30,7 @@ class StandardSqlSimpleDataTypePsStrategyTest {
 
     @Test
     void varcharType() {
-        SimpleDataType dataType = new SimpleDataType("VARCHAR");
+        SimpleDataType dataType = DataType.of(StandardDataType.VARCHAR);
 
         PreparedStatementSpec result = strategy.handle(dataType, specFactory, ctx);
 
@@ -37,18 +39,8 @@ class StandardSqlSimpleDataTypePsStrategyTest {
     }
 
     @Test
-    void textType() {
-        SimpleDataType dataType = new SimpleDataType("TEXT");
-
-        PreparedStatementSpec result = strategy.handle(dataType, specFactory, ctx);
-
-        assertThat(result.sql()).isEqualTo("TEXT");
-        assertThat(result.parameters()).isEmpty();
-    }
-
-    @Test
     void dateType() {
-        SimpleDataType dataType = new SimpleDataType("DATE");
+        SimpleDataType dataType = DataType.of(StandardDataType.DATE);
 
         PreparedStatementSpec result = strategy.handle(dataType, specFactory, ctx);
 
@@ -58,7 +50,7 @@ class StandardSqlSimpleDataTypePsStrategyTest {
 
     @Test
     void timestampType() {
-        SimpleDataType dataType = new SimpleDataType("TIMESTAMP");
+        SimpleDataType dataType = DataType.of(StandardDataType.TIMESTAMP);
 
         PreparedStatementSpec result = strategy.handle(dataType, specFactory, ctx);
 
@@ -67,12 +59,12 @@ class StandardSqlSimpleDataTypePsStrategyTest {
     }
 
     @Test
-    void customType() {
-        SimpleDataType dataType = new SimpleDataType("CUSTOM_TYPE");
+    void named() {
+        SimpleDataType dataType = DataType.named("mood");
 
         PreparedStatementSpec result = strategy.handle(dataType, specFactory, ctx);
 
-        assertThat(result.sql()).isEqualTo("CUSTOM_TYPE");
+        assertThat(result.sql()).isEqualTo("\"mood\"");
         assertThat(result.parameters()).isEmpty();
     }
 }

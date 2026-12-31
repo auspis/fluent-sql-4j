@@ -12,6 +12,7 @@ import ch.lazymaple.f4j.sql.ast.TableIdentifier;
 import ch.lazymaple.f4j.sql.ast.ddl.ColumnDefinition.ColumnDefinitionBuilder;
 import ch.lazymaple.f4j.sql.ast.ddl.ConstraintDefinition;
 import ch.lazymaple.f4j.sql.ast.ddl.CreateTableStatement;
+import ch.lazymaple.f4j.sql.ast.ddl.DataType;
 import ch.lazymaple.f4j.sql.ast.ddl.ReferencesItem;
 import ch.lazymaple.f4j.sql.ast.ddl.TableDefinition;
 import ch.lazymaple.f4j.sql.ast.dml.DeleteStatement;
@@ -1242,7 +1243,7 @@ class AstToPreparedStatementSpecVisitorTest {
     @Test
     void selectWithCastLiteralToVarchar() {
         SelectStatement selectStmt = SelectStatement.builder()
-                .select(Select.of(new ScalarExpressionProjection(Cast.of(Literal.of("hello"), "VARCHAR(50)"))))
+                .select(Select.of(new ScalarExpressionProjection(Cast.of(Literal.of("hello"), DataType.varchar(50)))))
                 .from(From.of(new TableIdentifier("Test")))
                 .build();
         AstToPreparedStatementSpecVisitor specFactory = new AstToPreparedStatementSpecVisitor();
@@ -1254,19 +1255,20 @@ class AstToPreparedStatementSpecVisitorTest {
     @Test
     void selectWithCastColumnToInt() {
         SelectStatement selectStmt = SelectStatement.builder()
-                .select(Select.of(new ScalarExpressionProjection(Cast.of(ColumnReference.of("users", "age"), "INT"))))
+                .select(Select.of(new ScalarExpressionProjection(
+                        Cast.of(ColumnReference.of("users", "age"), DataType.integer()))))
                 .from(From.of(new TableIdentifier("Test")))
                 .build();
         AstToPreparedStatementSpecVisitor specFactory = new AstToPreparedStatementSpecVisitor();
         PreparedStatementSpec result = specFactory.visit(selectStmt, new AstContext());
-        assertThat(result.sql()).isEqualTo("SELECT CAST(\"age\" AS INT) FROM \"Test\"");
+        assertThat(result.sql()).isEqualTo("SELECT CAST(\"age\" AS INTEGER) FROM \"Test\"");
         assertThat(result.parameters()).isEmpty();
     }
 
     @Test
     void selectWithCastNumberToDate() {
         SelectStatement selectStmt = SelectStatement.builder()
-                .select(Select.of(new ScalarExpressionProjection(Cast.of(Literal.of(123), "DATE"))))
+                .select(Select.of(new ScalarExpressionProjection(Cast.of(Literal.of(123), DataType.date()))))
                 .from(From.of(new TableIdentifier("Test")))
                 .build();
         AstToPreparedStatementSpecVisitor specFactory = new AstToPreparedStatementSpecVisitor();

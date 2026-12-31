@@ -7,7 +7,8 @@ import java.util.Map;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReferenceUtil;
 import ch.lazymaple.f4j.sql.ast.function.CustomFunctionCall;
-import ch.lazymaple.f4j.sql.mysql.render.MysqlFunctionCallNames;
+import ch.lazymaple.f4j.sql.ast.function.FunctionName;
+import ch.lazymaple.f4j.sql.ast.function.FunctionOptionKeys;
 
 /**
  * Fluent builder for MySQL GROUP_CONCAT function in SELECT projections.
@@ -57,10 +58,10 @@ public class MysqlGroupConcatBuilder {
      */
     public MysqlSelectProjectionBuilder as(String alias) {
         Map<String, Object> options = new HashMap<>();
-        options.put(MysqlFunctionCallNames.Options.SEPARATOR, separator);
+        options.put(FunctionOptionKeys.SEPARATOR, separator);
 
         CustomFunctionCall functionCall =
-                new CustomFunctionCall(MysqlFunctionCallNames.GROUP_CONCAT, List.of(column), options);
+                new CustomFunctionCall(FunctionName.of(MysqlFunction.GROUP_CONCAT), List.of(column), options);
 
         return parent.expression(functionCall, alias);
     }

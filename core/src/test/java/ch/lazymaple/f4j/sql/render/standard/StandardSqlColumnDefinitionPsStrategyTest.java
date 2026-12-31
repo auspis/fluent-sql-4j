@@ -5,7 +5,8 @@ import org.junit.jupiter.api.Test;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.ddl.ColumnDefinition;
-import ch.lazymaple.f4j.sql.ast.ddl.DataType.SimpleDataType;
+import ch.lazymaple.f4j.sql.ast.ddl.DataType;
+import ch.lazymaple.f4j.sql.ast.ddl.StandardDataType;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 import ch.lazymaple.f4j.sql.render.strategy.ColumnDefinitionPsStrategy;
@@ -31,7 +32,7 @@ class StandardSqlColumnDefinitionPsStrategyTest {
     void shouldHandleSimpleColumn() {
         ColumnDefinition columnDefinition = ColumnDefinition.builder()
                 .name("id")
-                .type(new SimpleDataType("INTEGER"))
+                .type(DataType.of(StandardDataType.INTEGER))
                 .build();
 
         PreparedStatementSpec result = strategy.handle(columnDefinition, specFactory, context);
@@ -44,7 +45,7 @@ class StandardSqlColumnDefinitionPsStrategyTest {
     void shouldHandleColumnWithDifferentDataType() {
         ColumnDefinition columnDefinition = ColumnDefinition.builder()
                 .name("name")
-                .type(new SimpleDataType("VARCHAR"))
+                .type(DataType.of(StandardDataType.VARCHAR))
                 .build();
 
         PreparedStatementSpec result = strategy.handle(columnDefinition, specFactory, context);

@@ -10,8 +10,11 @@ import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
 import ch.lazymaple.f4j.sql.ast.function.CustomFunctionCall;
-import ch.lazymaple.f4j.sql.postgresql.render.PostgreSqlFunctionCallNames;
-import ch.lazymaple.f4j.sql.postgresql.render.PostgreSqlFunctionCallNames.Options;
+import ch.lazymaple.f4j.sql.ast.function.FunctionName;
+import ch.lazymaple.f4j.sql.ast.function.FunctionOptionKeys;
+import ch.lazymaple.f4j.sql.ast.function.StandardFunction;
+import ch.lazymaple.f4j.sql.ast.query.OrderBy;
+import ch.lazymaple.f4j.sql.ast.query.Sorting;
 
 class PostgreSqlDSLTest {
 
@@ -30,9 +33,9 @@ class PostgreSqlDSLTest {
 
         assertThat(expr).isInstanceOf(CustomFunctionCall.class);
         CustomFunctionCall call = (CustomFunctionCall) expr;
-        assertThat(call.functionName()).isEqualTo(PostgreSqlFunctionCallNames.STRING_AGG);
+        assertThat(call.functionName()).isEqualTo(FunctionName.of(PostgreSqlFunction.STRING_AGG));
         assertThat(call.arguments()).hasSize(1);
-        assertThat(call.options()).containsEntry(Options.SEPARATOR, ",");
+        assertThat(call.options()).containsEntry(FunctionOptionKeys.SEPARATOR, ",");
     }
 
     @Test
@@ -40,7 +43,7 @@ class PostgreSqlDSLTest {
         ScalarExpression expr = dsl.stringAgg("name").separator(", ").build();
 
         CustomFunctionCall call = (CustomFunctionCall) expr;
-        assertThat(call.options()).containsEntry(Options.SEPARATOR, ", ");
+        assertThat(call.options()).containsEntry(FunctionOptionKeys.SEPARATOR, ", ");
     }
 
     @Test
@@ -48,7 +51,24 @@ class PostgreSqlDSLTest {
         ScalarExpression expr = dsl.stringAgg("name").orderBy("name").build();
 
         CustomFunctionCall call = (CustomFunctionCall) expr;
-        assertThat(call.options()).containsEntry(Options.ORDER_BY, "name");
+        assertThat(call.options())
+                .containsEntry(FunctionOptionKeys.ORDER_BY, OrderBy.of(Sorting.by(ColumnReference.of("", "name"))));
+    }
+
+    @Test
+    void stringAggWithOrderByOfAnotherTable() {
+        final ScalarExpression expression = dsl.stringAgg("users", "name")
+                .orderBy("orders", "created_at")
+                .orderByDesc("orders", "id")
+                .build();
+
+        final CustomFunctionCall call = (CustomFunctionCall) expression;
+        assertThat(call.options())
+                .containsEntry(
+                        FunctionOptionKeys.ORDER_BY,
+                        OrderBy.of(
+                                Sorting.by(ColumnReference.of("orders", "created_at")),
+                                Sorting.desc(ColumnReference.of("orders", "id"))));
     }
 
     @Test
@@ -56,23 +76,23 @@ class PostgreSqlDSLTest {
         ScalarExpression expr = dsl.stringAgg("name").distinct().build();
 
         CustomFunctionCall call = (CustomFunctionCall) expr;
-        assertThat(call.options()).containsEntry(Options.DISTINCT, true);
+        assertThat(call.options()).containsEntry(FunctionOptionKeys.DISTINCT, true);
     }
 
     @Test
     void stringAggWithAllOptions() {
         ScalarExpression expr = dsl.stringAgg("email")
                 .distinct()
-                .orderBy("email DESC")
+                .orderByDesc("email")
                 .separator(" | ")
                 .build();
 
         CustomFunctionCall call = (CustomFunctionCall) expr;
-        assertThat(call.functionName()).isEqualTo(PostgreSqlFunctionCallNames.STRING_AGG);
+        assertThat(call.functionName()).isEqualTo(FunctionName.of(PostgreSqlFunction.STRING_AGG));
         assertThat(call.options())
-                .containsEntry(Options.DISTINCT, true)
-                .containsEntry(Options.ORDER_BY, "email DESC")
-                .containsEntry(Options.SEPARATOR, " | ");
+                .containsEntry(FunctionOptionKeys.DISTINCT, true)
+                .containsEntry(FunctionOptionKeys.ORDER_BY, OrderBy.of(Sorting.desc(ColumnReference.of("", "email"))))
+                .containsEntry(FunctionOptionKeys.SEPARATOR, " | ");
     }
 
     @Test
@@ -93,7 +113,7 @@ class PostgreSqlDSLTest {
 
         assertThat(expr).isInstanceOf(CustomFunctionCall.class);
         CustomFunctionCall call = (CustomFunctionCall) expr;
-        assertThat(call.functionName()).isEqualTo(PostgreSqlFunctionCallNames.ARRAY_AGG);
+        assertThat(call.functionName()).isEqualTo(FunctionName.of(PostgreSqlFunction.ARRAY_AGG));
         assertThat(call.arguments()).hasSize(1);
     }
 
@@ -102,7 +122,8 @@ class PostgreSqlDSLTest {
         ScalarExpression expr = dsl.arrayAgg("tags").orderBy("tags").build();
 
         CustomFunctionCall call = (CustomFunctionCall) expr;
-        assertThat(call.options()).containsEntry(Options.ORDER_BY, "tags");
+        assertThat(call.options())
+                .containsEntry(FunctionOptionKeys.ORDER_BY, OrderBy.of(Sorting.by(ColumnReference.of("", "tags"))));
     }
 
     @Test
@@ -110,7 +131,7 @@ class PostgreSqlDSLTest {
         ScalarExpression expr = dsl.arrayAgg("category").distinct().build();
 
         CustomFunctionCall call = (CustomFunctionCall) expr;
-        assertThat(call.options()).containsEntry(Options.DISTINCT, true);
+        assertThat(call.options()).containsEntry(FunctionOptionKeys.DISTINCT, true);
     }
 
     // JSONB_AGG Tests
@@ -121,7 +142,7 @@ class PostgreSqlDSLTest {
 
         assertThat(expr).isInstanceOf(CustomFunctionCall.class);
         CustomFunctionCall call = (CustomFunctionCall) expr;
-        assertThat(call.functionName()).isEqualTo(PostgreSqlFunctionCallNames.JSONB_AGG);
+        assertThat(call.functionName()).isEqualTo(FunctionName.of(PostgreSqlFunction.JSONB_AGG));
     }
 
     @Test
@@ -129,7 +150,9 @@ class PostgreSqlDSLTest {
         ScalarExpression expr = dsl.jsonbAgg("item").orderBy("created_at").build();
 
         CustomFunctionCall call = (CustomFunctionCall) expr;
-        assertThat(call.options()).containsEntry(Options.ORDER_BY, "created_at");
+        assertThat(call.options())
+                .containsEntry(
+                        FunctionOptionKeys.ORDER_BY, OrderBy.of(Sorting.by(ColumnReference.of("", "created_at"))));
     }
 
     // TO_CHAR Tests
@@ -140,7 +163,7 @@ class PostgreSqlDSLTest {
 
         assertThat(expr).isInstanceOf(CustomFunctionCall.class);
         CustomFunctionCall call = (CustomFunctionCall) expr;
-        assertThat(call.functionName()).isEqualTo(PostgreSqlFunctionCallNames.TO_CHAR);
+        assertThat(call.functionName()).isEqualTo(FunctionName.of(PostgreSqlFunction.TO_CHAR));
         assertThat(call.arguments()).hasSize(2);
     }
 
@@ -163,7 +186,7 @@ class PostgreSqlDSLTest {
 
         assertThat(expr).isInstanceOf(CustomFunctionCall.class);
         CustomFunctionCall call = (CustomFunctionCall) expr;
-        assertThat(call.functionName()).isEqualTo(PostgreSqlFunctionCallNames.DATE_TRUNC);
+        assertThat(call.functionName()).isEqualTo(FunctionName.of(PostgreSqlFunction.DATE_TRUNC));
         assertThat(call.arguments()).hasSize(2);
     }
 
@@ -185,7 +208,7 @@ class PostgreSqlDSLTest {
 
         assertThat(expr).isInstanceOf(CustomFunctionCall.class);
         CustomFunctionCall call = (CustomFunctionCall) expr;
-        assertThat(call.functionName()).isEqualTo(PostgreSqlFunctionCallNames.AGE);
+        assertThat(call.functionName()).isEqualTo(FunctionName.of(PostgreSqlFunction.AGE));
         assertThat(call.arguments()).hasSize(1);
     }
 
@@ -221,7 +244,7 @@ class PostgreSqlDSLTest {
 
         assertThat(expr).isInstanceOf(CustomFunctionCall.class);
         CustomFunctionCall call = (CustomFunctionCall) expr;
-        assertThat(call.functionName()).isEqualTo(PostgreSqlFunctionCallNames.COALESCE);
+        assertThat(call.functionName()).isEqualTo(FunctionName.of(StandardFunction.COALESCE));
         assertThat(call.arguments()).hasSize(2);
     }
 
@@ -249,7 +272,7 @@ class PostgreSqlDSLTest {
 
         assertThat(expr).isInstanceOf(CustomFunctionCall.class);
         CustomFunctionCall call = (CustomFunctionCall) expr;
-        assertThat(call.functionName()).isEqualTo(PostgreSqlFunctionCallNames.NULLIF);
+        assertThat(call.functionName()).isEqualTo(FunctionName.of(StandardFunction.NULLIF));
         assertThat(call.arguments()).hasSize(2);
     }
 }

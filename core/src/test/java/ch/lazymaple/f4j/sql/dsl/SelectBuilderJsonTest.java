@@ -8,6 +8,8 @@ import java.sql.SQLException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import ch.lazymaple.f4j.sql.ast.ddl.DataType;
+import ch.lazymaple.f4j.sql.ast.ddl.StandardDataType;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.ast.function.BehaviorKind;
@@ -86,7 +88,7 @@ class SelectBuilderJsonTest {
     @Test
     void jsonValueWithReturningType() throws SQLException {
         JsonValue jsonValue =
-                new JsonValue(ColumnReference.of("products", "data"), Literal.of("$.price"), "DECIMAL(10,2)");
+                new JsonValue(ColumnReference.of("products", "data"), Literal.of("$.price"), DataType.decimal(10, 2));
 
         Select select = Select.of(
                 new ScalarExpressionProjection(ColumnReference.of("products", "name")),
@@ -95,7 +97,7 @@ class SelectBuilderJsonTest {
         new FromBuilder(specFactory, select).from("products").build(sqlCaptureHelper.getConnection());
 
         assertThatSql(sqlCaptureHelper).isEqualTo("""
-                SELECT "name", JSON_VALUE("data", ? RETURNING DECIMAL(10,2)) AS "price" FROM "products"\
+                SELECT "name", JSON_VALUE("data", ? RETURNING DECIMAL(10, 2)) AS "price" FROM "products"\
                 """);
         verify(sqlCaptureHelper.getPreparedStatement()).setObject(1, "$.price");
     }
@@ -105,7 +107,7 @@ class SelectBuilderJsonTest {
         JsonValue jsonValue = new JsonValue(
                 ColumnReference.of("products", "data"),
                 Literal.of("$.discount"),
-                "DECIMAL(10,2)",
+                DataType.decimal(10, 2),
                 OnEmptyBehavior.defaultValue("0.00"),
                 BehaviorKind.NONE);
 
@@ -116,7 +118,7 @@ class SelectBuilderJsonTest {
         new FromBuilder(specFactory, select).from("products").build(sqlCaptureHelper.getConnection());
 
         assertThatSql(sqlCaptureHelper).isEqualTo("""
-                SELECT "name", JSON_VALUE("data", ? RETURNING DECIMAL(10,2) DEFAULT 0.00 ON EMPTY) AS "discount" FROM "products"\
+                SELECT "name", JSON_VALUE("data", ? RETURNING DECIMAL(10, 2) DEFAULT 0.00 ON EMPTY) AS "discount" FROM "products"\
                 """);
         verify(sqlCaptureHelper.getPreparedStatement()).setObject(1, "$.discount");
     }
@@ -159,7 +161,7 @@ class SelectBuilderJsonTest {
         JsonQuery jsonQuery = new JsonQuery(
                 ColumnReference.of("products", "data"),
                 Literal.of("$.reviews"),
-                "JSON",
+                DataType.of(StandardDataType.JSON),
                 WrapperBehavior.WITH_CONDITIONAL_WRAPPER,
                 OnEmptyBehavior.defaultValue("[]"),
                 BehaviorKind.NONE);
@@ -180,7 +182,8 @@ class SelectBuilderJsonTest {
     void multipleJsonFunctionsInSelect() throws SQLException {
         JsonExists jsonExists = new JsonExists(ColumnReference.of("users", "profile"), Literal.of("$.email"));
 
-        JsonValue jsonValue = new JsonValue(ColumnReference.of("users", "profile"), Literal.of("$.age"), "INT");
+        JsonValue jsonValue =
+                new JsonValue(ColumnReference.of("users", "profile"), Literal.of("$.age"), DataType.integer());
 
         JsonQuery jsonQuery = new JsonQuery(ColumnReference.of("users", "profile"), Literal.of("$.addresses"));
 
@@ -194,7 +197,7 @@ class SelectBuilderJsonTest {
 
         assertThatSql(sqlCaptureHelper).isEqualTo("""
                 SELECT "name", JSON_EXISTS("profile", ?) AS "has_email", \
-                JSON_VALUE("profile", ? RETURNING INT) AS "age", \
+                JSON_VALUE("profile", ? RETURNING INTEGER) AS "age", \
                 JSON_QUERY("profile", ?) AS "addresses" \
                 FROM "users"\
                 """);
@@ -206,7 +209,7 @@ class SelectBuilderJsonTest {
     @Test
     void jsonFunctionWithWhereClause() throws SQLException {
         JsonValue jsonValue =
-                new JsonValue(ColumnReference.of("products", "data"), Literal.of("$.price"), "DECIMAL(10,2)");
+                new JsonValue(ColumnReference.of("products", "data"), Literal.of("$.price"), DataType.decimal(10, 2));
 
         Select select = Select.of(
                 new ScalarExpressionProjection(ColumnReference.of("products", "name")),
@@ -220,7 +223,7 @@ class SelectBuilderJsonTest {
                 .build(sqlCaptureHelper.getConnection());
 
         assertThatSql(sqlCaptureHelper).isEqualTo("""
-                SELECT "name", JSON_VALUE("data", ? RETURNING DECIMAL(10,2)) AS "price" \
+                SELECT "name", JSON_VALUE("data", ? RETURNING DECIMAL(10, 2)) AS "price" \
                 FROM "products" WHERE "category" = ?\
                 """);
         verify(sqlCaptureHelper.getPreparedStatement()).setObject(1, "$.price");
@@ -230,7 +233,7 @@ class SelectBuilderJsonTest {
     @Test
     void jsonFunctionWithOrderBy() throws SQLException {
         JsonValue jsonValue =
-                new JsonValue(ColumnReference.of("products", "data"), Literal.of("$.rating"), "DECIMAL(3,1)");
+                new JsonValue(ColumnReference.of("products", "data"), Literal.of("$.rating"), DataType.decimal(3, 1));
 
         Select select = Select.of(
                 new ScalarExpressionProjection(ColumnReference.of("products", "name")),
@@ -244,7 +247,7 @@ class SelectBuilderJsonTest {
                 .build(sqlCaptureHelper.getConnection());
 
         assertThatSql(sqlCaptureHelper).isEqualTo("""
-                SELECT "name", JSON_VALUE("data", ? RETURNING DECIMAL(3,1)) AS "rating" FROM "products" ORDER BY "name" ASC\
+                SELECT "name", JSON_VALUE("data", ? RETURNING DECIMAL(3, 1)) AS "rating" FROM "products" ORDER BY "name" ASC\
                 """);
         verify(sqlCaptureHelper.getPreparedStatement()).setObject(1, "$.rating");
     }

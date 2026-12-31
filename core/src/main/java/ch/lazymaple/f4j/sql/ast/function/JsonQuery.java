@@ -2,6 +2,7 @@ package ch.lazymaple.f4j.sql.ast.function;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.Visitor;
+import ch.lazymaple.f4j.sql.ast.ddl.DataType;
 import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
 
 /**
@@ -40,7 +41,7 @@ import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
 public record JsonQuery(
         ScalarExpression jsonDocument,
         ScalarExpression path,
-        String returningType,
+        DataType returningType,
         WrapperBehavior wrapperBehavior,
         OnEmptyBehavior onEmptyBehavior,
         BehaviorKind onErrorBehavior)
@@ -83,7 +84,7 @@ public record JsonQuery(
     public JsonQuery(
             ScalarExpression jsonDocument,
             ScalarExpression path,
-            String returningType,
+            DataType returningType,
             WrapperBehavior wrapperBehavior) {
         this(jsonDocument, path, returningType, wrapperBehavior, null, null);
     }

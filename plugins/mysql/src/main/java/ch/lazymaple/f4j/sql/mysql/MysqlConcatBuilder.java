@@ -9,7 +9,8 @@ import ch.lazymaple.f4j.sql.ast.expression.ColumnReferenceUtil;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
 import ch.lazymaple.f4j.sql.ast.function.CustomFunctionCall;
-import ch.lazymaple.f4j.sql.mysql.render.MysqlFunctionCallNames;
+import ch.lazymaple.f4j.sql.ast.function.FunctionName;
+import ch.lazymaple.f4j.sql.ast.function.StandardFunction;
 
 /**
  * Builder for MySQL CONCAT function.
@@ -81,7 +82,8 @@ public class MysqlConcatBuilder {
             throw new IllegalStateException("CONCAT requires at least one expression");
         }
 
-        CustomFunctionCall concatCall = new CustomFunctionCall(MysqlFunctionCallNames.CONCAT, expressions, Map.of());
+        CustomFunctionCall concatCall =
+                new CustomFunctionCall(FunctionName.of(StandardFunction.CONCAT), expressions, Map.of());
         return parent.expression(concatCall).as(alias);
     }
 }

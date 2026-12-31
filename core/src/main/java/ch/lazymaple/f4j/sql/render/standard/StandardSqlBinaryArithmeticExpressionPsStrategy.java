@@ -16,7 +16,8 @@ public class StandardSqlBinaryArithmeticExpressionPsStrategy implements BinaryAr
         PreparedStatementSpec lhsResult = expression.lhs().accept(renderer, ctx);
         PreparedStatementSpec rhsResult = expression.rhs().accept(renderer, ctx);
 
-        String sql = String.format("(%s %s %s)", lhsResult.sql(), expression.operator(), rhsResult.sql());
+        String sql = String.format(
+                "(%s %s %s)", lhsResult.sql(), expression.operator().sql(), rhsResult.sql());
 
         List<Object> parameters = new ArrayList<>();
         parameters.addAll(lhsResult.parameters());
