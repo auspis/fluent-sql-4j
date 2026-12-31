@@ -188,7 +188,7 @@ class WhereJsonFunctionBuilderSelectTest {
                 .build(sqlCaptureHelper.getConnection());
 
         assertThatSql(sqlCaptureHelper).isEqualTo("""
-                SELECT * FROM "users" AS u WHERE JSON_VALUE("info", ?) = ?""");
+                SELECT * FROM "users" AS "u" WHERE JSON_VALUE("info", ?) = ?""");
         verify(sqlCaptureHelper.getPreparedStatement()).setObject(1, "$.city");
         verify(sqlCaptureHelper.getPreparedStatement()).setObject(2, "Milan");
     }

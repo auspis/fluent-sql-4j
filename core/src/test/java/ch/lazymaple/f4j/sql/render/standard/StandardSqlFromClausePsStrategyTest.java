@@ -45,7 +45,7 @@ class StandardSqlFromClausePsStrategyTest {
 
         PreparedStatementSpec result = strategy.handle(from, visitor, ctx);
 
-        assertThat(result.sql()).isEqualTo("\"User\" AS u");
+        assertThat(result.sql()).isEqualTo("\"User\" AS \"u\"");
         assertThat(result.parameters()).isEmpty();
     }
 
@@ -70,7 +70,7 @@ class StandardSqlFromClausePsStrategyTest {
 
         PreparedStatementSpec result = strategy.handle(from, visitor, ctx);
 
-        assertThat(result.sql()).isEqualTo("\"User\" AS u, \"Order\" AS o, \"Product\" AS p");
+        assertThat(result.sql()).isEqualTo("\"User\" AS \"u\", \"Order\" AS \"o\", \"Product\" AS \"p\"");
         assertThat(result.parameters()).isEmpty();
     }
 

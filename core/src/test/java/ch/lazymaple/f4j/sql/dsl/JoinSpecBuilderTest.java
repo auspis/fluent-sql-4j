@@ -47,6 +47,6 @@ class JoinSpecBuilderTest {
 
         assertThatSql(sqlCaptureHelper)
                 .isEqualTo(
-                        "SELECT * FROM \"users\" AS u INNER JOIN \"orders\" ON \"u\".\"id\" = \"orders\".\"user_id\"");
+                        "SELECT * FROM \"users\" AS \"u\" INNER JOIN \"orders\" ON \"u\".\"id\" = \"orders\".\"user_id\"");
     }
 }

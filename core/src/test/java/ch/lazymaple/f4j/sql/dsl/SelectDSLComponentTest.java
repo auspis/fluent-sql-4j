@@ -374,8 +374,8 @@ class SelectDSLComponentTest {
 
         assertThat(sqlCaptor.getValue()).isEqualTo("""
                 SELECT "u"."name", "u"."email", "u"."created_at" \
-                FROM "users" AS u \
-                INNER JOIN "orders" AS o ON "u"."id" = "o"."user_id" \
+                FROM "users" AS "u" \
+                INNER JOIN "orders" AS "o" ON "u"."id" = "o"."user_id" \
                 WHERE ("u"."status" = ?) AND ("u"."email" LIKE ?)\
                 """);
         verify(ps).setObject(1, "active");
@@ -400,8 +400,8 @@ class SelectDSLComponentTest {
 
         assertThat(sqlCaptor.getValue()).isEqualTo("""
                 SELECT "u"."name", "u"."email" \
-                FROM "users" AS u \
-                LEFT JOIN "profiles" AS p ON "u"."id" = "p"."user_id" \
+                FROM "users" AS "u" \
+                LEFT JOIN "profiles" AS "p" ON "u"."id" = "p"."user_id" \
                 WHERE "u"."active" = ? \
                 ORDER BY "u"."created_at" DESC \
                 FETCH NEXT 10 ROWS ONLY\
@@ -433,9 +433,9 @@ class SelectDSLComponentTest {
 
         assertThat(sqlCaptor.getValue()).isEqualTo("""
                 SELECT "u"."name", "u"."city" \
-                FROM "users" AS u \
-                INNER JOIN "orders" AS o ON "u"."id" = "o"."user_id" \
-                LEFT JOIN "payments" AS p ON "o"."id" = "p"."order_id" \
+                FROM "users" AS "u" \
+                INNER JOIN "orders" AS "o" ON "u"."id" = "o"."user_id" \
+                LEFT JOIN "payments" AS "p" ON "o"."id" = "p"."order_id" \
                 WHERE "u"."status" = ? \
                 GROUP BY "u"."name", "u"."city" \
                 HAVING "u"."city" LIKE ?\
@@ -467,8 +467,8 @@ class SelectDSLComponentTest {
 
         assertThat(sqlCaptor.getValue()).isEqualTo("""
                 SELECT "d"."dept_name", "d"."budget", "d"."location" \
-                FROM "departments" AS d \
-                RIGHT JOIN "employees" AS e ON "d"."id" = "e"."dept_id" \
+                FROM "departments" AS "d" \
+                RIGHT JOIN "employees" AS "e" ON "d"."id" = "e"."dept_id" \
                 WHERE (("d"."budget" BETWEEN ? AND ?) AND ("d"."active" = ?)) OR ("d"."manager_id" IS NULL) \
                 ORDER BY "d"."budget" DESC\
                 """);
@@ -496,7 +496,7 @@ class SelectDSLComponentTest {
 
         assertThat(sqlCaptor.getValue()).isEqualTo("""
                 SELECT "department", "COUNT(*)", "SUM(salary)", "AVG(age)" \
-                FROM "employees" AS e \
+                FROM "employees" AS "e" \
                 WHERE "status" = ? \
                 GROUP BY "department" \
                 HAVING "department" LIKE ? \
@@ -527,7 +527,7 @@ class SelectDSLComponentTest {
 
         assertThat(sqlCaptor.getValue()).isEqualTo("""
                 SELECT "region", "category", "COUNT(*)", "MAX(price)" \
-                FROM "products" AS p \
+                FROM "products" AS "p" \
                 GROUP BY "region", "category" \
                 HAVING ("region" IN (?, ?, ?)) AND ("category" <> ?) \
                 ORDER BY "region" ASC, "category" ASC\
@@ -561,7 +561,7 @@ class SelectDSLComponentTest {
 
         assertThat(sqlCaptor.getValue()).isEqualTo("""
                 SELECT "customer_id", "COUNT(*)", "SUM(amount)", "AVG(quantity)" \
-                FROM "orders" AS o \
+                FROM "orders" AS "o" \
                 WHERE "order_date" BETWEEN ? AND ? \
                 GROUP BY "customer_id" \
                 HAVING ("customer_id" > ?) AND ("customer_id" < ?) \
@@ -645,7 +645,7 @@ class SelectDSLComponentTest {
 
         assertThat(sqlCaptor.getValue()).isEqualTo("""
                 SELECT * \
-                FROM "orders" AS o \
+                FROM "orders" AS "o" \
                 WHERE (("status" = ?) \
                 AND (JSON_VALUE("details", ?) = ?)) \
                 OR (JSON_EXISTS("details", ?) = ?) \

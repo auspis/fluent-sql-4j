@@ -152,7 +152,7 @@ class AstToPreparedStatementSpecVisitorTest {
                 .build();
         AstToPreparedStatementSpecVisitor specFactory = new AstToPreparedStatementSpecVisitor();
         PreparedStatementSpec result = specFactory.visit(selectStmt, new AstContext());
-        assertThat(result.sql()).isEqualTo("SELECT \"id\", \"name\" FROM \"users\" AS u");
+        assertThat(result.sql()).isEqualTo("SELECT \"id\", \"name\" FROM \"users\" AS \"u\"");
         assertThat(result.parameters()).isEmpty();
     }
 

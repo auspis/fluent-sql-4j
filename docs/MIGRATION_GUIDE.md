@@ -181,3 +181,17 @@ is therefore not loaded just because it is on the module path, and nothing warns
 and PostgreSQL plugins need neither.
 
 On the classpath nothing changes.
+
+## 6. Table aliases
+
+The alias of a table is now quoted, like the columns that refer to it:
+
+```sql
+-- 1.4.4
+SELECT "u"."name" FROM "users" AS u
+-- 2.0.0
+SELECT "u"."name" FROM "users" AS "u"
+```
+
+The database keeps the case of a quoted alias, so write it in the same way where you refer to it: `.as("U")` goes
+with `.column("U", "name")`. Only a test that compares the text of the SQL needs a change.

@@ -72,7 +72,7 @@ class OrderByBuilderTest {
         assertThat(result).isSameAs(sqlCaptureHelper.getPreparedStatement());
         assertThatSql(sqlCaptureHelper)
                 .isEqualTo(
-                        "SELECT * FROM \"orders\" AS o INNER JOIN \"customers\" AS c ON \"o\".\"customer_id\" = \"c\".\"id\" ORDER BY \"c\".\"name\" ASC");
+                        "SELECT * FROM \"orders\" AS \"o\" INNER JOIN \"customers\" AS \"c\" ON \"o\".\"customer_id\" = \"c\".\"id\" ORDER BY \"c\".\"name\" ASC");
     }
 
     @Test

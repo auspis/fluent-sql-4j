@@ -869,8 +869,8 @@ class HavingConditionBuilderTest {
 
         assertThatSql(sqlCaptureHelper).isEqualTo("""
                 SELECT \"o\".\"COUNT(*)\" \
-                FROM \"orders\" AS o \
-                INNER JOIN \"customers\" AS c ON \"o\".\"customer_id\" = \"c\".\"id\" \
+                FROM \"orders\" AS \"o\" \
+                INNER JOIN \"customers\" AS \"c\" ON \"o\".\"customer_id\" = \"c\".\"id\" \
                 GROUP BY \"o\".\"customer_id\" \
                 HAVING (\"o\".\"total\" > ?) \
                 AND (\"c\".\"country\" = ?)""");

@@ -45,8 +45,8 @@ class MergeBuilderTest {
                 .build(sqlCaptureHelper.getConnection());
 
         assertThatSql(sqlCaptureHelper).isEqualTo("""
-                MERGE INTO "target_table" AS tgt \
-                USING "source_table" AS src \
+                MERGE INTO "target_table" AS "tgt" \
+                USING "source_table" AS "src" \
                 ON "tgt"."id" = "src"."id" \
                 WHEN MATCHED THEN UPDATE SET "value" = ? \
                 WHEN NOT MATCHED THEN INSERT ("id", "value") VALUES ("src"."id", "src"."value")\
@@ -87,7 +87,7 @@ class MergeBuilderTest {
 
         assertThatSql(sqlCaptureHelper).isEqualTo("""
                         MERGE INTO "target" \
-                        USING "source" AS src \
+                        USING "source" AS "src" \
                         ON "target"."id" = "src"."id" \
                         WHEN MATCHED AND "src"."value" > ? THEN UPDATE SET "value" = ?\
                         """);
@@ -106,7 +106,7 @@ class MergeBuilderTest {
 
         assertThatSql(sqlCaptureHelper).isEqualTo("""
                         MERGE INTO "target" \
-                        USING "source" AS src \
+                        USING "source" AS "src" \
                         ON "target"."id" = "src"."id" \
                         WHEN MATCHED THEN DELETE\
                         """);
@@ -125,7 +125,7 @@ class MergeBuilderTest {
 
         assertThatSql(sqlCaptureHelper).isEqualTo("""
                         MERGE INTO "target" \
-                        USING "source" AS src \
+                        USING "source" AS "src" \
                         ON "target"."id" = "src"."id" \
                         WHEN MATCHED THEN UPDATE SET "updated" = ? \
                         WHEN NOT MATCHED THEN INSERT ("id") VALUES ("src"."id")\
@@ -202,7 +202,7 @@ class MergeBuilderTest {
 
         assertThatSql(sqlCaptureHelper).isEqualTo("""
                         MERGE INTO "target" \
-                        USING "source" AS src \
+                        USING "source" AS "src" \
                         ON "target"."id" = "src"."id" \
                         WHEN MATCHED THEN UPDATE SET "name" = ?, "status" = ?, "count" = ?\
                         """);
@@ -225,7 +225,7 @@ class MergeBuilderTest {
 
         assertThatSql(sqlCaptureHelper).isEqualTo("""
                         MERGE INTO "target" \
-                        USING "source" AS src \
+                        USING "source" AS "src" \
                         ON "target"."id" = "src"."id" \
                         WHEN NOT MATCHED THEN INSERT ("name", "age", "active", "salary") VALUES (?, ?, ?, ?)\
                         """);
@@ -281,7 +281,7 @@ class MergeBuilderTest {
 
         assertThatSql(sqlCaptureHelper).isEqualTo("""
                         MERGE INTO "target" \
-                        USING "source" AS src \
+                        USING "source" AS "src" \
                         ON "target"."id" = "src"."id" \
                         WHEN MATCHED THEN UPDATE SET "value" = "src"."new_value"\
                         """);
@@ -300,7 +300,7 @@ class MergeBuilderTest {
 
         assertThatSql(sqlCaptureHelper).isEqualTo("""
                         MERGE INTO "target" \
-                        USING "source" AS src \
+                        USING "source" AS "src" \
                         ON "target"."id" = "src"."id" \
                         WHEN MATCHED AND "src"."value" < ? THEN DELETE\
                         """);
@@ -321,7 +321,7 @@ class MergeBuilderTest {
 
         assertThatSql(sqlCaptureHelper).isEqualTo("""
                         MERGE INTO "target" \
-                        USING "source" AS src \
+                        USING "source" AS "src" \
                         ON "target"."id" = "src"."id" \
                         WHEN NOT MATCHED AND "src"."value" > ? THEN INSERT ("id", "value") VALUES ("src"."id", "src"."value")\
                         """);
@@ -345,7 +345,7 @@ class MergeBuilderTest {
 
         assertThatSql(sqlCaptureHelper).isEqualTo("""
                         MERGE INTO "target" \
-                        USING "source" AS src \
+                        USING "source" AS "src" \
                         ON "target"."id" = "src"."id" \
                         WHEN MATCHED THEN UPDATE SET "name" = "src"."name", "email" = "src"."email", "age" = "src"."age" \
                         WHEN NOT MATCHED THEN INSERT ("id", "name", "email") VALUES ("src"."id", "src"."name", "src"."email")\

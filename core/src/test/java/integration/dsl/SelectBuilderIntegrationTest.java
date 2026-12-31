@@ -88,6 +88,27 @@ class SelectBuilderIntegrationTest {
     }
 
     @Test
+    void join_aliasKeepsItsCase() throws SQLException {
+        TestDatabaseUtil.H2.createOrdersTable(connection);
+        TestDatabaseUtil.H2.insertSampleOrders(connection);
+
+        try (PreparedStatement ps = dsl.select("*")
+                .from("users")
+                .as("U")
+                .innerJoin("orders")
+                .as("O")
+                .on("U", "id", "O", "userId")
+                .where()
+                .column("U", "name")
+                .eq("John Doe")
+                .build(connection)) {
+            final List<String> names = ResultSetUtil.list(ps, r -> r.getString("name"));
+
+            assertThat(names).isNotEmpty().containsOnly("John Doe");
+        }
+    }
+
+    @Test
     void whereEqualCondition() throws SQLException {
         try (PreparedStatement ps = dsl.select("name", "age")
                 .from("users")

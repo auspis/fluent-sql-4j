@@ -72,7 +72,7 @@ class SelectBuilderPreparedStatementTest {
         assertThat(result).isSameAs(sqlCaptureHelper.getPreparedStatement());
         assertThatSql(sqlCaptureHelper)
                 .isEqualTo(
-                        "SELECT \"u\".\"name\", \"u\".\"email\" FROM \"users\" AS u INNER JOIN \"orders\" AS o ON \"u\".\"id\" = \"o\".\"user_id\" WHERE \"u\".\"status\" = ?");
+                        "SELECT \"u\".\"name\", \"u\".\"email\" FROM \"users\" AS \"u\" INNER JOIN \"orders\" AS \"o\" ON \"u\".\"id\" = \"o\".\"user_id\" WHERE \"u\".\"status\" = ?");
         verify(sqlCaptureHelper.getPreparedStatement()).setObject(1, "active");
     }
 }

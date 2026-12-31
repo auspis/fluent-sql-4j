@@ -65,7 +65,7 @@ class SelectBuilderOrderByTest {
                 .build()
                 .build(sqlCaptureHelper.getConnection());
 
-        assertThatSql(sqlCaptureHelper).isEqualTo("SELECT * FROM \"orders\" AS o ORDER BY \"customer_id\" ASC");
+        assertThatSql(sqlCaptureHelper).isEqualTo("SELECT * FROM \"orders\" AS \"o\" ORDER BY \"customer_id\" ASC");
     }
 
     @Test
@@ -78,7 +78,7 @@ class SelectBuilderOrderByTest {
                 .build()
                 .build(sqlCaptureHelper.getConnection());
 
-        assertThatSql(sqlCaptureHelper).isEqualTo("SELECT * FROM \"orders\" AS o ORDER BY \"customer_id\" ASC");
+        assertThatSql(sqlCaptureHelper).isEqualTo("SELECT * FROM \"orders\" AS \"o\" ORDER BY \"customer_id\" ASC");
     }
 
     @Test
@@ -91,7 +91,7 @@ class SelectBuilderOrderByTest {
                 .build()
                 .build(sqlCaptureHelper.getConnection());
 
-        assertThatSql(sqlCaptureHelper).isEqualTo("SELECT * FROM \"orders\" AS o ORDER BY \"status\" DESC");
+        assertThatSql(sqlCaptureHelper).isEqualTo("SELECT * FROM \"orders\" AS \"o\" ORDER BY \"status\" DESC");
     }
 
     @Test
@@ -106,7 +106,7 @@ class SelectBuilderOrderByTest {
                 .build(sqlCaptureHelper.getConnection());
 
         assertThatSql(sqlCaptureHelper)
-                .isEqualTo("SELECT * FROM \"orders\" AS o ORDER BY \"customer_id\" ASC, \"created_at\" DESC");
+                .isEqualTo("SELECT * FROM \"orders\" AS \"o\" ORDER BY \"customer_id\" ASC, \"created_at\" DESC");
     }
 
     @Test
@@ -125,7 +125,7 @@ class SelectBuilderOrderByTest {
         assertThat(result).isSameAs(sqlCaptureHelper.getPreparedStatement());
         assertThatSql(sqlCaptureHelper)
                 .isEqualTo(
-                        "SELECT * FROM \"orders\" AS o INNER JOIN \"customers\" AS c ON \"o\".\"customer_id\" = \"c\".\"id\" ORDER BY \"c\".\"name\" ASC");
+                        "SELECT * FROM \"orders\" AS \"o\" INNER JOIN \"customers\" AS \"c\" ON \"o\".\"customer_id\" = \"c\".\"id\" ORDER BY \"c\".\"name\" ASC");
     }
 
     @Test
@@ -145,7 +145,7 @@ class SelectBuilderOrderByTest {
         assertThat(result).isSameAs(sqlCaptureHelper.getPreparedStatement());
         assertThatSql(sqlCaptureHelper)
                 .isEqualTo(
-                        "SELECT * FROM \"orders\" AS o INNER JOIN \"customers\" AS c ON \"o\".\"customer_id\" = \"c\".\"id\" ORDER BY \"o\".\"created_at\" ASC, \"c\".\"name\" DESC");
+                        "SELECT * FROM \"orders\" AS \"o\" INNER JOIN \"customers\" AS \"c\" ON \"o\".\"customer_id\" = \"c\".\"id\" ORDER BY \"o\".\"created_at\" ASC, \"c\".\"name\" DESC");
     }
 
     @Test
@@ -167,7 +167,7 @@ class SelectBuilderOrderByTest {
         assertThat(result).isSameAs(sqlCaptureHelper.getPreparedStatement());
         assertThatSql(sqlCaptureHelper)
                 .isEqualTo(
-                        "SELECT * FROM \"orders\" AS o INNER JOIN \"customers\" AS c ON \"o\".\"customer_id\" = \"c\".\"id\" WHERE \"o\".\"status\" = ? ORDER BY \"c\".\"name\" ASC");
+                        "SELECT * FROM \"orders\" AS \"o\" INNER JOIN \"customers\" AS \"c\" ON \"o\".\"customer_id\" = \"c\".\"id\" WHERE \"o\".\"status\" = ? ORDER BY \"c\".\"name\" ASC");
         verify(sqlCaptureHelper.getPreparedStatement()).setObject(1, "completed");
     }
 
@@ -189,7 +189,7 @@ class SelectBuilderOrderByTest {
         assertThat(result).isSameAs(sqlCaptureHelper.getPreparedStatement());
         assertThatSql(sqlCaptureHelper)
                 .isEqualTo(
-                        "SELECT \"customer_id\", \"status\" FROM \"orders\" AS o GROUP BY \"customer_id\", \"status\" ORDER BY \"customer_id\" ASC, \"status\" DESC");
+                        "SELECT \"customer_id\", \"status\" FROM \"orders\" AS \"o\" GROUP BY \"customer_id\", \"status\" ORDER BY \"customer_id\" ASC, \"status\" DESC");
     }
 
     // Validation tests

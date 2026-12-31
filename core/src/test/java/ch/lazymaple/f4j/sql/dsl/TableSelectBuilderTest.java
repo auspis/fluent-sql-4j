@@ -44,7 +44,8 @@ class TableSelectBuilderTest {
         final PreparedStatement preparedStatement = selectBuilder.build(sqlCaptureHelper.getConnection());
 
         assertThat(preparedStatement).isSameAs(sqlCaptureHelper.getPreparedStatement());
-        assertThatSql(sqlCaptureHelper).isEqualTo("SELECT \"name\", \"email\" FROM \"users\" AS u WHERE \"name\" = ?");
+        assertThatSql(sqlCaptureHelper)
+                .isEqualTo("SELECT \"name\", \"email\" FROM \"users\" AS \"u\" WHERE \"name\" = ?");
         verify(sqlCaptureHelper.getPreparedStatement()).setObject(1, "John");
     }
 
@@ -54,7 +55,7 @@ class TableSelectBuilderTest {
 
         new FromBuilder(specFactory, select).from("users").as("u").build(sqlCaptureHelper.getConnection());
 
-        assertThatSql(sqlCaptureHelper).isEqualTo("SELECT COUNT(*) FROM \"users\" AS u");
+        assertThatSql(sqlCaptureHelper).isEqualTo("SELECT COUNT(*) FROM \"users\" AS \"u\"");
     }
 
     @Test

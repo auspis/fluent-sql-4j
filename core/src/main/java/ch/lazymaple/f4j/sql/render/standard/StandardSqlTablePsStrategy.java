@@ -17,7 +17,7 @@ public class StandardSqlTablePsStrategy implements TablePsStrategy {
         String sql = astToPsSpecVisitor.getEscapeStrategy().apply(table.name());
         String alias = table.alias() != null ? table.alias().name() : null;
         if (alias != null && !alias.isBlank()) {
-            sql += " AS " + alias;
+            sql += " AS " + astToPsSpecVisitor.getEscapeStrategy().apply(alias);
         }
         return new PreparedStatementSpec(sql, List.of());
     }

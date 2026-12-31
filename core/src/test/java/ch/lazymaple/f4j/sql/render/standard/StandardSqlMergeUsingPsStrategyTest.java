@@ -31,7 +31,7 @@ class StandardSqlMergeUsingPsStrategyTest {
 
         PreparedStatementSpec result = strategy.handle(mergeUsing, visitor, ctx);
 
-        assertThat(result.sql()).isEqualTo("\"source_table\" AS src");
+        assertThat(result.sql()).isEqualTo("\"source_table\" AS \"src\"");
         assertThat(result.parameters()).isEmpty();
     }
 

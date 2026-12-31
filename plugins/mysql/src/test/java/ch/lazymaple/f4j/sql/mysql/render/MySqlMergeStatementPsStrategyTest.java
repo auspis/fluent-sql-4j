@@ -55,7 +55,7 @@ class MySqlMergeStatementPsStrategyTest {
         assertThat(result.sql()).isEqualTo("""
                     INSERT INTO `users` (`id`, `name`, `status`) \
                     SELECT `src`.`id`, `src`.`name`, ? \
-                    FROM `users_updates` AS src \
+                    FROM `users_updates` AS `src` \
                     ON DUPLICATE KEY UPDATE `name` = VALUES(`name`), `status` = ?""");
         assertThat(result.parameters()).containsExactly("new", "updated");
     }
@@ -80,7 +80,7 @@ class MySqlMergeStatementPsStrategyTest {
         assertThat(result.sql()).isEqualTo("""
                     INSERT INTO `users` (`id`, `name`) \
                     SELECT `src`.`id`, ? \
-                    FROM `users_updates` AS src""");
+                    FROM `users_updates` AS `src`""");
         assertThat(result.parameters()).containsExactly("John");
     }
 
@@ -107,7 +107,7 @@ class MySqlMergeStatementPsStrategyTest {
         assertThat(result.sql()).isEqualTo("""
                     INSERT INTO `users` (`id`, `status`) \
                     SELECT ?, ? \
-                    FROM `users_updates` AS src \
+                    FROM `users_updates` AS `src` \
                     ON DUPLICATE KEY UPDATE `status` = ?""");
         assertThat(result.parameters()).containsExactly(2, "pending", "active");
     }

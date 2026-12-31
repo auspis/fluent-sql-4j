@@ -63,7 +63,7 @@ class StandardSqlSelectStatementPsStrategyTest {
         PreparedStatementSpec spec = strategy.handle(statement, astToPsSpecVisitor, ctx);
         assertThat(spec.sql()).isEqualTo("""
             SELECT \"category\", COUNT(*) \
-            FROM \"products\" AS p \
+            FROM \"products\" AS \"p\" \
             WHERE (\"price\" > ?) \
             AND (\"available\" = ?) \
             GROUP BY \"category\" \
@@ -85,7 +85,7 @@ class StandardSqlSelectStatementPsStrategyTest {
 
         PreparedStatementSpec spec = strategy.handle(statement, astToPsSpecVisitor, ctx);
         assertThat(spec.sql()).isEqualTo("""
-            SELECT \"id\", \"name\" FROM \"users\" AS u\
+            SELECT \"id\", \"name\" FROM \"users\" AS \"u\"\
             """);
         assertThat(spec.parameters()).isEmpty();
     }

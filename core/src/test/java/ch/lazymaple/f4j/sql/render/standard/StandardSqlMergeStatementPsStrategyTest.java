@@ -51,8 +51,8 @@ class StandardSqlMergeStatementPsStrategyTest {
 
         assertThat(result.sql())
                 .isEqualTo(
-                        "MERGE INTO \"users\" AS tgt "
-                                + "USING \"users_updates\" AS src "
+                        "MERGE INTO \"users\" AS \"tgt\" "
+                                + "USING \"users_updates\" AS \"src\" "
                                 + "ON \"tgt\".\"id\" = \"src\".\"id\" "
                                 + "WHEN MATCHED THEN UPDATE SET \"name\" = \"src\".\"name\", \"status\" = ? "
                                 + "WHEN NOT MATCHED THEN INSERT (\"id\", \"name\", \"status\") VALUES (\"src\".\"id\", \"src\".\"name\", ?)");
@@ -77,7 +77,7 @@ class StandardSqlMergeStatementPsStrategyTest {
 
         assertThat(result.sql())
                 .isEqualTo("MERGE INTO \"users\" "
-                        + "USING \"users_updates\" AS src "
+                        + "USING \"users_updates\" AS \"src\" "
                         + "ON \"users\".\"id\" = \"src\".\"id\" "
                         + "WHEN NOT MATCHED THEN INSERT (\"id\", \"name\") VALUES (\"src\".\"id\", ?)");
         assertThat(result.parameters()).containsExactly("John");
@@ -104,7 +104,7 @@ class StandardSqlMergeStatementPsStrategyTest {
 
         assertThat(result.sql())
                 .isEqualTo("MERGE INTO \"users\" "
-                        + "USING \"users_updates\" AS src "
+                        + "USING \"users_updates\" AS \"src\" "
                         + "ON \"users\".\"id\" = ? "
                         + "WHEN MATCHED THEN UPDATE SET \"status\" = ? "
                         + "WHEN NOT MATCHED THEN INSERT (\"id\", \"status\") VALUES (?, ?)");

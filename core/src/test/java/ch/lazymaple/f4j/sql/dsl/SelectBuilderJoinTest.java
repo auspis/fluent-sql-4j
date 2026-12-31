@@ -99,7 +99,7 @@ class SelectBuilderJoinTest {
 
         assertThatSql(sqlCaptureHelper)
                 .isEqualTo(
-                        "SELECT * FROM \"users\" AS u INNER JOIN \"orders\" AS o ON \"u\".\"id\" = \"o\".\"user_id\"");
+                        "SELECT * FROM \"users\" AS \"u\" INNER JOIN \"orders\" AS \"o\" ON \"u\".\"id\" = \"o\".\"user_id\"");
     }
 
     @Test
@@ -117,7 +117,7 @@ class SelectBuilderJoinTest {
 
         assertThatSql(sqlCaptureHelper)
                 .isEqualTo(
-                        "SELECT * FROM \"users\" AS u INNER JOIN \"orders\" AS o ON \"u\".\"id\" = \"o\".\"user_id\" LEFT JOIN \"products\" AS p ON \"o\".\"product_id\" = \"p\".\"id\"");
+                        "SELECT * FROM \"users\" AS \"u\" INNER JOIN \"orders\" AS \"o\" ON \"u\".\"id\" = \"o\".\"user_id\" LEFT JOIN \"products\" AS \"p\" ON \"o\".\"product_id\" = \"p\".\"id\"");
     }
 
     @Test
@@ -132,7 +132,7 @@ class SelectBuilderJoinTest {
 
         assertThatSql(sqlCaptureHelper)
                 .isEqualTo(
-                        "SELECT \"u\".\"name\", \"u\".\"email\", \"u\".\"order_id\" FROM \"users\" AS u INNER JOIN \"orders\" AS o ON \"u\".\"id\" = \"o\".\"user_id\"");
+                        "SELECT \"u\".\"name\", \"u\".\"email\", \"u\".\"order_id\" FROM \"users\" AS \"u\" INNER JOIN \"orders\" AS \"o\" ON \"u\".\"id\" = \"o\".\"user_id\"");
     }
 
     @Test
@@ -150,7 +150,7 @@ class SelectBuilderJoinTest {
 
         assertThatSql(sqlCaptureHelper)
                 .isEqualTo(
-                        "SELECT * FROM \"users\" AS u INNER JOIN \"orders\" AS o ON \"u\".\"id\" = \"o\".\"user_id\" WHERE \"u\".\"status\" = ?");
+                        "SELECT * FROM \"users\" AS \"u\" INNER JOIN \"orders\" AS \"o\" ON \"u\".\"id\" = \"o\".\"user_id\" WHERE \"u\".\"status\" = ?");
         verify(sqlCaptureHelper.getPreparedStatement()).setObject(1, "active");
     }
 
@@ -210,7 +210,7 @@ class SelectBuilderJoinTest {
 
         assertThatSql(sqlCaptureHelper)
                 .isEqualTo(
-                        "SELECT \"u\".\"name\", \"u\".\"email\", \"u\".\"order_total\" FROM \"users\" AS u INNER JOIN \"orders\" AS o ON \"u\".\"id\" = \"o\".\"user_id\" LEFT JOIN \"payments\" AS p ON \"o\".\"id\" = \"p\".\"order_id\" WHERE (\"u\".\"status\" = ?) AND (\"u\".\"amount\" > ?) ORDER BY \"u\".\"created_at\" DESC FETCH NEXT 20 ROWS ONLY");
+                        "SELECT \"u\".\"name\", \"u\".\"email\", \"u\".\"order_total\" FROM \"users\" AS \"u\" INNER JOIN \"orders\" AS \"o\" ON \"u\".\"id\" = \"o\".\"user_id\" LEFT JOIN \"payments\" AS \"p\" ON \"o\".\"id\" = \"p\".\"order_id\" WHERE (\"u\".\"status\" = ?) AND (\"u\".\"amount\" > ?) ORDER BY \"u\".\"created_at\" DESC FETCH NEXT 20 ROWS ONLY");
         verify(sqlCaptureHelper.getPreparedStatement()).setObject(1, "completed");
         verify(sqlCaptureHelper.getPreparedStatement()).setObject(2, 100);
     }
@@ -234,7 +234,7 @@ class SelectBuilderJoinTest {
 
         assertThatSql(sqlCaptureHelper)
                 .isEqualTo(
-                        "SELECT \"u\".\"name\", SUM(\"o\".\"total\") FROM \"users\" AS u INNER JOIN \"orders\" AS o ON \"u\".\"id\" = \"o\".\"user_id\" GROUP BY \"u\".\"name\"");
+                        "SELECT \"u\".\"name\", SUM(\"o\".\"total\") FROM \"users\" AS \"u\" INNER JOIN \"orders\" AS \"o\" ON \"u\".\"id\" = \"o\".\"user_id\" GROUP BY \"u\".\"name\"");
     }
 
     @Test

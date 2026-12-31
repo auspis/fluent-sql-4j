@@ -374,7 +374,7 @@ class WhereConditionBuilderTest {
                 .eq("John")
                 .build(sqlCaptureHelper.getConnection());
         assertThatSql(sqlCaptureHelper).isEqualTo("""
-                SELECT "name" FROM "users" AS u WHERE "name" = ?""");
+                SELECT "name" FROM "users" AS "u" WHERE "name" = ?""");
         verify(sqlCaptureHelper.getPreparedStatement()).setObject(1, "John");
     }
 
