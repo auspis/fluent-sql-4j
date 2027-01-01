@@ -84,8 +84,6 @@ class StandardSqlGroupByClausePsStrategyTest {
 
     @Test
     void groupByWithComplexExpression() {
-        // Nota: GROUP BY con espressioni complesse come funzioni aggregate non è tipico
-        // ma testiamo che la strategia possa gestire qualsiasi espressione scalare
         GroupBy groupBy =
                 GroupBy.of(ColumnReference.of("User", "department"), ColumnReference.of("User", "created_at"));
 
@@ -97,7 +95,6 @@ class StandardSqlGroupByClausePsStrategyTest {
 
     @Test
     void groupByEmpty() {
-        // Anche se non ha senso in SQL, testiamo che la strategia gestisca correttamente un GROUP BY vuoto
         GroupBy groupBy = GroupBy.of();
 
         PreparedStatementSpec result = strategy.handle(groupBy, visitor, ctx);
@@ -108,7 +105,6 @@ class StandardSqlGroupByClausePsStrategyTest {
 
     @Test
     void groupByColumnOrderPreserved() {
-        // Verifica che l'ordine delle colonne sia preservato
         GroupBy groupBy = GroupBy.of(
                 ColumnReference.of("User", "last_name"),
                 ColumnReference.of("User", "first_name"),
@@ -122,11 +118,10 @@ class StandardSqlGroupByClausePsStrategyTest {
 
     @Test
     void groupByWithDuplicateColumns() {
-        // Anche se non ha senso in SQL, testiamo che la strategia non rimuova duplicati
         GroupBy groupBy = GroupBy.of(
                 ColumnReference.of("User", "department"),
                 ColumnReference.of("User", "role"),
-                ColumnReference.of("User", "department")); // duplicato
+                ColumnReference.of("User", "department"));
 
         PreparedStatementSpec result = strategy.handle(groupBy, visitor, ctx);
 

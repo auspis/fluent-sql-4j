@@ -335,6 +335,12 @@ public abstract class SqlInjectionAttacks {
                                 .from(dsl().select("name").from("users"), hostile("u>" + union))
                                 .build(c)),
                 attack(
+                        "select().from(subquery, alias)",
+                        c -> dsl().select()
+                                .column("name")
+                                .from(dsl().select("name").from("users"), hostile("u>" + union))
+                                .build(c)),
+                attack(
                         "where().column(column)",
                         c -> dsl().select("name")
                                 .from("users")

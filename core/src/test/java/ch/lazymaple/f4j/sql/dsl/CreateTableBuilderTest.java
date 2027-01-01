@@ -198,7 +198,7 @@ class CreateTableBuilderTest {
                 .contains("\"customer_id\" INTEGER NOT NULL")
                 .contains("\"order_date\" DATE")
                 .contains("\"amount\" DECIMAL(10, 2)")
-                .contains("PRIMARY KEY (\"order_date\", \"customer_id\")"); // Ordine corretto
+                .contains("PRIMARY KEY (\"order_date\", \"customer_id\")"); // Correct order
     }
 
     @Test
@@ -329,7 +329,7 @@ class CreateTableBuilderTest {
                 .notNull()
                 .column("quantity")
                 .integer()
-                .primaryKey("order_id", "item_id") // Ordine esplicito: order_id prima di item_id
+                .primaryKey("order_id", "item_id") // Explicit order: order_id before item_id
                 .build(sqlCaptureHelper.getConnection());
 
         assertThatSql(sqlCaptureHelper)

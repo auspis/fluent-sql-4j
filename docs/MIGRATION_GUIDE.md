@@ -42,8 +42,8 @@ dependencies without a `<version>`.
 </dependencyManagement>
 ```
 
-The test helpers are now the test JAR of the library. It does not bring in JUnit, AssertJ, Mockito or Jackson
-(`jackson-databind`, used by `JsonAssert`): declare the ones you use.
+The test helpers are now the test JAR of the library. It does not bring in JUnit, AssertJ, Mockito or Jackson,
+which `JsonAssert` uses: declare the ones you need. Jackson is now version 3, `tools.jackson.core:jackson-databind`.
 
 ```xml
 <dependency>

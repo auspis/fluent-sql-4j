@@ -401,14 +401,21 @@ public class SelectProjectionBuilder<SELF extends SelectProjectionBuilder<SELF>>
     }
 
     public TableSelectBuilder from(String tableName) {
+        return fromBuilder().from(tableName);
+    }
+
+    public SelectBuilder from(SelectBuilder subquery, String alias) {
+        return fromBuilder().from(subquery, alias);
+    }
+
+    private FromBuilder fromBuilder() {
         finalizePendingProjection();
 
         if (projections.isEmpty()) {
             throw new IllegalStateException("At least one projection must be specified before calling from()");
         }
 
-        Select select = Select.of(projections.toArray(new Projection[0]));
-        return new FromBuilder(specFactory, select).from(tableName);
+        return new FromBuilder(specFactory, Select.of(projections.toArray(new Projection[0])));
     }
 
     protected void finalizePendingProjection() {

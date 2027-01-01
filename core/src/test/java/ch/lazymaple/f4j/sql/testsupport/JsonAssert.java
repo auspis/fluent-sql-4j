@@ -1,11 +1,10 @@
 package ch.lazymaple.f4j.sql.testsupport;
 
-import java.io.IOException;
-
 import org.assertj.core.api.AbstractAssert;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * AssertJ custom assertion for JSON strings that performs semantic comparison.
@@ -85,7 +84,7 @@ public class JsonAssert extends AbstractAssert<JsonAssert, String> {
         for (String expectedValue : expectedValues) {
             boolean found = false;
             for (JsonNode element : actualNode) {
-                if (element.isTextual() && element.asText().equals(expectedValue)) {
+                if (element.isString() && element.asString().equals(expectedValue)) {
                     found = true;
                     break;
                 }
@@ -124,7 +123,7 @@ public class JsonAssert extends AbstractAssert<JsonAssert, String> {
         }
 
         JsonNode propertyNode = actualNode.get(propertyName);
-        String actualValue = propertyNode.isTextual() ? propertyNode.asText() : propertyNode.toString();
+        String actualValue = propertyNode.isString() ? propertyNode.asString() : propertyNode.toString();
 
         if (!actualValue.equals(expectedValue)) {
             failWithMessage(
@@ -141,7 +140,7 @@ public class JsonAssert extends AbstractAssert<JsonAssert, String> {
             // We need to unescape it before parsing
             String normalizedJson = normalizeEscapedJson(json);
             return OBJECT_MAPPER.readTree(normalizedJson);
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             failWithMessage("Failed to parse %s JSON: %s%nJSON: %s", context, e.getMessage(), json);
             return null; // Never reached due to failWithMessage
         }

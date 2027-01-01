@@ -29,22 +29,22 @@ By default, the release workflow uploads and validates artifacts without automat
 **Option 1: Push a tag (automatic trigger, manual review)**
 
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+scripts/publish-new-version.sh
 ```
 
-The GitHub Actions workflow will automatically:
-1. Build the release artifacts
-2. Sign them with GPG
-3. Upload to Central Publishing Portal
-4. Validate the bundle
-5. **Stop** (waiting for manual publishing)
-6. You review at https://central.sonatype.com/publishing/deployments
-7. You click "Publish" to make them live on Maven Central
+The script asks for the new version, sets it in every POM, writes the release notes in `docs/release-notes/`, then
+commits, tags (`vX.Y.Z`) and pushes, asking for confirmation.
+
+The tag starts `.github/workflows/release.yml`, which:
+1. Checks that the tag and the version of the POMs are the same
+2. Runs all the tests
+3. Builds the release artifacts and signs them with GPG
+4. Uploads them to the Central Publishing Portal, which validates them
+5. **Stops**: review them at https://central.sonatype.com/publishing/deployments, then click "Publish"
 
 **Option 2: Manual workflow dispatch (manual review)**
 
-Go to GitHub → Actions → "Release to Maven Central" → "Run workflow" → Set `autoPublish = false` → "Run workflow"
+Go to GitHub → Actions → "Release to Maven Central" → "Run workflow" → Set `releaseTag` to the tag, such as `v2.0.0`, and `autoPublish = false` → "Run workflow"
 
 This gives you the same result as pushing a tag: artifacts are uploaded and validated, waiting for manual publishing.
 
@@ -52,7 +52,7 @@ This gives you the same result as pushing a tag: artifacts are uploaded and vali
 
 **Option 3: Auto-publish via workflow dispatch**
 
-Go to GitHub → Actions → "Release to Maven Central" → "Run workflow" → Set `autoPublish = true` → "Run workflow"
+Go to GitHub → Actions → "Release to Maven Central" → "Run workflow" → Set `releaseTag` to the tag, such as `v2.0.0`, and `autoPublish = true` → "Run workflow"
 
 This will:
 1. Build and upload artifacts
@@ -81,8 +81,6 @@ The Maven command parameter `-DautoPublish` controls the Central Publishing Plug
 
 ---
 
-Optional: run a build/verify in CI before creating the release tag.
-
 **Artifacts published by the release**
 
 The release publishes these modules and attached artifacts:
@@ -91,36 +89,26 @@ The release publishes these modules and attached artifacts:
 - `fluent-sql-4j-mysql`: main JAR, `-sources.jar`, `-javadoc.jar`, module POM, and GPG signature (`.asc`).
 - `fluent-sql-4j-postgresql`: main JAR, `-sources.jar`, `-javadoc.jar`, module POM, and GPG signature (`.asc`).
 - `fluent-sql-4j-bom`: POM, without its parent, and GPG signature (`.asc`).
+- `fluent-sql-4j-parent`: the root POM, and GPG signature (`.asc`).
 
-**Why `packaging = pom` modules publish only a POM**
+`fluent-sql-4j-docs-tests` is built but never published: the root POM excludes it from the upload.
 
-Modules with `packaging = pom` (for example the root project and the `plugins` parent) do not produce runtime JARs. Maven publishes their POM files only. These parent/aggregator POMs carry `dependencyManagement`, `pluginManagement` and module lists — publishing the POM exposes that metadata to consumers but there is no `-<version>.jar` for such modules.
+**Check the artifacts on your computer**
 
-You can verify this locally:
+The `release` profile builds what the release uploads. Up to `package` it neither signs nor uploads:
 
 ```bash
-# Build everything that would be attached by the release (no deploy)
 ./mvnw -P release -DskipTests clean package
 
-# Or build and install to the local repo to verify consumer resolution
-./mvnw -P release -DskipTests clean install
-
-# Check module target artifacts (replace '1.0' with the actual version if different)
-ls -l core/target/fluent-sql-4j-core-*.jar
-ls -l plugins/plugin-mysql/target/fluent-sql-4j-mysql-*.jar plugins/plugin-postgresql/target/fluent-sql-4j-postgresql-*.jar
-
-# After 'install' verify local repository coordinates
-ls -l ~/.m2/repository/ch/lazymaple/f4j/fluent-sql-4j-core/*
-
-# Verify packaging=pom modules produce a POM and no JAR
-ls -l plugins/target/fluent-sql-4j-plugins-*.pom
-test -f plugins/target/fluent-sql-4j-plugins-1.0.pom && echo "plugins POM present" || echo "plugins POM missing"
-test -f plugins/target/fluent-sql-4j-plugins-1.0.jar && echo "unexpected JAR for plugins" || echo "no JAR for plugins (expected)"
+ls core/target/fluent-sql-4j-core-*.jar
+ls plugins/mysql/target/fluent-sql-4j-mysql-*.jar plugins/postgresql/target/fluent-sql-4j-postgresql-*.jar
 ```
+
+The root POM and the BOM have `packaging = pom`: Maven publishes their POM files, and no JAR.
 
 **Notes**
 
-- The CI release workflow config in `.github/workflows/release.yml` runs `mvn -B -DskipTests -DautoPublish=<value> clean deploy -P release` and uses `actions/setup-java` to configure Central Portal credentials and GPG signing.
+- The CI release workflow config in `.github/workflows/release.yml` runs `./mvnw clean verify`, then `./mvnw -B -DskipTests -DautoPublish=<value> deploy -P release`, and uses `actions/setup-java` to configure Central Portal credentials and GPG signing.
 - Source and Javadoc jars are attached via the source/javadoc plugins configured in the parent POM. GPG signatures (`.asc`) are produced during the verify phase when signing is enabled (CI supplies the GPG key).
 - By default, `autoPublish=false`, which provides a conservative manual-review approach.
 - **OSSRH has been sunset as of June 30, 2025.** This project now uses the Central Publishing Portal exclusively.

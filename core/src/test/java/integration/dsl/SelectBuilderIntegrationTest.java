@@ -487,6 +487,27 @@ class SelectBuilderIntegrationTest {
     }
 
     @Test
+    void fromSubqueryWithAggregate() throws SQLException {
+        final SelectBuilder usersByAge = dsl.select()
+                .countStar()
+                .as("userCount")
+                .from("users")
+                .groupBy()
+                .column("age")
+                .done();
+
+        try (PreparedStatement ps = dsl.select()
+                .max("userCount")
+                .as("largestGroup")
+                .from(usersByAge, "byAge")
+                .build(connection)) {
+            final List<Integer> largestGroups = ResultSetUtil.list(ps, r -> r.getInt("largestGroup"));
+
+            assertThat(largestGroups).containsExactly(3); // age 30: user ids 1, 5, 10
+        }
+    }
+
+    @Test
     void whereWithScalarSubquery() throws SQLException {
         // Create a subquery that returns a single value (average age)
         SelectBuilder avgAgeSubquery = dsl.select("age").from("users").fetch(1);

@@ -4,6 +4,7 @@ This guide covers the development workflow, testing strategies, code coverage, a
 
 ## Table of Contents
 
+- [Dialect Resolution](#dialect-resolution)
 - [Running Tests](#running-tests)
   - [Test Categories](#test-categories)
   - [Project Structure](#project-structure)
@@ -24,9 +25,7 @@ This guide covers the development workflow, testing strategies, code coverage, a
 - [Dependency Management](#dependency-management)
   - [Check Updates](#check-updates)
 
-## Running Tests
-
-## Dialect Resolution Architecture
+## Dialect Resolution
 
 Dialect resolution is split into three focused components:
 
@@ -50,29 +49,37 @@ DSLRegistry registry = DSLRegistry.createWithServiceLoader();
 DSL dsl = registry.dslFor("mysql", "8.0.35").orElseThrow();
 ```
 
-This project uses a structured approach to test execution with standard test categories organized within the `core` module.
+## Running Tests
+
+Each module holds its own tests. The helpers that they share, such as `SqlCaptureHelper` and `TestDatabaseUtil`, are in the
+`testsupport` package of `core`. The E2E tests start their databases with Testcontainers, so they need Docker.
 
 ### Test Categories
 
-The project uses a structured test pyramid with four main categories:
+The tests have four categories:
 
-|     Level      |              Type               |    Isolation    |  Dependencies  |  Database   | Speed |                              Examples                               |
-|----------------|---------------------------------|-----------------|----------------|-------------|-------|---------------------------------------------------------------------|
-| 🧱 Unit        | Individual classes in isolation | Complete        | None           | No          | 🚀    | `SemVerUtilTest`, `StandardSqlColumnReferencePsStrategyTest`        |
-| 🔗 Component   | DSL + AST + Visitor + Renderer  | Real components | Mocked JDBC    | No (mocked) | 🚀    | `SelectDSLComponentTest`, `DSLRegistryComponentTest`                |
-| 🔗 Integration | DSL/Plugin + H2 database        | Complete API    | H2 (embedded)  | Yes (H2)    | 🏃    | `SelectBuilderIntegrationTest`, `MysqlDialectPluginIntegrationTest` |
-| 🌐 End-to-End  | Complete system workflow        | Entire System   | Testcontainers | Yes (real)  | 🐌    | `AstToPreparedStatementSpecVisitorTest`                             |
+|     Level      |              Type               |    Isolation    |  Dependencies  |  Database   | Speed |                               Examples                                |
+|----------------|---------------------------------|-----------------|----------------|-------------|-------|-----------------------------------------------------------------------|
+| 🧱 Unit        | Individual classes in isolation | Complete        | None           | No          | 🚀    | `SemVerUtilTest`, `StandardSqlColumnReferencePsStrategyTest`          |
+| 🔗 Component   | DSL + AST + Visitor + Renderer  | Real components | Mocked JDBC    | No (mocked) | 🚀    | `SelectDSLComponentTest`, `DSLRegistryComponentTest`                  |
+| 🔗 Integration | DSL/Plugin + H2 database        | Complete API    | H2 (embedded)  | Yes (H2)    | 🏃    | `SelectBuilderIntegrationTest`, `StandardSqlInjectionIntegrationTest` |
+| 🌐 End-to-End  | Complete system workflow        | Entire System   | Testcontainers | Yes (real)  | 🐌    | `MysqlDSLE2E`, `PostgreSqlInjectionE2E`                               |
 
 ### Project Structure
 
-All standard tests are consolidated within the `core` module with the following organization:
-
 ```
 core/src/test/java/
-├── ch/lazymaple/f4j/sql/                    # Unit tests (~200)
-├── ch/lazymaple/f4j/sql/dsl/*ComponentTest  # Component tests (~50)
-├── integration/                           # Integration tests (~20)
-└── e2e/system/                            # E2E tests (~3)
+├── ch/lazymaple/f4j/sql/                    # Unit tests, in the package of the class under test
+├── ch/lazymaple/f4j/sql/dsl/*ComponentTest  # Component tests
+├── ch/lazymaple/f4j/sql/testsupport/        # Shared helpers, published as the test JAR
+├── integration/                             # Integration tests
+└── e2e/                                     # E2E tests
+
+plugins/<plugin>/src/test/java/
+├── ch/lazymaple/f4j/sql/<plugin>/           # Unit and component tests
+└── e2e/                                     # E2E tests on the database of the plugin
+
+docs-tests/src/test/java/                    # Tests of the documentation and of the published artifacts
 ```
 
 ### Basic Commands
@@ -81,11 +88,11 @@ core/src/test/java/
 # Run unit + component tests (fast feedback, no database)
 ./mvnw test -pl core
 
-# Run all tests (unit + component + integration + e2e)
-./mvnw verify -pl core
+# Run all the tests of core (unit + component + integration + e2e)
+./mvnw verify -am -pl core
 
-# Run tests with dependencies
-./mvnw clean verify -am -pl core
+# Run all the tests of a plugin, and of core that it depends on
+./mvnw verify -am -pl plugins/mysql
 ```
 
 ### Selective Test Execution
@@ -131,17 +138,13 @@ core/src/test/java/
 
 ### CI CD Pipeline
 
-The GitHub Actions pipeline executes tests in stages:
+`.github/workflows/ci.yml` runs one job, on every push to the main branch and on every pull request to it:
 
-1. **Fast Feedback** - Unit + Component tests (`mvn test`) - No database, complete in seconds
-2. **Integration** - Integration tests with H2 (`mvn verify -Dtest.groups.slow=integration`) - Embedded H2, complete in ~30s
-3. **E2E Validation** - E2E tests with Testcontainers (`mvn verify -Dtest.groups.slow=e2e`) - Real databases, complete in a few minutes
+1. `./mvnw spotless:check` fails if a file is not formatted
+2. `./mvnw verify jacoco:report` runs all the tests, unit to E2E, and measures the coverage
+3. SonarCloud analyses the code and the coverage
 
-This staged approach provides:
-
-- **Quick feedback** for developers (unit + component tests run in ~15-20s)
-- **Medium feedback** for database integration issues (H2 integration tests run in ~30s)
-- **Complete validation** for production readiness (E2E tests with real databases run in a few minutes)
+The reports of the tests are attached to the run, also when it fails.
 
 ### Writing Tests
 
@@ -160,19 +163,21 @@ void shouldDoSomething() {
 ```java
 @ComponentTest  // includes @Tag("component")
 class SelectDSLComponentTest {
-    
+
+    private final DSL dsl = StandardSqlUtil.dsl();
+
     @Test
-    void shouldGenerateCorrectSQL() throws SQLException {
-        // Test DSL API with mocked JDBC (real components, mocked database)
-        PreparedStatement result = new DSL(specFactory).select("id", "name")
+    void select() throws SQLException {
+        final SqlCaptureHelper sqlCaptureHelper = new SqlCaptureHelper(); // mocked JDBC
+
+        dsl.select("id", "name")
                 .from("users")
                 .where()
                 .column("age")
                 .gt(18)
                 .build(sqlCaptureHelper.getConnection());
-        
-        assertThatSql(sqlCaptureHelper)
-                .isEqualTo("SELECT \"id\", \"name\" FROM \"users\" WHERE \"age\" > ?");
+
+        assertThatSql(sqlCaptureHelper).isEqualTo("SELECT \"id\", \"name\" FROM \"users\" WHERE \"age\" > ?");
     }
 }
 ```
@@ -182,12 +187,19 @@ class SelectDSLComponentTest {
 ```java
 @IntegrationTest  // includes @Tag("integration")
 class SelectBuilderIntegrationTest {
-    
+
+    private final DSL dsl = StandardSqlUtil.dsl();
+
     @Test
-    void shouldIntegrateWithDatabase() {
-        // Test with H2 in-memory database
-        Connection conn = TestDatabaseUtil.createH2Connection();
-        // ... test code with real H2 database
+    void countStar() throws SQLException {
+        try (Connection connection = TestDatabaseUtil.H2.createConnection()) {
+            TestDatabaseUtil.H2.createUsersTable(connection);
+            TestDatabaseUtil.H2.insertSampleUsers(connection);
+
+            final PreparedStatement ps = dsl.select().countStar().from("users").build(connection);
+
+            assertThat(ResultSetUtil.list(ps, r -> r.getInt(1))).containsExactly(10);
+        }
     }
 }
 ```
@@ -197,16 +209,20 @@ class SelectBuilderIntegrationTest {
 ```java
 @E2ETest  // includes @Tag("e2e")
 @Testcontainers
-class AstToPreparedStatementSpecVisitorE2E {
-    
+class PostgreSqlSelectE2E {
+
     @Container
-    private static final MySQLContainer<?> mysql = new MySQLContainer<>("mysql:8.0");
-    
+    private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:19-alpine");
+
+    private final DSL dsl = DSLRegistry.createWithServiceLoader().dslFor("postgresql").orElseThrow();
+
     @Test
-    void shouldWorkEndToEnd() {
-        // Full system test with real MySQL database
-        Connection conn = DriverManager.getConnection(mysql.getJdbcUrl(), ...);
-        // ... test code
+    void select() throws SQLException {
+        try (Connection connection = POSTGRES.createConnection("")) {
+            final PreparedStatement ps = dsl.select("datname").from("pg_database").build(connection);
+
+            assertThat(ResultSetUtil.list(ps, r -> r.getString("datname"))).contains("postgres");
+        }
     }
 }
 ```
@@ -219,7 +235,7 @@ Custom test annotations are located in `ch.lazymaple.f4j.sql.testsupport.annotat
 - `@IntegrationTest` - Marks integration tests (tagged with `integration`)
 - `@E2ETest` - Marks end-to-end tests (tagged with `e2e`)
 
-Both annotations include JUnit tags for Maven filtering. Apply them at the **class level** only.
+Each annotation includes the JUnit tag that Maven filters by. Apply it at the **class level** only.
 
 ## Code Coverage
 
@@ -256,7 +272,9 @@ To generate coverage for a specific module and its dependencies:
 
 Coverage reports are generated as HTML files in each module's `target/site/jacoco/` directory:
 
-- **core Module**: `core/target/site/jacoco/index.html`
+- `core/target/site/jacoco/index.html`
+- `plugins/mysql/target/site/jacoco/index.html`
+- `plugins/postgresql/target/site/jacoco/index.html`
 
 Open the `index.html` file in your browser to view detailed coverage information including:
 - Overall coverage percentages (instructions, branches, lines, methods, classes)
@@ -277,7 +295,6 @@ JaCoCo is configured in the root `pom.xml` under the `<plugins>` section, ensuri
 
 - Coverage data collection during test execution
 - HTML report generation
-- Exclusion of generated code from coverage analysis
 
 ## Code Formatting
 

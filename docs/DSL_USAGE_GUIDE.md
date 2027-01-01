@@ -475,6 +475,19 @@ PreparedStatement ps = dsl.select("name", "age")
     .where().column("age").gte(30)
     .build(connection);
 
+// Aggregate of a FROM subquery: the size of the largest group of adults of the same age
+SelectBuilder adultsByAge = dsl.select()
+    .countStar().as("userCount")
+    .from("users")
+    .where().column("age").gte(18)
+    .groupBy().column("age")
+    .done();
+
+PreparedStatement ps = dsl.select()
+    .max("userCount").as("largestGroup")
+    .from(adultsByAge, "byAge")
+    .build(connection);
+
 // Scalar subquery in WHERE clause
 SelectBuilder avgAgeSubquery = dsl.select("age")
     .from("users")

@@ -135,4 +135,14 @@ public class GroupByBuilder {
     public SelectBuilder offset(int offset) {
         return build().offset(offset);
     }
+
+    /**
+     * Ends the GROUP BY without adding another clause, for example to read from the query:
+     * {@code dsl.select().max("total").from(totals.groupBy().column("customer_id").done(), "t")}.
+     *
+     * @throws IllegalStateException if no columns were added
+     */
+    public SelectBuilder done() {
+        return build();
+    }
 }

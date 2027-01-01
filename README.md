@@ -142,7 +142,7 @@ Then declare the dependencies without a version:
   <artifactId>fluent-sql-4j-core</artifactId>
   <version>2.0.0</version>
 </dependency>
-<!-- Test helpers. JUnit, AssertJ, Mockito and jackson-databind (for JsonAssert) are not brought in: declare the ones you use -->
+<!-- Test helpers. JUnit, AssertJ, Mockito and Jackson 3 (tools.jackson.core:jackson-databind, for JsonAssert) are not brought in: declare the ones you use -->
 <dependency>
   <groupId>ch.lazymaple.f4j</groupId>
   <artifactId>fluent-sql-4j-core</artifactId>

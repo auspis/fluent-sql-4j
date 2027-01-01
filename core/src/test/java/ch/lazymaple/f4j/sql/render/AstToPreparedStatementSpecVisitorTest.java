@@ -1134,7 +1134,7 @@ class AstToPreparedStatementSpecVisitorTest {
     @Test
     void deleteStatement() {
         TableIdentifier table = new TableIdentifier("users");
-        // Delete con where
+        // With a WHERE
         Comparison whereExpr = Comparison.eq(ColumnReference.of("", "id"), Literal.of(42));
         Where where = Where.of(whereExpr);
         DeleteStatement stmt =
@@ -1143,7 +1143,7 @@ class AstToPreparedStatementSpecVisitorTest {
         PreparedStatementSpec ps = specFactory.visit(stmt, new AstContext());
         assertThat(ps.sql()).isEqualTo("DELETE FROM \"users\" WHERE \"id\" = ?");
         assertThat(ps.parameters()).containsExactly(42);
-        // Delete senza where
+        // Without a WHERE
         DeleteStatement stmtNoWhere = DeleteStatement.builder().table(table).build();
         PreparedStatementSpec psNoWhere = specFactory.visit(stmtNoWhere, new AstContext());
         assertThat(psNoWhere.sql()).isEqualTo("DELETE FROM \"users\"");

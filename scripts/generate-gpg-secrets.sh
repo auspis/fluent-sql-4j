@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
 # generate-gpg-secrets.sh
-# Genera una chiave GPG batch per CI, esporta la chiave privata (ASCII-armored)
-# e stampa il valore della chiave e la passphrase.
+# Generates a GPG key for the CI without asking anything, exports the private key
+# (ASCII-armored) and prints the key and its passphrase.
 #
-# Uso:
+# Usage:
 #   ./generate-gpg-secrets.sh --name "CI Signing" --email ci@example.com \
 #       [--comment "fluent-sql-4j-ci"] [--expiry 1y] [--length 4096] \
 #       [--repo owner/repo] [--set-secrets]
 #
-# Se --repo e --set-secrets sono passati, lo script proverà a impostare secrets
-# GPG_PRIVATE_KEY e GPG_PASSPHRASE nel repo (richiede gh CLI autenticato).
+# With --repo and --set-secrets the script also sets the secrets GPG_PRIVATE_KEY and
+# GPG_PASSPHRASE of the repository (it needs the gh CLI, already authenticated).
 #
 # #### example ####
 # ./generate-gpg-secrets.sh --email ci@t-lab.lan --name "fluent-sql-4j CI" --comment "fluent-sql-4j-ci" --expiry 1y
 #
-# Per impostare i secrets direttamente su GitHub (richiede gh CLI autenticato e permessi repo:admin): 
+# To set the secrets on GitHub (it needs the gh CLI, authenticated with the repo:admin permission):
 # grep -qxF "allow-loopback-pinentry" ~/.gnupg/gpg-agent.conf || echo "allow-loopback-pinentry" >> ~/.gnupg/gpg-agent.conf && gpgconf --kill gpg-agent && sleep 1
 # ./scripts/generate-gpg-secrets.sh --email ci@t-lab.lan --repo auspis/fluent-sql-4j --set-secrets --length 4096 2>&1 | tee /tmp/gpg-generate.log
 

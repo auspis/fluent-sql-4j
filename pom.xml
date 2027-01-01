@@ -75,7 +75,7 @@
     <maven.javadoc.plugin.version>3.12.0</maven.javadoc.plugin.version>
     <maven.gpg.plugin.version>3.2.8</maven.gpg.plugin.version>
 
-    <dep.jackson-core.version>2.23.1</dep.jackson-core.version>
+    <dep.jackson-core.version>3.3.1</dep.jackson-core.version>
     <dep.semver4j.version>6.2.0</dep.semver4j.version>
     <dep.slf4j.version>2.0.17</dep.slf4j.version>
 
@@ -112,12 +112,12 @@
       </dependency>
 
       <dependency>
-        <groupId>com.fasterxml.jackson.core</groupId>
+        <groupId>tools.jackson.core</groupId>
         <artifactId>jackson-core</artifactId>
         <version>${dep.jackson-core.version}</version>
       </dependency>
       <dependency>
-        <groupId>com.fasterxml.jackson.core</groupId>
+        <groupId>tools.jackson.core</groupId>
         <artifactId>jackson-databind</artifactId>
         <version>${dep.jackson-core.version}</version>
       </dependency>
