@@ -22,6 +22,7 @@ import org.testcontainers.mysql.MySQLContainer;
 
 import ch.lazymaple.f4j.sql.Result;
 import ch.lazymaple.f4j.sql.ast.ddl.DataType;
+import ch.lazymaple.f4j.sql.ast.ddl.StandardDataType;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.dsl.DSL;
 import ch.lazymaple.f4j.sql.dsl.DSLRegistry;
@@ -425,6 +426,87 @@ class MysqlDSLE2E {
         assertThat(addresses).hasSize(1);
         String address = addresses.get(0);
         assertThat(address).contains("Rome", "Via Torino 45", "00100", "Italy");
+    }
+
+    @Test
+    void jsonQueryReturnsTheAskedType() throws SQLException {
+        final PreparedStatement ps = dsl.select()
+                .jsonQuery("address", "$.city")
+                .returning(DataType.of(StandardDataType.CHAR))
+                .as("addr")
+                .from("users")
+                .where()
+                .column("id")
+                .eq(8)
+                .build(connection);
+
+        assertThat(ResultSetUtil.list(ps, r -> r.getString("addr"))).containsExactly("Milan");
+    }
+
+    @Test
+    void jsonQueryReturnsTheDefaultOnEmpty() throws SQLException {
+        final PreparedStatement ps = dsl.select()
+                .jsonQuery("address", "$.phones")
+                .defaultOnEmpty("[]")
+                .as("addr")
+                .from("users")
+                .where()
+                .column("id")
+                .eq(8)
+                .build(connection);
+
+        assertThat(ResultSetUtil.list(ps, r -> r.getString("addr"))).containsExactly("[]");
+    }
+
+    @Test
+    void jsonQueryWithDefaultReadsAnObject() throws SQLException {
+        final PreparedStatement ps = dsl.select()
+                .jsonQuery("address", "$")
+                .defaultOnEmpty("{}")
+                .as("addr")
+                .from("users")
+                .where()
+                .column("id")
+                .eq(8)
+                .build(connection);
+
+        assertThat(ResultSetUtil.list(ps, r -> r.getString("addr")))
+                .singleElement()
+                .asString()
+                .startsWith("{")
+                .contains("Milan");
+    }
+
+    @Test
+    void jsonQueryWithDefaultGivesNullForMoreValues() throws SQLException {
+        final PreparedStatement ps = dsl.select()
+                .jsonQuery("address", "$.*")
+                .defaultOnEmpty("[]")
+                .as("addr")
+                .from("users")
+                .where()
+                .column("id")
+                .eq(8)
+                .build(connection);
+
+        assertThat(ResultSetUtil.list(ps, r -> r.getString("addr"))).containsOnlyNulls();
+    }
+
+    @Test
+    void jsonQueryFailsOnEmpty() throws SQLException {
+        final PreparedStatement ps = dsl.select()
+                .jsonQuery("address", "$.phones")
+                .errorOnEmpty()
+                .as("addr")
+                .from("users")
+                .where()
+                .column("id")
+                .eq(8)
+                .build(connection);
+
+        assertThatThrownBy(ps::executeQuery)
+                .isInstanceOf(SQLException.class)
+                .hasMessageContaining("No value was found");
     }
 
     @Test

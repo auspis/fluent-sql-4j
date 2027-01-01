@@ -304,7 +304,9 @@ SQL, each as the dialect reads it.
   `CreateTableBuilder.defaultConstraint(...)`, which had no column to write it in, is gone.
 - On MySQL `jsonValue(...)` no longer ignores `returning(...)`, `defaultOnEmpty(...)`, `errorOnEmpty()` and
   `errorOnError()`. With one of them it writes `JSON_VALUE`, which needs MySQL 8.0.21 and takes the types of MySQL:
-  `DataType.of(MysqlDataType.SIGNED)`, not `DataType.integer()`. `jsonQuery(...)` still ignores its options there.
+  `DataType.of(MysqlDataType.SIGNED)`, not `DataType.integer()`.
+- On MySQL `jsonQuery(...)` no longer ignores the same options, and writes `JSON_VALUE` too. `withWrapper()` and
+  `withConditionalWrapper()`, which it also used to ignore, are refused with an `IllegalArgumentException`.
 
 ## 10. MERGE on MySQL
 

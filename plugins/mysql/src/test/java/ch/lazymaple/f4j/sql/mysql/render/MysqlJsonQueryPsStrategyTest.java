@@ -1,8 +1,11 @@
 package ch.lazymaple.f4j.sql.mysql.render;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.ddl.DataType;
@@ -49,69 +52,91 @@ class MysqlJsonQueryPsStrategyTest {
     }
 
     @Test
-    void withReturningTypeIsIgnored() {
-        // MySQL does not support RETURNING - it should be ignored
-        AstToPreparedStatementSpecVisitor specFactory = AstToPreparedStatementSpecVisitor.builder()
+    void withReturningType() {
+        final AstToPreparedStatementSpecVisitor visitor = AstToPreparedStatementSpecVisitor.builder()
                 .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .build();
-        MysqlJsonQueryPsStrategy strategy = new MysqlJsonQueryPsStrategy();
-        JsonQuery jsonQuery = new JsonQuery(
-                ColumnReference.of("orders", "items"),
-                Literal.of("$.products"),
-                DataType.of(StandardDataType.JSON),
-                WrapperBehavior.NONE,
-                OnEmptyBehavior.returnNull(),
-                BehaviorKind.NONE);
+        final JsonQuery jsonQuery = new JsonQuery(
+                ColumnReference.of("products", "data"),
+                Literal.of("$.items"),
+                DataType.of(StandardDataType.CHAR),
+                null);
 
-        PreparedStatementSpec result = strategy.handle(jsonQuery, specFactory, new AstContext());
+        final PreparedStatementSpec result =
+                new MysqlJsonQueryPsStrategy().handle(jsonQuery, visitor, new AstContext());
 
-        // RETURNING type should be ignored
-        assertThat(result.sql()).isEqualTo("JSON_EXTRACT(`items`, ?)");
-        assertThat(result.parameters()).containsExactly("$.products");
+        assertThat(result.sql()).isEqualTo("JSON_VALUE(`data`, ? RETURNING CHAR)");
+        assertThat(result.parameters()).containsExactly("$.items");
     }
 
     @Test
-    void withWrapperBehaviorIsIgnored() {
-        // MySQL does not support wrapper behavior - it should be ignored
-        AstToPreparedStatementSpecVisitor specFactory = AstToPreparedStatementSpecVisitor.builder()
+    void withDefaultOnEmpty() {
+        final AstToPreparedStatementSpecVisitor visitor = AstToPreparedStatementSpecVisitor.builder()
                 .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .build();
-        MysqlJsonQueryPsStrategy strategy = new MysqlJsonQueryPsStrategy();
-        JsonQuery jsonQuery = new JsonQuery(
-                ColumnReference.of("users", "preferences"),
-                Literal.of("$.tags"),
+        final JsonQuery jsonQuery = new JsonQuery(
+                ColumnReference.of("products", "data"),
+                Literal.of("$.items"),
                 null,
-                WrapperBehavior.WITH_WRAPPER,
-                OnEmptyBehavior.returnNull(),
-                BehaviorKind.NONE);
+                null,
+                OnEmptyBehavior.defaultValue("[]"),
+                null);
 
-        PreparedStatementSpec result = strategy.handle(jsonQuery, specFactory, new AstContext());
+        final PreparedStatementSpec result =
+                new MysqlJsonQueryPsStrategy().handle(jsonQuery, visitor, new AstContext());
 
-        // Wrapper behavior should be ignored
-        assertThat(result.sql()).isEqualTo("JSON_EXTRACT(`preferences`, ?)");
-        assertThat(result.parameters()).containsExactly("$.tags");
+        assertThat(result.sql()).isEqualTo("JSON_VALUE(`data`, ? RETURNING JSON DEFAULT '[]' ON EMPTY)");
+        assertThat(result.parameters()).containsExactly("$.items");
     }
 
     @Test
-    void withAllOptionsIgnored() {
-        // MySQL does not support RETURNING, wrapper, ON EMPTY, or ON ERROR
-        AstToPreparedStatementSpecVisitor specFactory = AstToPreparedStatementSpecVisitor.builder()
+    void withErrorOnError() {
+        final AstToPreparedStatementSpecVisitor visitor = AstToPreparedStatementSpecVisitor.builder()
                 .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .build();
-        MysqlJsonQueryPsStrategy strategy = new MysqlJsonQueryPsStrategy();
-        JsonQuery jsonQuery = new JsonQuery(
-                ColumnReference.of("orders", "data"),
-                Literal.of("$.history"),
-                DataType.of(StandardDataType.JSON),
+        final JsonQuery jsonQuery = new JsonQuery(
+                ColumnReference.of("products", "data"), Literal.of("$.items"), null, null, null, BehaviorKind.ERROR);
+
+        final PreparedStatementSpec result =
+                new MysqlJsonQueryPsStrategy().handle(jsonQuery, visitor, new AstContext());
+
+        assertThat(result.sql()).isEqualTo("JSON_VALUE(`data`, ? RETURNING JSON ERROR ON ERROR)");
+        assertThat(result.parameters()).containsExactly("$.items");
+    }
+
+    @Test
+    void withAllOptions() {
+        final AstToPreparedStatementSpecVisitor visitor = AstToPreparedStatementSpecVisitor.builder()
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
+                .build();
+        final JsonQuery jsonQuery = new JsonQuery(
+                ColumnReference.of("products", "data"),
+                Literal.of("$.items"),
+                DataType.of(StandardDataType.CHAR),
                 WrapperBehavior.WITHOUT_WRAPPER,
                 OnEmptyBehavior.defaultValue("{}"),
                 BehaviorKind.ERROR);
 
-        PreparedStatementSpec result = strategy.handle(jsonQuery, specFactory, new AstContext());
+        final PreparedStatementSpec result =
+                new MysqlJsonQueryPsStrategy().handle(jsonQuery, visitor, new AstContext());
 
-        // All SQL:2016 options should be ignored
+        assertThat(result.sql()).isEqualTo("JSON_VALUE(`data`, ? RETURNING CHAR DEFAULT '{}' ON EMPTY ERROR ON ERROR)");
+        assertThat(result.parameters()).containsExactly("$.items");
+    }
+
+    @Test
+    void withoutWrapper() {
+        final AstToPreparedStatementSpecVisitor visitor = AstToPreparedStatementSpecVisitor.builder()
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
+                .build();
+        final JsonQuery jsonQuery = new JsonQuery(
+                ColumnReference.of("products", "data"), Literal.of("$.items"), null, WrapperBehavior.WITHOUT_WRAPPER);
+
+        final PreparedStatementSpec result =
+                new MysqlJsonQueryPsStrategy().handle(jsonQuery, visitor, new AstContext());
+
         assertThat(result.sql()).isEqualTo("JSON_EXTRACT(`data`, ?)");
-        assertThat(result.parameters()).containsExactly("$.history");
+        assertThat(result.parameters()).containsExactly("$.items");
     }
 
     @Test
@@ -126,5 +151,21 @@ class MysqlJsonQueryPsStrategyTest {
 
         assertThat(result.sql()).isEqualTo("JSON_EXTRACT(`metadata`, ?)");
         assertThat(result.parameters()).containsExactly("$.tags[*]");
+    }
+
+    @ParameterizedTest
+    @EnumSource(names = {"WITH_WRAPPER", "WITH_CONDITIONAL_WRAPPER"})
+    void wrapperIsRefused(WrapperBehavior wrapperBehavior) {
+        final AstToPreparedStatementSpecVisitor visitor = AstToPreparedStatementSpecVisitor.builder()
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
+                .build();
+        final MysqlJsonQueryPsStrategy strategy = new MysqlJsonQueryPsStrategy();
+        final JsonQuery jsonQuery =
+                new JsonQuery(ColumnReference.of("products", "data"), Literal.of("$.items"), null, wrapperBehavior);
+        final AstContext ctx = new AstContext();
+
+        assertThatThrownBy(() -> strategy.handle(jsonQuery, visitor, ctx))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("wrapper");
     }
 }

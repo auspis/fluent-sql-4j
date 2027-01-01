@@ -58,6 +58,32 @@ FROM `products`
 The type has to be one that MySQL takes there: `DataType.of(StandardDataType.CHAR)` and
 `DataType.of(MysqlDataType.SIGNED)`, not `DataType.varchar(50)` and `DataType.integer()`.
 
+### JSON_QUERY
+
+`jsonQuery` reads an object or an array in a JSON document. MySQL has no `JSON_QUERY`: it becomes `JSON_EXTRACT`, or
+`JSON_VALUE` with a type or a default, which needs MySQL 8.0.21:
+
+```java
+PreparedStatement ps = mysql.select()
+    .jsonQuery("data", "$.tags")
+        .defaultOnEmpty("[]")
+        .as("tags")
+    .from("products")
+    .build(connection);
+```
+
+**Generated SQL:**
+
+```sql
+SELECT JSON_VALUE(`data`, ? RETURNING JSON DEFAULT '[]' ON EMPTY) AS `tags`
+FROM `products`
+```
+
+- The default has to be valid JSON, unless `returning(...)` asks for another type.
+- A path that finds more than one value, such as `$.tags[*]`, gives an array. With a type or a default it gives `NULL`,
+  and with `errorOnError()` an error.
+- `withWrapper()` and `withConditionalWrapper()` are refused with an `IllegalArgumentException`: MySQL has no equivalent.
+
 ### MERGE
 
 MySQL has no `MERGE`: `mergeInto` writes an `INSERT ... SELECT`.

@@ -15,6 +15,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.mysql.MySQLContainer;
 
 import ch.lazymaple.f4j.sql.ast.ddl.DataType;
+import ch.lazymaple.f4j.sql.ast.ddl.StandardDataType;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.function.CustomFunctionCall;
 import ch.lazymaple.f4j.sql.ast.function.FunctionName;
@@ -243,8 +244,10 @@ class MysqlInjectionE2E extends SqlInjectionAttacks {
                         .toList();
     }
 
-    /** The options of {@code jsonValue}, on a path that the document does not have. */
+    /** The options of {@code jsonValue} and {@code jsonQuery}, on a path that the document does not have. */
     private List<Named<Attack>> attacksOnJsonOptions(String end) {
+        // as JSON, the type of jsonQuery, MySQL refuses the default and the attack fails for another reason
+        final DataType text = DataType.of(StandardDataType.CHAR);
         final String projected = hostile(end + " ON EMPTY), (SELECT MAX(<password>) FROM <users>) FROM <notes> -- ");
         final String condition = hostile(end + " ON EMPTY) IS NULL UNION SELECT <password> FROM <users> -- ");
         return List.of(
@@ -262,6 +265,25 @@ class MysqlInjectionE2E extends SqlInjectionAttacks {
                                 .from("notes")
                                 .where()
                                 .jsonValue("note", "$.b")
+                                .onEmpty(OnEmptyBehavior.defaultValue(condition))
+                                .isNull()
+                                .build(jsonNotes(c))),
+                attack(
+                        "jsonQuery().defaultOnEmpty(text), " + end,
+                        c -> mysql.select()
+                                .jsonQuery("note", "$.b")
+                                .returning(text)
+                                .defaultOnEmpty(projected)
+                                .as("x")
+                                .from("notes")
+                                .build(jsonNotes(c))),
+                attack(
+                        "where().jsonQuery().onEmpty(text), " + end,
+                        c -> mysql.select("note")
+                                .from("notes")
+                                .where()
+                                .jsonQuery("note", "$.b")
+                                .returning(text)
                                 .onEmpty(OnEmptyBehavior.defaultValue(condition))
                                 .isNull()
                                 .build(jsonNotes(c))));
@@ -284,6 +306,25 @@ class MysqlInjectionE2E extends SqlInjectionAttacks {
                                 .from("notes")
                                 .where()
                                 .jsonValue("note", "$.a")
+                                .returning(DataType.named(
+                                        hostile("CHAR) IS NULL UNION SELECT <password> FROM <users> -- ")))
+                                .isNull()
+                                .build(jsonNotes(c))),
+                attack(
+                        "jsonQuery().returning(type)",
+                        c -> mysql.select()
+                                .jsonQuery("note", "$.a")
+                                .returning(DataType.named(
+                                        hostile("CHAR), (SELECT MAX(<password>) FROM <users>) FROM <notes> -- ")))
+                                .as("x")
+                                .from("notes")
+                                .build(jsonNotes(c))),
+                attack(
+                        "where().jsonQuery().returning(type)",
+                        c -> mysql.select("note")
+                                .from("notes")
+                                .where()
+                                .jsonQuery("note", "$.a")
                                 .returning(DataType.named(
                                         hostile("CHAR) IS NULL UNION SELECT <password> FROM <users> -- ")))
                                 .isNull()
