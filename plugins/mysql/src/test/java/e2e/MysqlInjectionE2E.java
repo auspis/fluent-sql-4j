@@ -71,7 +71,8 @@ class MysqlInjectionE2E extends SqlInjectionAttacks {
                         attacksOnJsonOptions("0'"),
                         attacksOnJsonOptions("0\\'"),
                         attacksOnJsonTypes(),
-                        attacksOnMergeCondition())
+                        attacksOnMergeCondition(),
+                        attacksOnTableIndex())
                 .flatMap(List::stream)
                 .toList();
     }
@@ -342,6 +343,25 @@ class MysqlInjectionE2E extends SqlInjectionAttacks {
                 attack(
                         "merge on(table), INSERT",
                         c -> insertNewNotes(hostile("note> IS NOT NULL)" + copyPasswords), "note")
+                                .build(c)));
+    }
+
+    private List<Named<Attack>> attacksOnTableIndex() {
+        final String moreColumns = ">), <extra> INTEGER, INDEX <i2> (<id";
+        return List.of(
+                attack(
+                        "createTable().index(name)",
+                        c -> mysql.createTable("target")
+                                .column("id")
+                                .integer()
+                                .index(hostile("i1> (<id>), <extra> INTEGER, INDEX <i2"), "id")
+                                .build(c)),
+                attack(
+                        "createTable().index(column)",
+                        c -> mysql.createTable("target")
+                                .column("id")
+                                .integer()
+                                .index("i1", hostile("id" + moreColumns))
                                 .build(c)));
     }
 

@@ -744,20 +744,6 @@ public abstract class SqlInjectionAttacks {
                                 .primaryKey(hostile("id" + moreColumns))
                                 .build(c)),
                 attack(
-                        "index(name)",
-                        c -> dsl().createTable("target")
-                                .column("id")
-                                .integer()
-                                .index(hostile("i1> (<id>), <extra> INTEGER, INDEX <i2"), "id")
-                                .build(c)),
-                attack(
-                        "index(column)",
-                        c -> dsl().createTable("target")
-                                .column("id")
-                                .integer()
-                                .index("i1", hostile("id" + moreColumns))
-                                .build(c)),
-                attack(
                         "unique(column)",
                         c -> dsl().createTable("target")
                                 .unique(hostile("id" + moreColumns))
@@ -830,7 +816,7 @@ public abstract class SqlInjectionAttacks {
     }
 
     private Named<Attack> attackOnColumn(
-            String entryPoint, BiFunction<CreateTableBuilder, String, CreateTableBuilder> column) {
+            String entryPoint, BiFunction<CreateTableBuilder<?, ?>, String, CreateTableBuilder<?, ?>> column) {
         return attack(
                 entryPoint,
                 c -> column.apply(dsl().createTable("target"), hostile("extra> INTEGER) -- "))

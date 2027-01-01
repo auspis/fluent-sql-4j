@@ -28,7 +28,7 @@ class CreateTableBuilderTest {
 
     @Test
     void createUserTable() throws SQLException {
-        new CreateTableBuilder(specFactory, "User")
+        new StandardCreateTableBuilder(specFactory, "User")
                 .column("id")
                 .integer()
                 .notNull()
@@ -57,13 +57,13 @@ class CreateTableBuilderTest {
 
     @Test
     void columnIntegerPrimaryKey() throws SQLException {
-        new CreateTableBuilder(specFactory, "Test")
+        new StandardCreateTableBuilder(specFactory, "Test")
                 .columnIntegerPrimaryKey("id")
                 .build(sqlCaptureHelper.getConnection());
         String sqlShortForm = sqlCaptureHelper.getSql();
         assertThat(sqlShortForm).contains("\"id\" INTEGER NOT NULL").contains("PRIMARY KEY (\"id\")");
 
-        new CreateTableBuilder(specFactory, "Test")
+        new StandardCreateTableBuilder(specFactory, "Test")
                 .column("id")
                 .integer()
                 .notNull()
@@ -76,14 +76,14 @@ class CreateTableBuilderTest {
 
     @Test
     void columnStringPrimaryKey() throws SQLException {
-        new CreateTableBuilder(specFactory, "Test")
+        new StandardCreateTableBuilder(specFactory, "Test")
                 .columnStringPrimaryKey("code", 50)
                 .build(sqlCaptureHelper.getConnection());
         String sqlShortForm = sqlCaptureHelper.getSql();
 
         assertThat(sqlShortForm).contains("\"code\" VARCHAR(50) NOT NULL").contains("PRIMARY KEY (\"code\")");
 
-        new CreateTableBuilder(specFactory, "Test")
+        new StandardCreateTableBuilder(specFactory, "Test")
                 .column("code")
                 .varchar(50)
                 .notNull()
@@ -96,14 +96,14 @@ class CreateTableBuilderTest {
 
     @Test
     void columnTimestampNotNull() throws SQLException {
-        new CreateTableBuilder(specFactory, "Test")
+        new StandardCreateTableBuilder(specFactory, "Test")
                 .columnTimestampNotNull("created_at")
                 .build(sqlCaptureHelper.getConnection());
         String sqlShortForm = sqlCaptureHelper.getSql();
 
         assertThat(sqlShortForm).contains("\"created_at\" TIMESTAMP NOT NULL");
 
-        new CreateTableBuilder(specFactory, "Test")
+        new StandardCreateTableBuilder(specFactory, "Test")
                 .column("created_at")
                 .timestamp()
                 .notNull()
@@ -115,14 +115,14 @@ class CreateTableBuilderTest {
 
     @Test
     void columnVarcharNotNull() throws SQLException {
-        new CreateTableBuilder(specFactory, "Test")
+        new StandardCreateTableBuilder(specFactory, "Test")
                 .columnVarcharNotNull("name", 100)
                 .build(sqlCaptureHelper.getConnection());
         String sqlShortForm = sqlCaptureHelper.getSql();
 
         assertThat(sqlShortForm).contains("\"name\" VARCHAR(100) NOT NULL");
 
-        new CreateTableBuilder(specFactory, "Test")
+        new StandardCreateTableBuilder(specFactory, "Test")
                 .column("name")
                 .varchar(100)
                 .notNull()
@@ -134,14 +134,14 @@ class CreateTableBuilderTest {
 
     @Test
     void columnDecimalNotNull() throws SQLException {
-        new CreateTableBuilder(specFactory, "Test")
+        new StandardCreateTableBuilder(specFactory, "Test")
                 .columnDecimalNotNull("price", 10, 2)
                 .build(sqlCaptureHelper.getConnection());
         String sqlShortForm = sqlCaptureHelper.getSql();
 
         assertThat(sqlShortForm).contains("\"price\" DECIMAL(10, 2) NOT NULL");
 
-        new CreateTableBuilder(specFactory, "Test")
+        new StandardCreateTableBuilder(specFactory, "Test")
                 .column("price")
                 .decimal(10, 2)
                 .notNull()
@@ -153,7 +153,7 @@ class CreateTableBuilderTest {
 
     @Test
     void allConvenienceMethodsTogether() throws SQLException {
-        new CreateTableBuilder(specFactory, "Product")
+        new StandardCreateTableBuilder(specFactory, "Product")
                 .column("id")
                 .integer()
                 .notNull()
@@ -183,7 +183,7 @@ class CreateTableBuilderTest {
 
     @Test
     void compositePrimaryKeyWithFluentApi() throws SQLException {
-        new CreateTableBuilder(specFactory, "Orders")
+        new StandardCreateTableBuilder(specFactory, "Orders")
                 .column("customer_id")
                 .integer()
                 .notNull()
@@ -203,7 +203,7 @@ class CreateTableBuilderTest {
 
     @Test
     void uniqueConstraint() throws SQLException {
-        new CreateTableBuilder(specFactory, "Users")
+        new StandardCreateTableBuilder(specFactory, "Users")
                 .column("id")
                 .integer()
                 .notNull()
@@ -217,7 +217,7 @@ class CreateTableBuilderTest {
 
     @Test
     void foreignKeyConstraint() throws SQLException {
-        new CreateTableBuilder(specFactory, "Orders")
+        new StandardCreateTableBuilder(specFactory, "Orders")
                 .column("id")
                 .integer()
                 .notNull()
@@ -231,7 +231,7 @@ class CreateTableBuilderTest {
 
     @Test
     void tableWithoutPrimaryKey() throws SQLException {
-        new CreateTableBuilder(specFactory, "Log")
+        new StandardCreateTableBuilder(specFactory, "Log")
                 .columnTimestampNotNull("timestamp")
                 .columnVarcharNotNull("message", 500)
                 .build(sqlCaptureHelper.getConnection());
@@ -244,7 +244,7 @@ class CreateTableBuilderTest {
 
     @Test
     void booleanColumn() throws SQLException {
-        new CreateTableBuilder(specFactory, "Settings")
+        new StandardCreateTableBuilder(specFactory, "Settings")
                 .column("enabled")
                 .bool()
                 .build(sqlCaptureHelper.getConnection());
@@ -254,7 +254,7 @@ class CreateTableBuilderTest {
 
     @Test
     void mixedFluentAndConvenienceApis() throws SQLException {
-        new CreateTableBuilder(specFactory, "Mixed")
+        new StandardCreateTableBuilder(specFactory, "Mixed")
                 .columnIntegerPrimaryKey("id")
                 .column("description")
                 .varchar(255)
@@ -273,7 +273,7 @@ class CreateTableBuilderTest {
 
     @Test
     void checkConstraint() throws SQLException {
-        new CreateTableBuilder(specFactory, "People")
+        new StandardCreateTableBuilder(specFactory, "People")
                 .column("id")
                 .integer()
                 .notNull()
@@ -289,7 +289,7 @@ class CreateTableBuilderTest {
 
     @Test
     void defaultValue() throws SQLException {
-        new CreateTableBuilder(specFactory, "Settings")
+        new StandardCreateTableBuilder(specFactory, "Settings")
                 .column("enabled")
                 .bool()
                 .defaultValue(Literal.of(true))
@@ -307,35 +307,8 @@ class CreateTableBuilderTest {
     }
 
     @Test
-    void singleIndex() throws SQLException {
-        new CreateTableBuilder(specFactory, "Users")
-                .column("id")
-                .integer()
-                .notNull()
-                .column("email")
-                .varchar(255)
-                .index("idx_email", "email")
-                .build(sqlCaptureHelper.getConnection());
-
-        assertThatSql(sqlCaptureHelper).contains("\"email\" VARCHAR(255)").contains("INDEX \"idx_email\" (\"email\")");
-    }
-
-    @Test
-    void compositeIndex() throws SQLException {
-        new CreateTableBuilder(specFactory, "Orders")
-                .column("customer_id")
-                .integer()
-                .column("order_date")
-                .date()
-                .index("idx_order_customer", "order_date", "customer_id")
-                .build(sqlCaptureHelper.getConnection());
-
-        assertThatSql(sqlCaptureHelper).contains("INDEX \"idx_order_customer\" (\"order_date\", \"customer_id\")");
-    }
-
-    @Test
     void columnWithoutExplicitTypeUsesDefault() throws SQLException {
-        new CreateTableBuilder(specFactory, "Test")
+        new StandardCreateTableBuilder(specFactory, "Test")
                 .column("default_column")
                 .notNull()
                 .build(sqlCaptureHelper.getConnection());
@@ -347,7 +320,7 @@ class CreateTableBuilderTest {
     @Test
     void primaryKeyWithExplicitOrderControl() throws SQLException {
         // Demonstrates explicit control of the order of columns in the primary key
-        new CreateTableBuilder(specFactory, "OrderItems")
+        new StandardCreateTableBuilder(specFactory, "OrderItems")
                 .column("item_id")
                 .integer()
                 .notNull()

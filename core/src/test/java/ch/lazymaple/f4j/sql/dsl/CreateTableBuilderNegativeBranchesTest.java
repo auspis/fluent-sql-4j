@@ -40,31 +40,9 @@ class CreateTableBuilderNegativeBranchesTest {
     }
 
     @Test
-    void indexWithNullNameThrowsException() {
-        assertThatThrownBy(() -> dsl.createTable("users")
-                        .column("email")
-                        .varchar(255)
-                        .index(null, "email") // null name → throw
-                        .build(sqlCaptureHelper.getConnection()))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Index name cannot be null");
-    }
-
-    @Test
-    void indexWithNoColumnsThrowsException() {
-        assertThatThrownBy(() -> dsl.createTable("users")
-                        .column("email")
-                        .varchar(255)
-                        .index("idx_email") // empty varargs → throw
-                        .build(sqlCaptureHelper.getConnection()))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Column names cannot be empty in index()");
-    }
-
-    @Test
     void uniqueWithNoColumnsThrowsException() {
-        CreateTableBuilder builder = dsl.createTable("users");
-        builder.column("email").varchar(255).buildColumn();
+        CreateTableBuilder<?, ?> builder = dsl.createTable("users");
+        builder.column("email").varchar(255).endColumn();
 
         assertThatThrownBy(
                         () -> builder.unique() // empty varargs → throw
@@ -75,8 +53,8 @@ class CreateTableBuilderNegativeBranchesTest {
 
     @Test
     void foreignKeyWithNullColumnThrowsException() {
-        CreateTableBuilder builder = dsl.createTable("orders");
-        builder.column("customer_id").integer().buildColumn();
+        CreateTableBuilder<?, ?> builder = dsl.createTable("orders");
+        builder.column("customer_id").integer().endColumn();
 
         assertThatThrownBy(
                         () -> builder.foreignKey(null, "customer", "id") // null column → throw
@@ -87,8 +65,8 @@ class CreateTableBuilderNegativeBranchesTest {
 
     @Test
     void foreignKeyWithNullRefTableThrowsException() {
-        CreateTableBuilder builder = dsl.createTable("orders");
-        builder.column("customer_id").integer().buildColumn();
+        CreateTableBuilder<?, ?> builder = dsl.createTable("orders");
+        builder.column("customer_id").integer().endColumn();
 
         assertThatThrownBy(
                         () -> builder.foreignKey("customer_id", null, "id") // null ref table → throw
@@ -99,8 +77,8 @@ class CreateTableBuilderNegativeBranchesTest {
 
     @Test
     void foreignKeyWithNoRefColumnsThrowsException() {
-        CreateTableBuilder builder = dsl.createTable("orders");
-        builder.column("customer_id").integer().buildColumn();
+        CreateTableBuilder<?, ?> builder = dsl.createTable("orders");
+        builder.column("customer_id").integer().endColumn();
 
         assertThatThrownBy(
                         () -> builder.foreignKey("customer_id", "customer") // empty varargs → throw
@@ -122,7 +100,7 @@ class CreateTableBuilderNegativeBranchesTest {
 
     @Test
     void defaultValueWithNullThrowsException() {
-        final ColumnBuilder column =
+        final ColumnBuilder<?, ?> column =
                 dsl.createTable("settings").column("enabled").bool();
 
         assertThatThrownBy(() -> column.defaultValue(null))
@@ -132,7 +110,7 @@ class CreateTableBuilderNegativeBranchesTest {
 
     @Test
     void notNullColumnWithNullNameThrowsException() {
-        CreateTableBuilder builder = dsl.createTable("users");
+        CreateTableBuilder<?, ?> builder = dsl.createTable("users");
         builder.column("email").varchar(255);
 
         assertThatThrownBy(
@@ -144,7 +122,7 @@ class CreateTableBuilderNegativeBranchesTest {
 
     @Test
     void notNullColumnWithEmptyNameThrowsException() {
-        CreateTableBuilder builder = dsl.createTable("users");
+        CreateTableBuilder<?, ?> builder = dsl.createTable("users");
         builder.column("email").varchar(255);
 
         assertThatThrownBy(
@@ -156,7 +134,7 @@ class CreateTableBuilderNegativeBranchesTest {
 
     @Test
     void notNullColumnWithMissingColumnThrowsException() {
-        CreateTableBuilder builder = dsl.createTable("users");
+        CreateTableBuilder<?, ?> builder = dsl.createTable("users");
         builder.column("email").varchar(255);
 
         assertThatThrownBy(

@@ -324,3 +324,24 @@ MySQL has no `MERGE`, so `mergeInto(...)` writes an `INSERT`, which used to igno
 MySQL has no `FULL JOIN`, so `fullJoin(...)` is refused with an `UnsupportedOperationException`, where it used to write a
 query that the database refused. Use a `leftJoin(...)` and a `rightJoin(...)`, as in the
 [README of the MySQL plugin](../plugins/mysql/README.md#full-join).
+
+## 12. Indexes in CREATE TABLE
+
+Only MySQL can create an index inside a `CREATE TABLE`, so `index(...)` is now only in the DSL of its plugin. On the other
+databases it used to write a statement that the database refused.
+
+```java
+// on MySQL: ask for the DSL of MySQL
+MysqlDSL mysql = registry.dslFor("mysql", "8.0.35", MysqlDSL.class).orElseThrow();
+mysql.createTable("users").column("email").varchar(100).index("idx_email", "email").build(connection);
+
+// on every database: create the index after the table
+dsl.createIndex("idx_email").on("users").columns("email").build(connection);
+```
+
+- `CreateTableBuilder` and `ColumnBuilder` are generic, so that a plugin can add its own methods. A variable of type
+  `CreateTableBuilder` still compiles, with a warning: write `CreateTableBuilder<?, ?>`.
+- `TableDefinition` no longer has `indexes()`, and `IndexDefinition` is no longer a node of its own: `Visitor` has no
+  method for it, and `IndexDefinitionPsStrategy`, with its standard implementation and its method in the builder of
+  `AstToPreparedStatementSpecVisitor`, is gone.
+

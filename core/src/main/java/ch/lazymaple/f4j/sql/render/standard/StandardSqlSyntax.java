@@ -69,7 +69,6 @@ public enum StandardSqlSyntax implements SqlSyntax {
     FOREIGN_KEY("FOREIGN KEY ("),
     REFERENCES("REFERENCES "),
     UNIQUE("UNIQUE ("),
-    INDEX("INDEX "),
     CHECK("CHECK ("),
     DEFAULT("DEFAULT "),
     NOT_NULL("NOT NULL"),

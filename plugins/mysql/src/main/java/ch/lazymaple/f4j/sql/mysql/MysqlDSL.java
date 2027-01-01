@@ -77,6 +77,12 @@ public class MysqlDSL extends DSL {
         return new MysqlSelectProjectionBuilder(specFactory, this);
     }
 
+    /** Creates a table, which on MySQL can hold its indexes: {@code .index("idx_email", "email")}. */
+    @Override
+    public MysqlCreateTableBuilder createTable(String tableName) {
+        return new MysqlCreateTableBuilder(specFactory, tableName);
+    }
+
     /**
      * Creates a MySQL GROUP_CONCAT aggregate function.
      * <p>

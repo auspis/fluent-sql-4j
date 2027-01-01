@@ -58,8 +58,8 @@ public class DSL {
         return specFactory;
     }
 
-    public CreateTableBuilder createTable(String tableName) {
-        return new CreateTableBuilder(specFactory, tableName);
+    public CreateTableBuilder<?, ?> createTable(String tableName) {
+        return new StandardCreateTableBuilder(specFactory, tableName);
     }
 
     public CreateIndexBuilder createIndex(String indexName) {

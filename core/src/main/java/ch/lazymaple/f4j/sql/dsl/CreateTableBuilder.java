@@ -12,26 +12,31 @@ import ch.lazymaple.f4j.sql.ast.ddl.ConstraintDefinition.NotNullConstraintDefini
 import ch.lazymaple.f4j.sql.ast.ddl.ConstraintDefinition.PrimaryKeyDefinition;
 import ch.lazymaple.f4j.sql.ast.ddl.CreateTableStatement;
 import ch.lazymaple.f4j.sql.ast.ddl.DataType;
-import ch.lazymaple.f4j.sql.ast.ddl.IndexDefinition;
 import ch.lazymaple.f4j.sql.ast.ddl.ReferencesItem;
 import ch.lazymaple.f4j.sql.ast.ddl.TableDefinition;
 import ch.lazymaple.f4j.sql.ast.predicate.Predicate;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
 
-public class CreateTableBuilder {
+/** Creates a table: {@code dsl.createTable("users").column("id").integer().primaryKey("id")}. */
+public abstract class CreateTableBuilder<
+        SELF extends CreateTableBuilder<SELF, COLUMN>, COLUMN extends ColumnBuilder<COLUMN, SELF>> {
 
     private TableDefinition.TableDefinitionBuilder definitionBuilder;
     private List<ColumnDefinition> columns = new ArrayList<>();
     private PreparedStatementSpecFactory specFactory;
 
-    CreateTableBuilder(PreparedStatementSpecFactory specFactory, String tableName) {
+    protected CreateTableBuilder(PreparedStatementSpecFactory specFactory, String tableName) {
         this.specFactory = specFactory;
         this.definitionBuilder = TableDefinition.builder().name(tableName);
     }
 
-    public ColumnBuilder column(String columnName) {
-        return new ColumnBuilder(this, columnName);
+    /** Starts a column of the table: {@code .column("email").varchar(100)}. */
+    public abstract COLUMN column(String columnName);
+
+    @SuppressWarnings("unchecked")
+    protected SELF self() {
+        return (SELF) this;
     }
 
     /**
@@ -41,15 +46,15 @@ public class CreateTableBuilder {
      * @return this builder instance
      * @throws IllegalArgumentException if columnNames is empty
      */
-    public CreateTableBuilder primaryKey(String... columnNames) {
+    public SELF primaryKey(String... columnNames) {
         if (columnNames == null || columnNames.length == 0) {
             throw new IllegalArgumentException("Column names cannot be empty in primaryKey()");
         }
         definitionBuilder = definitionBuilder.primaryKey(new PrimaryKeyDefinition(List.of(columnNames)));
-        return this;
+        return self();
     }
 
-    public CreateTableBuilder columnIntegerPrimaryKey(String columnName) {
+    public SELF columnIntegerPrimaryKey(String columnName) {
         ColumnDefinition columnDef = ColumnDefinition.builder()
                 .name(columnName)
                 .type(DataType.integer())
@@ -60,7 +65,7 @@ public class CreateTableBuilder {
         return primaryKey(columnName);
     }
 
-    public CreateTableBuilder columnStringPrimaryKey(String columnName, int length) {
+    public SELF columnStringPrimaryKey(String columnName, int length) {
         ColumnDefinition columnDef = ColumnDefinition.builder()
                 .name(columnName)
                 .type(DataType.varchar(length))
@@ -71,7 +76,7 @@ public class CreateTableBuilder {
         return primaryKey(columnName);
     }
 
-    public CreateTableBuilder columnTimestampNotNull(String columnName) {
+    public SELF columnTimestampNotNull(String columnName) {
         ColumnDefinition columnDef = ColumnDefinition.builder()
                 .name(columnName)
                 .type(DataType.timestamp())
@@ -79,10 +84,10 @@ public class CreateTableBuilder {
                 .build();
 
         addColumn(columnDef);
-        return this;
+        return self();
     }
 
-    public CreateTableBuilder columnVarcharNotNull(String columnName, int length) {
+    public SELF columnVarcharNotNull(String columnName, int length) {
         ColumnDefinition columnDef = ColumnDefinition.builder()
                 .name(columnName)
                 .type(DataType.varchar(length))
@@ -90,10 +95,10 @@ public class CreateTableBuilder {
                 .build();
 
         addColumn(columnDef);
-        return this;
+        return self();
     }
 
-    public CreateTableBuilder columnDecimalNotNull(String columnName, int precision, int scale) {
+    public SELF columnDecimalNotNull(String columnName, int precision, int scale) {
         ColumnDefinition columnDef = ColumnDefinition.builder()
                 .name(columnName)
                 .type(DataType.decimal(precision, scale))
@@ -101,7 +106,7 @@ public class CreateTableBuilder {
                 .build();
 
         addColumn(columnDef);
-        return this;
+        return self();
     }
 
     void addColumn(ColumnDefinition column) {
@@ -111,37 +116,17 @@ public class CreateTableBuilder {
     }
 
     /**
-     * Adds an INDEX constraint with the specified name and columns.
-     *
-     * @param indexName the name of the index (cannot be null)
-     * @param columns the names of columns to include in the index (cannot be empty)
-     * @return this builder instance
-     * @throws IllegalArgumentException if indexName is null or columns is empty
-     */
-    public CreateTableBuilder index(String indexName, String... columns) {
-        if (indexName == null) {
-            throw new IllegalArgumentException("Index name cannot be null");
-        }
-        if (columns == null || columns.length == 0) {
-            throw new IllegalArgumentException("Column names cannot be empty in index()");
-        }
-        definitionBuilder = definitionBuilder.index(new IndexDefinition(indexName, columns));
-        return this;
-    }
-
-    /**
      * Adds a UNIQUE constraint with the specified columns.
      *
      * @param columns the names of columns to include in the unique constraint (cannot be empty)
      * @return this builder instance
      * @throws IllegalArgumentException if columns is empty
      */
-    public CreateTableBuilder unique(String... columns) {
+    public SELF unique(String... columns) {
         if (columns == null || columns.length == 0) {
             throw new IllegalArgumentException("Column names cannot be empty in unique()");
         }
-        definitionBuilder = definitionBuilder.constraint(new ConstraintDefinition.UniqueConstraintDefinition(columns));
-        return this;
+        return constraint(new ConstraintDefinition.UniqueConstraintDefinition(columns));
     }
 
     /**
@@ -153,7 +138,7 @@ public class CreateTableBuilder {
      * @return this builder instance
      * @throws IllegalArgumentException if column or refTable is null, or refColumns is empty
      */
-    public CreateTableBuilder foreignKey(String column, String refTable, String... refColumns) {
+    public SELF foreignKey(String column, String refTable, String... refColumns) {
         if (column == null) {
             throw new IllegalArgumentException("Column name cannot be null in foreignKey()");
         }
@@ -163,9 +148,8 @@ public class CreateTableBuilder {
         if (refColumns == null || refColumns.length == 0) {
             throw new IllegalArgumentException("Referenced column names cannot be empty in foreignKey()");
         }
-        definitionBuilder = definitionBuilder.constraint(new ConstraintDefinition.ForeignKeyConstraintDefinition(
+        return constraint(new ConstraintDefinition.ForeignKeyConstraintDefinition(
                 List.of(column), new ReferencesItem(refTable, refColumns)));
-        return this;
     }
 
     /**
@@ -175,12 +159,11 @@ public class CreateTableBuilder {
      * @return this builder instance
      * @throws IllegalArgumentException if expr is null
      */
-    public CreateTableBuilder check(Predicate expr) {
+    public SELF check(Predicate expr) {
         if (expr == null) {
             throw new IllegalArgumentException("Predicate cannot be null in check()");
         }
-        definitionBuilder = definitionBuilder.constraint(new ConstraintDefinition.CheckConstraintDefinition(expr));
-        return this;
+        return constraint(new ConstraintDefinition.CheckConstraintDefinition(expr));
     }
 
     /**
@@ -190,7 +173,7 @@ public class CreateTableBuilder {
      * @return this builder instance
      * @throws IllegalArgumentException if columnName is null, empty, or column does not exist
      */
-    public CreateTableBuilder notNullColumn(String columnName) {
+    public SELF notNullColumn(String columnName) {
         if (columnName == null || columnName.trim().isEmpty()) {
             throw new IllegalArgumentException("Column name cannot be null or empty in notNullColumn()");
         }
@@ -206,10 +189,16 @@ public class CreateTableBuilder {
 
                 columns.set(i, updated);
                 // columns list updated; will be applied once during build()
-                return this;
+                return self();
             }
         }
         throw new IllegalArgumentException("Column not found: " + columnName);
+    }
+
+    /** Adds a constraint to the table, also one that a single dialect has. */
+    protected SELF constraint(ConstraintDefinition constraintDefinition) {
+        definitionBuilder = definitionBuilder.constraint(constraintDefinition);
+        return self();
     }
 
     public PreparedStatement build(Connection connection) throws SQLException {

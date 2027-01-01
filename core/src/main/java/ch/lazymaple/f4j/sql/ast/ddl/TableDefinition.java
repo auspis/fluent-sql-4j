@@ -14,8 +14,7 @@ public record TableDefinition(
         TableExpression table,
         List<ColumnDefinition> columns,
         PrimaryKeyDefinition primaryKey,
-        List<ConstraintDefinition> constraints,
-        List<IndexDefinition> indexes)
+        List<ConstraintDefinition> constraints)
         implements Visitable {
 
     @Override
@@ -28,7 +27,7 @@ public record TableDefinition(
     }
 
     public static TableDefinition nullObject() {
-        return new TableDefinition(null, List.of(), null, List.of(), List.of());
+        return new TableDefinition(null, List.of(), null, List.of());
     }
 
     public static class TableDefinitionBuilder {
@@ -36,7 +35,6 @@ public record TableDefinition(
         private List<ColumnDefinition> columns = List.of();
         private PrimaryKeyDefinition primaryKey;
         private List<ConstraintDefinition> constraints = List.of();
-        private List<IndexDefinition> indexes = List.of();
 
         public TableDefinitionBuilder table(TableExpression table) {
             this.table = table;
@@ -82,20 +80,8 @@ public record TableDefinition(
             return constraint(unique);
         }
 
-        public TableDefinitionBuilder indexes(List<IndexDefinition> indexes) {
-            this.indexes = indexes != null ? List.copyOf(indexes) : List.of();
-            return this;
-        }
-
-        public TableDefinitionBuilder index(IndexDefinition index) {
-            List<IndexDefinition> newIndexes = new java.util.ArrayList<>(this.indexes);
-            newIndexes.add(index);
-            this.indexes = List.copyOf(newIndexes);
-            return this;
-        }
-
         public TableDefinition build() {
-            return new TableDefinition(table, columns, primaryKey, constraints, indexes);
+            return new TableDefinition(table, columns, primaryKey, constraints);
         }
 
         public TableDefinitionBuilder name(String value) {

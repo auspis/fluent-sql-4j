@@ -11,96 +11,96 @@ import ch.lazymaple.f4j.sql.ast.ddl.DataType;
 import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
 import ch.lazymaple.f4j.sql.ast.predicate.Predicate;
 
-public class ColumnBuilder {
-    private final CreateTableBuilder tableBuilder;
+/** Describes a column of a table: {@code .column("email").varchar(100).notNull()}. */
+public abstract class ColumnBuilder<
+        SELF extends ColumnBuilder<SELF, TABLE>, TABLE extends CreateTableBuilder<TABLE, SELF>> {
+    private final TABLE tableBuilder;
     private final ColumnDefinition.ColumnDefinitionBuilder columnBuilder;
 
-    ColumnBuilder(CreateTableBuilder tableBuilder, String columnName) {
+    protected ColumnBuilder(TABLE tableBuilder, String columnName) {
         this.tableBuilder = tableBuilder;
         this.columnBuilder = ColumnDefinition.builder().name(columnName);
     }
 
-    public ColumnBuilder integer() {
+    @SuppressWarnings("unchecked")
+    protected SELF self() {
+        return (SELF) this;
+    }
+
+    public SELF integer() {
         columnBuilder.type(DataType.integer());
-        return this;
+        return self();
     }
 
-    public ColumnBuilder varchar(int length) {
+    public SELF varchar(int length) {
         columnBuilder.type(DataType.varchar(length));
-        return this;
+        return self();
     }
 
-    public ColumnBuilder date() {
+    public SELF date() {
         columnBuilder.type(DataType.date());
-        return this;
+        return self();
     }
 
-    public ColumnBuilder timestamp() {
+    public SELF timestamp() {
         columnBuilder.type(DataType.timestamp());
-        return this;
+        return self();
     }
 
-    public ColumnBuilder bool() {
+    public SELF bool() {
         columnBuilder.type(DataType.bool());
-        return this;
+        return self();
     }
 
-    public ColumnBuilder decimal(int precision, int scale) {
+    public SELF decimal(int precision, int scale) {
         columnBuilder.type(DataType.decimal(precision, scale));
-        return this;
+        return self();
     }
 
-    public ColumnBuilder notNull() {
+    public SELF notNull() {
         columnBuilder.notNullConstraint(new NotNullConstraintDefinition());
-        return this;
+        return self();
     }
 
     /** The value of the column in the rows that do not give one: {@code defaultValue(Literal.of(0))}. */
-    public ColumnBuilder defaultValue(ScalarExpression value) {
+    public SELF defaultValue(ScalarExpression value) {
         if (value == null) {
             throw new IllegalArgumentException("Default value cannot be null in defaultValue()");
         }
         columnBuilder.defaultConstraint(new DefaultConstraintDefinition(value));
-        return this;
+        return self();
     }
 
-    public ColumnBuilder column(String nextColumnName) {
-        buildAndAdd();
-        return new ColumnBuilder(tableBuilder, nextColumnName);
+    public SELF column(String nextColumnName) {
+        return endColumn().column(nextColumnName);
     }
 
-    public CreateTableBuilder primaryKey(String... columnNames) {
-        buildAndAdd();
-        return tableBuilder.primaryKey(columnNames);
+    public TABLE primaryKey(String... columnNames) {
+        return endColumn().primaryKey(columnNames);
     }
 
-    public CreateTableBuilder index(String indexName, String... columns) {
-        buildAndAdd();
-        return tableBuilder.index(indexName, columns);
-    }
-
-    public CreateTableBuilder unique() {
+    public TABLE unique() {
         ColumnDefinition columnDef = buildAndAdd();
         return tableBuilder.unique(columnDef.name());
     }
 
-    public CreateTableBuilder foreignKey(String refTable, String... refColumns) {
+    public TABLE foreignKey(String refTable, String... refColumns) {
         ColumnDefinition columnDef = buildAndAdd();
         return tableBuilder.foreignKey(columnDef.name(), refTable, refColumns);
     }
 
-    public CreateTableBuilder check(Predicate expr) {
-        buildAndAdd();
-        return tableBuilder.check(expr);
+    public TABLE check(Predicate expr) {
+        return endColumn().check(expr);
     }
 
     public PreparedStatement build(Connection connection) throws SQLException {
-        buildAndAdd();
-        return tableBuilder.build(connection);
+        return endColumn().build(connection);
     }
 
-    void buildColumn() {
+    /** Adds the column to its table and goes back to the table. */
+    protected TABLE endColumn() {
         buildAndAdd();
+        return tableBuilder;
     }
 
     private ColumnDefinition buildAndAdd() {

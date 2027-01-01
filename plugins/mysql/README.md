@@ -137,6 +137,27 @@ PreparedStatement rolesWithoutUsers = mysql.select()
     .build(connection);
 ```
 
+### Indexes in CREATE TABLE
+
+MySQL can create the indexes of a table together with the table:
+
+```java
+PreparedStatement ps = mysql.createTable("users")
+    .column("id").integer().notNull()
+    .column("email").varchar(100)
+    .primaryKey("id")
+    .index("idx_email", "email")
+    .build(connection);
+```
+
+**Generated SQL:**
+
+```sql
+CREATE TABLE `users` (`id` INTEGER NOT NULL, `email` VARCHAR(100), PRIMARY KEY (`id`), INDEX `idx_email` (`email`))
+```
+
+Other databases do not have it: `createIndex`, which works on all of them, creates an index on a table that exists.
+
 ### GROUP_CONCAT
 
 MySQL's `GROUP_CONCAT` function aggregates strings with custom separators and ordering.

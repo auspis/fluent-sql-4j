@@ -23,10 +23,9 @@ public class StandardSqlTableDefinitionPsStrategy implements TableDefinitionPsSt
         List<PreparedStatementSpec> elements = Stream.<Stream<? extends Visitable>>of(
                         tableDefinition.columns().stream(),
                         Stream.ofNullable(tableDefinition.primaryKey()),
-                        Stream.ofNullable(tableDefinition.constraints()).flatMap(List::stream),
-                        Stream.ofNullable(tableDefinition.indexes()).flatMap(List::stream))
+                        Stream.ofNullable(tableDefinition.constraints()).flatMap(List::stream))
                 .flatMap(parts -> parts)
-                .map(element -> element.accept(astToPsSpecVisitor, ctx))
+                .map(element -> element(element, astToPsSpecVisitor, ctx))
                 .toList();
         return astToPsSpecVisitor
                 .spec()
@@ -36,5 +35,11 @@ public class StandardSqlTableDefinitionPsStrategy implements TableDefinitionPsSt
                 .join(COMMA, elements)
                 .syntax(CLOSE)
                 .build();
+    }
+
+    /** Writes a column or a constraint of the table. */
+    protected PreparedStatementSpec element(
+            Visitable element, AstToPreparedStatementSpecVisitor visitor, AstContext ctx) {
+        return element.accept(visitor, ctx);
     }
 }

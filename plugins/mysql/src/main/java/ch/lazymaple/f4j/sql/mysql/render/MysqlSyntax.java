@@ -14,6 +14,7 @@ enum MysqlSyntax implements SqlSyntax {
     ONE(", 'one', "),
     JSON_EXTRACT("JSON_EXTRACT("),
     JSON_UNQUOTE("JSON_UNQUOTE("),
+    INDEX("INDEX "),
     NO_VALUES("() VALUES ()"),
     WHERE_NOT_EXISTS(" WHERE NOT EXISTS (SELECT 1 FROM "),
     ON_DUPLICATE_KEY_UPDATE("ON DUPLICATE KEY UPDATE "),

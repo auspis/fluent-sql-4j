@@ -170,6 +170,22 @@ class MysqlDSLE2E {
     }
 
     @Test
+    void createTableWithAnIndex() throws SQLException {
+        try (PreparedStatement ps = dsl.createTable("contacts")
+                .column("email")
+                .varchar(100)
+                .index("idx_email", "email")
+                .build(connection)) {
+            ps.execute();
+        }
+
+        final ResultSet indexes =
+                connection.getMetaData().getIndexInfo(connection.getCatalog(), null, "contacts", false, true);
+        assertThat(ResultSetUtil.list(indexes, r -> r.getString("INDEX_NAME") + " " + r.getString("COLUMN_NAME")))
+                .containsExactly("idx_email email");
+    }
+
+    @Test
     void insertOfDefaultValues() throws SQLException {
         try (PreparedStatement ps = dsl.createTable("audits")
                 .column("status")

@@ -15,7 +15,6 @@ import ch.lazymaple.f4j.sql.ast.ddl.CreateIndexStatement;
 import ch.lazymaple.f4j.sql.ast.ddl.CreateTableStatement;
 import ch.lazymaple.f4j.sql.ast.ddl.DataType.ParameterizedDataType;
 import ch.lazymaple.f4j.sql.ast.ddl.DataType.SimpleDataType;
-import ch.lazymaple.f4j.sql.ast.ddl.IndexDefinition;
 import ch.lazymaple.f4j.sql.ast.ddl.ReferencesItem;
 import ch.lazymaple.f4j.sql.ast.ddl.TableDefinition;
 import ch.lazymaple.f4j.sql.ast.dml.DeleteStatement;
@@ -130,7 +129,6 @@ import ch.lazymaple.f4j.sql.render.standard.StandardSqlFromSubqueryPsStrategy;
 import ch.lazymaple.f4j.sql.render.standard.StandardSqlGroupByClausePsStrategy;
 import ch.lazymaple.f4j.sql.render.standard.StandardSqlHavingClausePsStrategy;
 import ch.lazymaple.f4j.sql.render.standard.StandardSqlInPsStrategy;
-import ch.lazymaple.f4j.sql.render.standard.StandardSqlIndexDefinitionPsStrategy;
 import ch.lazymaple.f4j.sql.render.standard.StandardSqlInsertSourcePsStrategy;
 import ch.lazymaple.f4j.sql.render.standard.StandardSqlInsertStatementPsStrategy;
 import ch.lazymaple.f4j.sql.render.standard.StandardSqlInsertValuesPsStrategy;
@@ -224,7 +222,6 @@ import ch.lazymaple.f4j.sql.render.strategy.FromSubqueryPsStrategy;
 import ch.lazymaple.f4j.sql.render.strategy.GroupByClausePsStrategy;
 import ch.lazymaple.f4j.sql.render.strategy.HavingClausePsStrategy;
 import ch.lazymaple.f4j.sql.render.strategy.InPsStrategy;
-import ch.lazymaple.f4j.sql.render.strategy.IndexDefinitionPsStrategy;
 import ch.lazymaple.f4j.sql.render.strategy.InsertSourcePsStrategy;
 import ch.lazymaple.f4j.sql.render.strategy.InsertStatementPsStrategy;
 import ch.lazymaple.f4j.sql.render.strategy.InsertValuesPsStrategy;
@@ -394,8 +391,6 @@ public class AstToPreparedStatementSpecVisitor implements Visitor<PreparedStatem
 
     private final PrimaryKeyPsStrategy primaryKeyDefinitionStrategy;
 
-    private final IndexDefinitionPsStrategy indexDefinitionStrategy;
-
     private final NotNullConstraintPsStrategy notNullConstraintDefinitionStrategy;
 
     private final UniqueConstraintPsStrategy uniqueConstraintStrategy;
@@ -534,7 +529,6 @@ public class AstToPreparedStatementSpecVisitor implements Visitor<PreparedStatem
         this.simpleDataTypeStrategy = builder.simpleDataTypeStrategy;
         this.parameterizedDataTypeStrategy = builder.parameterizedDataTypeStrategy;
         this.primaryKeyDefinitionStrategy = builder.primaryKeyDefinitionStrategy;
-        this.indexDefinitionStrategy = builder.indexDefinitionStrategy;
         this.notNullConstraintDefinitionStrategy = builder.notNullConstraintDefinitionStrategy;
         this.uniqueConstraintStrategy = builder.uniqueConstraintStrategy;
         this.foreignKeyConstraintStrategy = builder.foreignKeyConstraintStrategy;
@@ -920,11 +914,6 @@ public class AstToPreparedStatementSpecVisitor implements Visitor<PreparedStatem
     }
 
     @Override
-    public PreparedStatementSpec visit(IndexDefinition constraintDefinition, AstContext ctx) {
-        return indexDefinitionStrategy.handle(constraintDefinition, this, ctx);
-    }
-
-    @Override
     public PreparedStatementSpec visit(NotNullConstraintDefinition constraintDefinition, AstContext ctx) {
         return notNullConstraintDefinitionStrategy.handle(constraintDefinition, this, ctx);
     }
@@ -1128,7 +1117,6 @@ public class AstToPreparedStatementSpecVisitor implements Visitor<PreparedStatem
         private ParameterizedDataTypePsStrategy parameterizedDataTypeStrategy =
                 new StandardSqlParameterizedDataTypePsStrategy();
         private PrimaryKeyPsStrategy primaryKeyDefinitionStrategy = new StandardSqlPrimaryKeyPsStrategy();
-        private IndexDefinitionPsStrategy indexDefinitionStrategy = new StandardSqlIndexDefinitionPsStrategy();
         private NotNullConstraintPsStrategy notNullConstraintDefinitionStrategy =
                 new StandardSqlNotNullConstraintPsStrategy();
         private UniqueConstraintPsStrategy uniqueConstraintStrategy = new StandardSqlUniqueConstraintPsStrategy();
@@ -1453,11 +1441,6 @@ public class AstToPreparedStatementSpecVisitor implements Visitor<PreparedStatem
 
         public Builder primaryKeyDefinitionStrategy(PrimaryKeyPsStrategy primaryKeyDefinitionStrategy) {
             this.primaryKeyDefinitionStrategy = primaryKeyDefinitionStrategy;
-            return this;
-        }
-
-        public Builder indexDefinitionStrategy(IndexDefinitionPsStrategy indexDefinitionStrategy) {
-            this.indexDefinitionStrategy = indexDefinitionStrategy;
             return this;
         }
 

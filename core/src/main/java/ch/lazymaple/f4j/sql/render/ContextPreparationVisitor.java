@@ -15,7 +15,6 @@ import ch.lazymaple.f4j.sql.ast.ddl.CreateIndexStatement;
 import ch.lazymaple.f4j.sql.ast.ddl.CreateTableStatement;
 import ch.lazymaple.f4j.sql.ast.ddl.DataType.ParameterizedDataType;
 import ch.lazymaple.f4j.sql.ast.ddl.DataType.SimpleDataType;
-import ch.lazymaple.f4j.sql.ast.ddl.IndexDefinition;
 import ch.lazymaple.f4j.sql.ast.ddl.ReferencesItem;
 import ch.lazymaple.f4j.sql.ast.ddl.TableDefinition;
 import ch.lazymaple.f4j.sql.ast.dml.DeleteStatement;
@@ -659,11 +658,6 @@ public class ContextPreparationVisitor implements Visitor<AstContext> {
 
     @Override
     public AstContext visit(PrimaryKeyDefinition constraintDefinition, AstContext ctx) {
-        return ctx;
-    }
-
-    @Override
-    public AstContext visit(IndexDefinition constraintDefinition, AstContext ctx) {
         return ctx;
     }
 
