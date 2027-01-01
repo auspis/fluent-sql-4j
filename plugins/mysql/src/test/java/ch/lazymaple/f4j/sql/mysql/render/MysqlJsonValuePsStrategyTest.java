@@ -62,6 +62,20 @@ class MysqlJsonValuePsStrategyTest {
     }
 
     @Test
+    void withReturningTypeOfAnotherName() {
+        final AstToPreparedStatementSpecVisitor visitor = AstToPreparedStatementSpecVisitor.builder()
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
+                .build();
+        final JsonValue jsonValue =
+                new JsonValue(ColumnReference.of("products", "data"), Literal.of("$.price"), DataType.integer());
+
+        final PreparedStatementSpec result =
+                new MysqlJsonValuePsStrategy().handle(jsonValue, visitor, new AstContext());
+
+        assertThat(result.sql()).isEqualTo("JSON_VALUE(`data`, ? RETURNING SIGNED)");
+    }
+
+    @Test
     void withDefaultOnEmpty() {
         final AstToPreparedStatementSpecVisitor visitor = AstToPreparedStatementSpecVisitor.builder()
                 .identifierQuoting(new IdentifierQuoting('`', '`'))

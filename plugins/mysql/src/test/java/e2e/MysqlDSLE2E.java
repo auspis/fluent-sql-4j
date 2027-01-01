@@ -3,6 +3,7 @@ package e2e;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -10,6 +11,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -29,6 +31,7 @@ import ch.lazymaple.f4j.sql.Result;
 import ch.lazymaple.f4j.sql.ast.ddl.DataType;
 import ch.lazymaple.f4j.sql.ast.ddl.StandardDataType;
 import ch.lazymaple.f4j.sql.ast.expression.ArithmeticExpression;
+import ch.lazymaple.f4j.sql.ast.expression.Cast;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.ast.expression.ScalarSubquery;
@@ -423,6 +426,36 @@ class MysqlDSLE2E {
     // Users 8, 9, 10 have JSON data in address and preferences columns.
 
     @Test
+    void cast() throws SQLException {
+        final PreparedStatement ps = dsl.select()
+                .expression(Cast.of(Literal.of("42"), DataType.integer()), "whole")
+                .expression(Cast.of(Literal.of("1.25"), DataType.of(StandardDataType.NUMERIC, 10, 2)), "price")
+                .expression(Cast.of(ColumnReference.of("users", "age"), DataType.varchar(50)), "age")
+                .expression(Cast.of(Literal.of("2027-01-01 10:00:00.123456"), DataType.timestamp()), "made")
+                .expression(Cast.of(Literal.of("10:00:00.123456"), DataType.of(StandardDataType.TIME)), "start")
+                .from("users")
+                .where()
+                .column("id")
+                .eq(8)
+                .build(connection);
+
+        assertThat(ResultSetUtil.list(
+                        ps,
+                        r -> List.of(
+                                r.getInt(1),
+                                r.getBigDecimal(2),
+                                r.getObject(3),
+                                r.getObject(4),
+                                r.getObject(5, LocalTime.class))))
+                .containsExactly(List.of(
+                        42,
+                        new BigDecimal("1.25"),
+                        "35",
+                        LocalDateTime.of(2027, 1, 1, 10, 0, 0, 123_456_000),
+                        LocalTime.of(10, 0, 0, 123_456_000)));
+    }
+
+    @Test
     void jsonExistsChecksPathInJson() throws SQLException {
         // Users 8 (Frank), 9 (Grace), 10 (Henry) have address JSON with city field
         List<String> names = ResultSetUtil.list(
@@ -485,6 +518,21 @@ class MysqlDSLE2E {
                 .build(connection);
 
         assertThat(ResultSetUtil.list(ps, r -> r.getObject("zip"))).containsExactly(new BigInteger("20100"));
+    }
+
+    @Test
+    void jsonValueReturnsAStandardType() throws SQLException {
+        final PreparedStatement ps = dsl.select()
+                .jsonValue("address", "$.zip")
+                .returning(DataType.integer())
+                .as("zip")
+                .from("users")
+                .where()
+                .column("id")
+                .eq(8)
+                .build(connection);
+
+        assertThat(ResultSetUtil.list(ps, r -> r.getObject("zip"))).containsExactly(20100L);
     }
 
     @Test

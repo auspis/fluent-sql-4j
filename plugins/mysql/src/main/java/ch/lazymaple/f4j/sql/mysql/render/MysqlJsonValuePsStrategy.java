@@ -19,8 +19,7 @@ import ch.lazymaple.f4j.sql.render.strategy.JsonValuePsStrategy;
  * Writes a {@link JsonValue} for MySQL: {@code JSON_UNQUOTE(JSON_EXTRACT(doc, ?))}, or
  * {@code JSON_VALUE(doc, ? RETURNING CHAR DEFAULT 'none' ON EMPTY)} when it has options.
  * <p>
- * {@code JSON_VALUE} needs MySQL 8.0.21. The type has to be one that MySQL takes there, such as {@code CHAR},
- * {@code DECIMAL} or {@code SIGNED}, and not {@code VARCHAR} or {@code INTEGER}.
+ * {@code JSON_VALUE} needs MySQL 8.0.21. Its types are those of a {@code CAST}: an {@code INTEGER} is a {@code SIGNED}.
  *
  * @see <a href="https://dev.mysql.com/doc/refman/8.0/en/json-search-functions.html#function_json-value">MySQL JSON_VALUE</a>
  */
@@ -53,13 +52,13 @@ public class MysqlJsonValuePsStrategy implements JsonValuePsStrategy {
 
     // without a type, MySQL gives NULL for a text of more than 512 characters
     private static JsonValue withType(JsonValue jsonValue) {
-        return jsonValue.returningType() != null
-                ? jsonValue
-                : new JsonValue(
-                        jsonValue.jsonDocument(),
-                        jsonValue.path(),
-                        DataType.of(StandardDataType.CHAR),
-                        jsonValue.onEmptyBehavior(),
-                        jsonValue.onErrorBehavior());
+        return new JsonValue(
+                jsonValue.jsonDocument(),
+                jsonValue.path(),
+                jsonValue.returningType() != null
+                        ? MysqlCastTypeUtils.toCastType(jsonValue.returningType())
+                        : DataType.of(StandardDataType.CHAR),
+                jsonValue.onEmptyBehavior(),
+                jsonValue.onErrorBehavior());
     }
 }

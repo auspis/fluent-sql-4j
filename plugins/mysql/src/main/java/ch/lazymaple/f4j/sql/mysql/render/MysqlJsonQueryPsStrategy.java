@@ -63,7 +63,9 @@ public class MysqlJsonQueryPsStrategy implements JsonQueryPsStrategy {
         return new JsonValue(
                 jsonQuery.jsonDocument(),
                 jsonQuery.path(),
-                jsonQuery.returningType() != null ? jsonQuery.returningType() : DataType.of(StandardDataType.JSON),
+                jsonQuery.returningType() != null
+                        ? MysqlCastTypeUtils.toCastType(jsonQuery.returningType())
+                        : DataType.of(StandardDataType.JSON),
                 jsonQuery.onEmptyBehavior(),
                 jsonQuery.onErrorBehavior());
     }

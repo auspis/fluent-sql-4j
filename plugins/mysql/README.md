@@ -41,6 +41,43 @@ MysqlDSL mysql = registry.dslFor("mysql", version, MysqlDSL.class).orElseThrow()
 
 ## MySQL-Specific Features
 
+### CAST
+
+In a `CAST`, MySQL calls some types by another name. Ask for the standard type, and the plugin writes the name that MySQL
+takes:
+
+```java
+PreparedStatement ps = mysql.select()
+    .expression(Cast.of(ColumnReference.of("products", "code"), DataType.integer()), "code_number")
+    .from("products")
+    .orderBy()
+        .asc("code_number")
+    .build(connection);
+```
+
+**Generated SQL:**
+
+```sql
+SELECT CAST(`code` AS SIGNED) AS `code_number`
+FROM `products`
+ORDER BY `code_number` ASC
+```
+
+|              Type               |                 In a `CAST`                 |
+|---------------------------------|---------------------------------------------|
+| `INTEGER`, `SMALLINT`, `BIGINT` | `SIGNED`                                    |
+| `VARCHAR(50)`                   | `CHAR(50)`                                  |
+| `NUMERIC(10, 2)`                | `DECIMAL(10, 2)`                            |
+| `TIME`                          | `TIME(6)`, which keeps the microseconds     |
+| `TIMESTAMP`                     | `DATETIME(6)`, which keeps the microseconds |
+| `TIMESTAMP(3)`                  | `DATETIME(3)`                               |
+
+- `SIGNED` is an integer of 64 bits: a number that is too large for an `INTEGER`, such as `5000000000`, is not refused.
+- `BOOLEAN` is refused with an `UnsupportedOperationException`. For a number or a JSON value use
+  `DataType.of(MysqlDataType.SIGNED)`, which gives `1` for `true`; compare a text with `'true'`.
+- `NUMERIC` and `DECIMAL` without a precision are refused in the same way: MySQL would keep only ten digits and no
+  decimals.
+
 ### JSON_VALUE
 
 `jsonValue` reads a value in a JSON document. With a type or a default it needs MySQL 8.0.21:
@@ -62,8 +99,7 @@ SELECT JSON_VALUE(`data`, ? RETURNING DECIMAL(10, 2) DEFAULT '0.00' ON EMPTY) AS
 FROM `products`
 ```
 
-The type has to be one that MySQL takes there: `DataType.of(StandardDataType.CHAR)` and
-`DataType.of(MysqlDataType.SIGNED)`, not `DataType.varchar(50)` and `DataType.integer()`.
+The types are written as in a [`CAST`](#cast): `returning(DataType.integer())` becomes `RETURNING SIGNED`.
 
 ### JSON_QUERY
 

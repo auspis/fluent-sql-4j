@@ -70,6 +70,20 @@ class MysqlJsonQueryPsStrategyTest {
     }
 
     @Test
+    void withReturningTypeOfAnotherName() {
+        final AstToPreparedStatementSpecVisitor visitor = AstToPreparedStatementSpecVisitor.builder()
+                .identifierQuoting(new IdentifierQuoting('`', '`'))
+                .build();
+        final JsonQuery jsonQuery =
+                new JsonQuery(ColumnReference.of("products", "data"), Literal.of("$.items"), DataType.integer(), null);
+
+        final PreparedStatementSpec result =
+                new MysqlJsonQueryPsStrategy().handle(jsonQuery, visitor, new AstContext());
+
+        assertThat(result.sql()).isEqualTo("JSON_VALUE(`data`, ? RETURNING SIGNED)");
+    }
+
+    @Test
     void withDefaultOnEmpty() {
         final AstToPreparedStatementSpecVisitor visitor = AstToPreparedStatementSpecVisitor.builder()
                 .identifierQuoting(new IdentifierQuoting('`', '`'))

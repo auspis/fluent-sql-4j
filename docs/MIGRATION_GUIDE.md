@@ -279,6 +279,8 @@ new BinaryArithmeticExpression(price, ArithmeticOperator.MULTIPLICATION, quantit
   `.orderBy("created_at DESC")` becomes `.orderByDesc("created_at")`, and a second call adds a second column.
 - `FunctionCallNames`, `MysqlFunctionCallNames` and `PostgreSqlFunctionCallNames` are gone. The keys of the options of a
   `CustomFunctionCall` are in `FunctionOptionKeys`, and the value of `ORDER_BY` is an `OrderBy`.
+- On MySQL a `Cast` to a `DECIMAL` without a precision is refused with an `UnsupportedOperationException`: MySQL kept only
+  ten digits and no decimals. Write `DataType.decimal(10, 2)`.
 - On MySQL a `CustomFunctionCall` accepts only the options of `GROUP_CONCAT` (`DISTINCT`, `ORDER_BY` and `SEPARATOR`) and
   refuses any other with an `IllegalArgumentException`. The classes that wrote the options,
   `CustomFunctionCallOptions` and its implementations, are gone.
@@ -307,8 +309,7 @@ SQL, each as the dialect reads it.
   `ColumnBuilder`, so what describes the column can follow it: `.integer().defaultValue(Literal.of(0)).notNull()`.
   `CreateTableBuilder.defaultConstraint(...)`, which had no column to write it in, is gone.
 - On MySQL `jsonValue(...)` no longer ignores `returning(...)`, `defaultOnEmpty(...)`, `failOnEmpty()` and
-  `failOnError()`. With one of them it writes `JSON_VALUE`, which needs MySQL 8.0.21 and takes the types of MySQL:
-  `DataType.of(MysqlDataType.SIGNED)`, not `DataType.integer()`.
+  `failOnError()`. With one of them it writes `JSON_VALUE`, which needs MySQL 8.0.21.
 - On MySQL `jsonQuery(...)` no longer ignores the same options, and writes `JSON_VALUE` too. `withWrapper()` and
   `withConditionalWrapper()`, which it also used to ignore, are refused with an `IllegalArgumentException`.
 

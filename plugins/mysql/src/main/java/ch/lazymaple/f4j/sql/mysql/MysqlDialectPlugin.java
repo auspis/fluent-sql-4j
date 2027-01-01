@@ -4,6 +4,7 @@ import ch.lazymaple.f4j.sql.dsl.DSL;
 import ch.lazymaple.f4j.sql.hook.BuildHookFactory;
 import ch.lazymaple.f4j.sql.mysql.render.MySqlFetchPsStrategy;
 import ch.lazymaple.f4j.sql.mysql.render.MySqlMergeStatementPsStrategy;
+import ch.lazymaple.f4j.sql.mysql.render.MysqlCastPsStrategy;
 import ch.lazymaple.f4j.sql.mysql.render.MysqlCurrentDatePsStrategy;
 import ch.lazymaple.f4j.sql.mysql.render.MysqlCurrentDateTimePsStrategy;
 import ch.lazymaple.f4j.sql.mysql.render.MysqlCustomFunctionCallPsStrategy;
@@ -150,6 +151,7 @@ public final class MysqlDialectPlugin {
         AstToPreparedStatementSpecVisitor astToPsSpecVisitor = AstToPreparedStatementSpecVisitor.builder()
                 .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .stringQuoting(StringQuoting.BACKSLASH_ESCAPE)
+                .castStrategy(new MysqlCastPsStrategy())
                 .currentDateStrategy(new MysqlCurrentDatePsStrategy())
                 .currentDateTimeStrategy(new MysqlCurrentDateTimePsStrategy())
                 .intervalStrategy(new MysqlIntervalPsStrategy())
