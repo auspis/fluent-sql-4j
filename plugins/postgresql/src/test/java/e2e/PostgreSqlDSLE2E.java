@@ -14,12 +14,14 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
+import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.params.AfterParameterizedClassInvocation;
+import org.junit.jupiter.params.BeforeParameterizedClassInvocation;
+import org.junit.jupiter.params.Parameter;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import ch.lazymaple.f4j.sql.Result;
@@ -41,17 +43,20 @@ import ch.lazymaple.f4j.sql.testsupport.annotation.E2ETest;
  * These tests verify that the plugin integrates correctly with the registry,
  * is discoverable via ServiceLoader, and produces functional SQL renderers
  * that work with real PostgreSQL database operations using Testcontainers.
+ * <p>
+ * They run on each version that the README of the plugin declares as supported.
  */
 @E2ETest
-@Testcontainers
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@ParameterizedClass
+@ValueSource(strings = {"postgres:17-alpine", "postgres:18-alpine", "postgres:19-alpine"})
 class PostgreSqlDSLE2E {
 
-    @Container
-    @SuppressWarnings("resource")
-    private static final PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:19-alpine")
-            .withDatabaseName("testdb")
-            .withUsername("test")
-            .withPassword("test");
+    @Parameter
+    private String image;
+
+    private PostgreSQLContainer postgres;
+    private String databaseVersion;
 
     private static DSLRegistry registry;
     private static Connection connection;
@@ -59,11 +64,14 @@ class PostgreSqlDSLE2E {
 
     private PostgreSqlDSL dsl;
 
-    @BeforeAll
-    static void beforeAll() throws Exception {
+    @BeforeParameterizedClassInvocation
+    void startDatabase() throws Exception {
+        postgres = new PostgreSQLContainer(image);
+        postgres.start();
         registry = DSLRegistry.createWithServiceLoader();
 
         connection = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
+        databaseVersion = connection.getMetaData().getDatabaseProductVersion();
 
         TestDatabaseUtil.PostgreSQL.dropUsersTable(connection);
         TestDatabaseUtil.PostgreSQL.createUsersTable(connection);
@@ -75,16 +83,16 @@ class PostgreSqlDSLE2E {
         nameMapper = r -> r.getString("name");
     }
 
-    @AfterAll
-    static void afterAll() throws Exception {
+    @AfterParameterizedClassInvocation
+    void stopDatabase() throws Exception {
         connection.close();
+        postgres.stop();
     }
 
     @BeforeEach
     void setUp() throws SQLException {
-        dsl = (PostgreSqlDSL)
-                registry.dslFor(PostgreSqlDialectPlugin.DIALECT_NAME, PostgreSqlDialectPlugin.DIALECT_VERSION)
-                        .orElseThrow();
+        dsl = (PostgreSqlDSL) registry.dslFor(PostgreSqlDialectPlugin.DIALECT_NAME, databaseVersion)
+                .orElseThrow();
         TestDatabaseUtil.PostgreSQL.truncateUsers(connection);
         TestDatabaseUtil.PostgreSQL.insertSampleUsers(connection);
         TestDatabaseUtil.PostgreSQL.truncateOrders(connection);
@@ -93,8 +101,7 @@ class PostgreSqlDSLE2E {
 
     @Test
     void pluginDiscoveryOk() {
-        Result<DSL> dslResult =
-                registry.dslFor(PostgreSqlDialectPlugin.DIALECT_NAME, PostgreSqlDialectPlugin.DIALECT_VERSION);
+        Result<DSL> dslResult = registry.dslFor(PostgreSqlDialectPlugin.DIALECT_NAME, databaseVersion);
         assertThat(dslResult).isInstanceOf(Result.Success.class);
         assertThat(dslResult.orElseThrow()).isNotNull().isInstanceOf(PostgreSqlDSL.class);
     }

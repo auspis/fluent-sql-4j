@@ -198,8 +198,14 @@ public final class SqlDialectPluginRegistry {
 
         if (matchingPlugins.isEmpty()) {
             String versionInfo = version != null ? " version '" + version + "'" : "";
-            return new Failure<>("No plugin found for dialect '" + dialect + "'" + versionInfo
-                    + ". Supported dialects: " + getSupportedDialects());
+            String supported = dialectPlugins.isEmpty()
+                    ? "dialects: " + getSupportedDialects()
+                    : "versions: "
+                            + dialectPlugins.stream()
+                                    .map(SqlDialectPlugin::dialectVersion)
+                                    .toList();
+            return new Failure<>(
+                    "No plugin found for dialect '" + dialect + "'" + versionInfo + ". Supported " + supported);
         }
 
         if (matchingPlugins.size() > 1) {
@@ -218,8 +224,8 @@ public final class SqlDialectPluginRegistry {
      * Matching strategy:
      * <ul>
      *   <li>If version is null or empty, returns all available plugins</li>
-     *   <li>If version is SemVer-compatible, uses SemVer range matching</li>
-     *   <li>If version is not SemVer-compatible, uses exact string matching (case-sensitive)</li>
+     *   <li>If version starts with a number, as the databases report it, uses SemVer range matching</li>
+     *   <li>Otherwise uses exact string matching (case-sensitive)</li>
      * </ul>
      * <p>
      * Package-private for testing purposes.
@@ -247,32 +253,21 @@ public final class SqlDialectPluginRegistry {
     /**
      * Determines if a requested version matches a plugin's version specification.
      * <p>
-     * Uses different matching strategies based on whether the requested version is SemVer-compatible:
-     * <ul>
-     *   <li>For SemVer versions: uses SemVer range matching (e.g., "8.0.35" matches "^8.0.0")</li>
-     *   <li>For non-SemVer versions: uses exact string matching (e.g., "2008" matches "2008")</li>
-     * </ul>
+     * The same text always matches. Otherwise only a version that starts with a number can match, when it is in the
+     * range of the plugin: "17.5 (Debian 17.5-1.pgdg13+1)" matches ">=17.0.0".
      * <p>
      * Package-private for testing purposes.
      *
      * @param requestedVersion the version requested by the user
      * @param pluginVersion the version specification from the plugin
-     * @param isSemVer whether the requested version is SemVer-compatible
+     * @param isSemVer whether the requested version starts with a number
      * @return {@code true} if the versions match, {@code false} otherwise
      */
     static boolean matchesVersion(String requestedVersion, String pluginVersion, boolean isSemVer) {
-        if (isSemVer && SemVerUtil.isValidRange(pluginVersion)) {
-            // Both are SemVer-compatible: use SemVer matching
-            try {
-                return SemVerUtil.matches(requestedVersion, pluginVersion);
-            } catch (IllegalArgumentException e) {
-                // SemVer matching failed, fall through to exact match
-                return false;
-            }
-        } else {
-            // Non-SemVer version: use exact string matching
-            return requestedVersion.equals(pluginVersion);
-        }
+        return requestedVersion.equals(pluginVersion)
+                || (isSemVer
+                        && SemVerUtil.isValidRange(pluginVersion)
+                        && SemVerUtil.matches(requestedVersion, pluginVersion));
     }
 
     /**

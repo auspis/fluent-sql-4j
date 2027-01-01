@@ -4,7 +4,10 @@ Dialect plugin providing MySQL-specific functionality for the fluent-sql-4j SQL 
 
 ## Supported Versions
 
-- **MySQL 8.0+**
+- **MySQL 8.0, 8.4, 9.7 and 26.10**: supported. Each build runs the tests of the DSL on a real database of each of these
+  versions.
+- **Other versions after 8.0**: accepted, but not tested yet.
+- **Versions before 8.0**: refused.
 
 ## Installation
 
@@ -24,12 +27,16 @@ The plugin is automatically discovered via Java ServiceLoader.
 
 ### Getting the MySQL DSL
 
+Ask for the DSL with the version that the database reports, such as `8.0.46`:
+
 ```java
 import ch.lazymaple.f4j.sql.dsl.DSLRegistry;
 import ch.lazymaple.f4j.sql.mysql.MysqlDSL;
 
+String version = connection.getMetaData().getDatabaseProductVersion();
+
 DSLRegistry registry = DSLRegistry.createWithServiceLoader();
-MysqlDSL mysql = registry.dslFor("mysql", "8.0.35", MysqlDSL.class).orElseThrow();
+MysqlDSL mysql = registry.dslFor("mysql", version, MysqlDSL.class).orElseThrow();
 ```
 
 ## MySQL-Specific Features

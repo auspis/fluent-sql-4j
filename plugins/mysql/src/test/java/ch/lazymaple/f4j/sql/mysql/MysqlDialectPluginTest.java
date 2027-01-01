@@ -29,7 +29,7 @@ class MysqlDialectPluginTest {
     void shouldHaveCorrectDialectVersion() {
         SqlDialectPlugin plugin = MysqlDialectPlugin.instance();
 
-        assertThat(plugin.dialectVersion()).isEqualTo("^8.0.0");
+        assertThat(plugin.dialectVersion()).isEqualTo(">=8.0.0");
         assertThat(plugin.dialectVersion()).isEqualTo(MysqlDialectPlugin.DIALECT_VERSION);
     }
 
@@ -83,11 +83,11 @@ class MysqlDialectPluginTest {
 
         // Plugin is a record, so it's immutable by design
         assertThat(plugin.dialectName()).isEqualTo("MySQL");
-        assertThat(plugin.dialectVersion()).isEqualTo("^8.0.0");
+        assertThat(plugin.dialectVersion()).isEqualTo(">=8.0.0");
 
         // Verify multiple access returns same values
         assertThat(plugin.dialectName()).isEqualTo("MySQL");
-        assertThat(plugin.dialectVersion()).isEqualTo("^8.0.0");
+        assertThat(plugin.dialectVersion()).isEqualTo(">=8.0.0");
     }
 
     @Test

@@ -69,14 +69,14 @@ class PostgreSqlPluginRegistryComponentTest {
         assertThat(newRegistry.isSupported(PostgreSqlDialectPlugin.DIALECT_NAME))
                 .isTrue();
         Result<PreparedStatementSpecFactory> result =
-                resolveSpecFactory(newRegistry, PostgreSqlDialectPlugin.DIALECT_NAME, "15.2.0");
+                resolveSpecFactory(newRegistry, PostgreSqlDialectPlugin.DIALECT_NAME, "17.5");
         assertThat(result).isInstanceOf(Result.Success.class);
     }
 
     @Test
     void getSpecFactory() {
         Result<PreparedStatementSpecFactory> result =
-                resolveSpecFactory(pluginRegistry, PostgreSqlDialectPlugin.DIALECT_NAME, "15.2.0");
+                resolveSpecFactory(pluginRegistry, PostgreSqlDialectPlugin.DIALECT_NAME, "17.5");
 
         assertThat(result).isInstanceOf(Result.Success.class);
         PreparedStatementSpecFactory specFactory = result.orElseThrow();
@@ -85,27 +85,13 @@ class PostgreSqlPluginRegistryComponentTest {
 
     @Test
     void versionMatching() {
-        // Should match PostgreSQL 15.x versions (using ^15.0.0 range)
-        Result<PreparedStatementSpecFactory> version1500 =
-                resolveSpecFactory(pluginRegistry, PostgreSqlDialectPlugin.DIALECT_NAME, "15.0.0");
-        assertThat(version1500).isInstanceOf(Result.Success.class);
+        Result<PreparedStatementSpecFactory> version17 =
+                resolveSpecFactory(pluginRegistry, PostgreSqlDialectPlugin.DIALECT_NAME, "17.0");
+        assertThat(version17).isInstanceOf(Result.Success.class);
 
-        Result<PreparedStatementSpecFactory> version1520 =
-                resolveSpecFactory(pluginRegistry, PostgreSqlDialectPlugin.DIALECT_NAME, "15.2.0");
-        assertThat(version1520).isInstanceOf(Result.Success.class);
-
-        Result<PreparedStatementSpecFactory> version1590 =
-                resolveSpecFactory(pluginRegistry, PostgreSqlDialectPlugin.DIALECT_NAME, "15.9.0");
-        assertThat(version1590).isInstanceOf(Result.Success.class);
-
-        // Should NOT match PostgreSQL 14 or 16
-        Result<PreparedStatementSpecFactory> version1400 =
-                resolveSpecFactory(pluginRegistry, PostgreSqlDialectPlugin.DIALECT_NAME, "14.10.0");
-        assertThat(version1400).isInstanceOf(Result.Failure.class);
-
-        Result<PreparedStatementSpecFactory> version1600 =
-                resolveSpecFactory(pluginRegistry, PostgreSqlDialectPlugin.DIALECT_NAME, "16.0.0");
-        assertThat(version1600).isInstanceOf(Result.Failure.class);
+        Result<PreparedStatementSpecFactory> version16 =
+                resolveSpecFactory(pluginRegistry, PostgreSqlDialectPlugin.DIALECT_NAME, "16.9");
+        assertThat(version16).isInstanceOf(Result.Failure.class);
     }
 
     @Test

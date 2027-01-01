@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class SemVerUtilTest {
 
@@ -45,6 +47,17 @@ class SemVerUtilTest {
         assertThat(SemVerUtil.matches("9.0.0", ">=8.0.0 <9.0.0")).isFalse();
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"17.5", "17.5 (Debian 17.5-1.pgdg13+1)", "17.5.0-27", "17.5.0-0ubuntu0.22.04.1"})
+    void matches_shouldReadOnlyTheNumbersAtTheStart(String version) {
+        assertThat(SemVerUtil.matches(version, "17.5.0")).isTrue();
+    }
+
+    @Test
+    void matches_missingNumbersShouldBeZero() {
+        assertThat(SemVerUtil.matches("17", "17.0.0")).isTrue();
+    }
+
     @Test
     void matches_throwsExceptionForNullVersion() {
         assertThatThrownBy(() -> SemVerUtil.matches(null, "^14.0.0"))
@@ -77,6 +90,17 @@ class SemVerUtilTest {
         assertThat(SemVerUtil.isValidVersion("8.0.35")).isTrue();
         assertThat(SemVerUtil.isValidVersion("1.0.0-beta")).isTrue();
         assertThat(SemVerUtil.isValidVersion("2.1.3-alpha.1")).isTrue();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"17", "17.5", "17.5 (Debian 17.5-1.pgdg13+1)", "8.0.35-0ubuntu0.22.04.1"})
+    void isValidVersion_shouldAcceptWhatTheDatabasesReport(String version) {
+        assertThat(SemVerUtil.isValidVersion(version)).isTrue();
+    }
+
+    @Test
+    void isValidVersion_shouldRefuseWhatDoesNotStartWithANumber() {
+        assertThat(SemVerUtil.isValidVersion("v17.5")).isFalse();
     }
 
     @Test

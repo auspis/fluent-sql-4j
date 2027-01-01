@@ -41,7 +41,7 @@ class PostgreSqlDialectPluginServiceLoaderTest {
 
         assertThat(postgresqlPlugin).isNotNull();
         assertThat(postgresqlPlugin.dialectName()).isEqualTo("PostgreSQL");
-        assertThat(postgresqlPlugin.dialectVersion()).isEqualTo("^15.0.0");
+        assertThat(postgresqlPlugin.dialectVersion()).isEqualTo(">=17.0.0");
     }
 
     @Test

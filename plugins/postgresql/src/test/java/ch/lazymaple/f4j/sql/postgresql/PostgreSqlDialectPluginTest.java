@@ -29,7 +29,7 @@ class PostgreSqlDialectPluginTest {
     void shouldHaveCorrectDialectVersion() {
         SqlDialectPlugin plugin = PostgreSqlDialectPlugin.instance();
 
-        assertThat(plugin.dialectVersion()).isEqualTo("^15.0.0");
+        assertThat(plugin.dialectVersion()).isEqualTo(">=17.0.0");
         assertThat(plugin.dialectVersion()).isEqualTo(PostgreSqlDialectPlugin.DIALECT_VERSION);
     }
 
@@ -83,11 +83,11 @@ class PostgreSqlDialectPluginTest {
 
         // Plugin is a record, so it's immutable by design
         assertThat(plugin.dialectName()).isEqualTo("PostgreSQL");
-        assertThat(plugin.dialectVersion()).isEqualTo("^15.0.0");
+        assertThat(plugin.dialectVersion()).isEqualTo(">=17.0.0");
 
         // Verify multiple access returns same values
         assertThat(plugin.dialectName()).isEqualTo("PostgreSQL");
-        assertThat(plugin.dialectVersion()).isEqualTo("^15.0.0");
+        assertThat(plugin.dialectVersion()).isEqualTo(">=17.0.0");
     }
 
     @Test

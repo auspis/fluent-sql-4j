@@ -15,7 +15,7 @@ class MysqlDialectPluginProviderTest {
 
         assertThat(plugin).isNotNull();
         assertThat(plugin.dialectName()).isEqualTo("MySQL");
-        assertThat(plugin.dialectVersion()).isEqualTo("^8.0.0");
+        assertThat(plugin.dialectVersion()).isEqualTo(">=8.0.0");
     }
 
     @Test

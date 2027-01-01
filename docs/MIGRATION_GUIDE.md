@@ -345,3 +345,20 @@ dsl.createIndex("idx_email").on("users").columns("email").build(connection);
   method for it, and `IndexDefinitionPsStrategy`, with its standard implementation and its method in the builder of
   `AstToPreparedStatementSpecVisitor`, is gone.
 
+## 13. Versions of the databases
+
+`dslFor` now takes the version as the database reports it, such as `17.5 (Debian 17.5-1.pgdg13+1)`: only the numbers at
+the start count, and a missing one is zero. It used to need three numbers, so no PostgreSQL was found with its own
+version.
+
+```java
+String version = connection.getMetaData().getDatabaseProductVersion();
+DSL dsl = registry.dslFor("postgresql", version).orElseThrow();
+```
+
+- **PostgreSQL**: the plugin supports 17 and later, where it used to declare 15 only. An earlier version is refused.
+  `dslFor("postgresql")`, without a version, still gives the DSL, but the plugin is not tested there, and the JSON
+  functions need PostgreSQL 17.
+- **MySQL**: the plugin supports 8.0 and later, where it used to refuse 9.0 and later.
+
+The README of each plugin lists the versions on which it is tested.

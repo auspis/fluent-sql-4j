@@ -37,6 +37,10 @@ DSLRegistry registry = DSLRegistry.createWithServiceLoader();
 DSL dsl = registry.dslFor("mysql", "8.0.35").orElseThrow();
 ```
 
+The version can be the one that the database reports: `connection.getMetaData().getDatabaseProductVersion()`. Each plugin
+lists the versions on which it is tested: [MySQL](../plugins/mysql/README.md#supported-versions),
+[PostgreSQL](../plugins/postgresql/README.md#supported-versions).
+
 ## SQL Injection Prevention
 
 A string that you pass to the DSL never becomes SQL, whatever it contains:
@@ -286,7 +290,7 @@ PreparedStatement ps = dsl.selectAll()
     .build(connection);
 
 // FULL JOIN, which MySQL does not have
-DSL postgresql = registry.dslFor("postgresql", "15.0.0").orElseThrow();
+DSL postgresql = registry.dslFor("postgresql", "17.5").orElseThrow();
 PreparedStatement ps = postgresql.selectAll()
     .from("users")
     .fullJoin("roles")

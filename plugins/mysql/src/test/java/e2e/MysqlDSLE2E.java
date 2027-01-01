@@ -14,13 +14,16 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
+import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.params.AfterParameterizedClassInvocation;
+import org.junit.jupiter.params.BeforeParameterizedClassInvocation;
+import org.junit.jupiter.params.Parameter;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.testcontainers.mysql.MySQLContainer;
 
 import ch.lazymaple.f4j.sql.Result;
@@ -45,17 +48,20 @@ import ch.lazymaple.f4j.sql.testsupport.annotation.E2ETest;
  * These tests verify that the plugin integrates correctly with the registry,
  * is discoverable via ServiceLoader, and produces functional SQL renderers
  * that work with real MySQL database operations using Testcontainers.
+ * <p>
+ * They run on each version that the README of the plugin declares as supported.
  */
 @E2ETest
-@Testcontainers
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@ParameterizedClass
+@ValueSource(strings = {"mysql:8.0", "mysql:8.4", "mysql:9.7", "mysql:26.10"})
 class MysqlDSLE2E {
 
-    @Container
-    @SuppressWarnings("resource")
-    private static final MySQLContainer mysql = new MySQLContainer("mysql:8.0")
-            .withDatabaseName("testdb")
-            .withUsername("test")
-            .withPassword("test");
+    @Parameter
+    private String image;
+
+    private MySQLContainer mysql;
+    private String databaseVersion;
 
     private static DSLRegistry registry;
     private static Connection connection;
@@ -63,11 +69,14 @@ class MysqlDSLE2E {
 
     private MysqlDSL dsl;
 
-    @BeforeAll
-    static void beforeAll() throws Exception {
+    @BeforeParameterizedClassInvocation
+    void startDatabase() throws Exception {
+        mysql = new MySQLContainer(image).withTmpFs(Map.of("/var/lib/mysql", "rw"));
+        mysql.start();
         registry = DSLRegistry.createWithServiceLoader();
 
         connection = DriverManager.getConnection(mysql.getJdbcUrl(), mysql.getUsername(), mysql.getPassword());
+        databaseVersion = connection.getMetaData().getDatabaseProductVersion();
 
         TestDatabaseUtil.MySQL.dropUsersTable(connection);
         TestDatabaseUtil.MySQL.createUsersTable(connection);
@@ -79,14 +88,16 @@ class MysqlDSLE2E {
         nameMapper = r -> r.getString("name");
     }
 
-    @AfterAll
-    static void afterAll() throws Exception {
+    @AfterParameterizedClassInvocation
+    void stopDatabase() throws Exception {
         connection.close();
+        mysql.stop();
     }
 
     @BeforeEach
     void setUp() throws SQLException {
-        dsl = registry.dslFor(MysqlDialectPlugin.DIALECT_NAME, MysqlDSL.class).orElseThrow();
+        dsl = registry.dslFor(MysqlDialectPlugin.DIALECT_NAME, databaseVersion, MysqlDSL.class)
+                .orElseThrow();
         TestDatabaseUtil.MySQL.truncateUsers(connection);
         TestDatabaseUtil.MySQL.insertSampleUsers(connection);
         TestDatabaseUtil.MySQL.truncateOrders(connection);
@@ -95,7 +106,7 @@ class MysqlDSLE2E {
 
     @Test
     void pluginDiscoveryOk() {
-        Result<DSL> dslResult = registry.dslFor(MysqlDialectPlugin.DIALECT_NAME, MysqlDialectPlugin.DIALECT_VERSION);
+        Result<DSL> dslResult = registry.dslFor(MysqlDialectPlugin.DIALECT_NAME, databaseVersion);
         assertThat(dslResult).isInstanceOf(Result.Success.class);
         assertThat(dslResult.orElseThrow()).isNotNull().isInstanceOf(MysqlDSL.class);
     }

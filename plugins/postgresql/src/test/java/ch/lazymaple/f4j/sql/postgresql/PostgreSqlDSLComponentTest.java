@@ -9,8 +9,11 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 
+import ch.lazymaple.f4j.sql.Result;
 import ch.lazymaple.f4j.sql.dsl.DSL;
 import ch.lazymaple.f4j.sql.dsl.DSLRegistry;
 import ch.lazymaple.f4j.sql.testsupport.annotation.ComponentTest;
@@ -26,56 +29,35 @@ class PostgreSqlDSLComponentTest {
     void shouldRetrievePostgreSQLDSLFromRegistry() {
         DSLRegistry registry = DSLRegistry.createWithServiceLoader();
 
-        DSL dsl =
-                registry.dslFor(PostgreSqlDialectPlugin.DIALECT_NAME, "15.0.0").orElseThrow();
+        DSL dsl = registry.dslFor(PostgreSqlDialectPlugin.DIALECT_NAME, "17.5").orElseThrow();
 
         // Verify we got PostgreSqlDSL, not base DSL
         assertThat(dsl).isInstanceOf(PostgreSqlDSL.class);
     }
 
-    @Test
-    void shouldRetrievePostgreSQLDSLForAnyPostgreSQL15Version() {
-        DSLRegistry registry = DSLRegistry.createWithServiceLoader();
+    @ParameterizedTest
+    @ValueSource(strings = {"17.12", "17.5 (Debian 17.5-1.pgdg13+1)", "18.0", "19.0"})
+    void dslFor_shouldFindTheVersionsThatPostgreSQLReports(String version) {
+        final DSLRegistry registry = DSLRegistry.createWithServiceLoader();
 
-        // Test various PostgreSQL 15.x versions
-        assertThat(registry.dslFor(PostgreSqlDialectPlugin.DIALECT_NAME, "15.0.0")
-                        .orElseThrow())
-                .isInstanceOf(PostgreSqlDSL.class);
-        assertThat(registry.dslFor(PostgreSqlDialectPlugin.DIALECT_NAME, "15.2.0")
-                        .orElseThrow())
-                .isInstanceOf(PostgreSqlDSL.class);
-        assertThat(registry.dslFor(PostgreSqlDialectPlugin.DIALECT_NAME, "15.9.0")
-                        .orElseThrow())
-                .isInstanceOf(PostgreSqlDSL.class);
-        assertThat(registry.dslFor(PostgreSqlDialectPlugin.DIALECT_NAME, "15.999.999")
-                        .orElseThrow())
-                .isInstanceOf(PostgreSqlDSL.class);
+        final Result<DSL> result = registry.dslFor(PostgreSqlDialectPlugin.DIALECT_NAME, version);
+
+        assertThat(result.orElseThrow()).isInstanceOf(PostgreSqlDSL.class);
     }
 
     @Test
-    void shouldNotMatchPostgreSQL16() {
-        DSLRegistry registry = DSLRegistry.createWithServiceLoader();
+    void dslFor_shouldRefuseAnOlderVersion() {
+        final DSLRegistry registry = DSLRegistry.createWithServiceLoader();
 
-        // PostgreSQL 16.x should not match the ^15.0.0 version range
-        assertThat(registry.dslFor(PostgreSqlDialectPlugin.DIALECT_NAME, "16.0.0")
-                        .isFailure())
-                .isTrue();
-    }
+        final Result<DSL> result = registry.dslFor(PostgreSqlDialectPlugin.DIALECT_NAME, "16.9");
 
-    @Test
-    void shouldNotMatchPostgreSQL14() {
-        DSLRegistry registry = DSLRegistry.createWithServiceLoader();
-
-        // PostgreSQL 14.x should not match the ^15.0.0 version range
-        assertThat(registry.dslFor(PostgreSqlDialectPlugin.DIALECT_NAME, "14.0.0")
-                        .isFailure())
-                .isTrue();
+        assertThat(result.isFailure()).isTrue();
     }
 
     @Test
     void postgreSqlDslHasStandardAndCustomMethodsToo() {
         DSLRegistry registry = DSLRegistry.createWithServiceLoader();
-        PostgreSqlDSL postgresDsl = registry.dslFor(PostgreSqlDialectPlugin.DIALECT_NAME, "15.0.0", PostgreSqlDSL.class)
+        PostgreSqlDSL postgresDsl = registry.dslFor(PostgreSqlDialectPlugin.DIALECT_NAME, "17.5", PostgreSqlDSL.class)
                 .orElseThrow();
 
         assertThat(postgresDsl).isNotNull();
@@ -91,7 +73,7 @@ class PostgreSqlDSLComponentTest {
     void shouldHavePostgreSQLRendererConfigured() throws SQLException {
         DSLRegistry registry = DSLRegistry.createWithServiceLoader();
 
-        PostgreSqlDSL dsl = registry.dslFor(PostgreSqlDialectPlugin.DIALECT_NAME, "15.0.0", PostgreSqlDSL.class)
+        PostgreSqlDSL dsl = registry.dslFor(PostgreSqlDialectPlugin.DIALECT_NAME, "17.5", PostgreSqlDSL.class)
                 .orElseThrow();
 
         // Verify the specFactory is not null and properly configured

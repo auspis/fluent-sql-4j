@@ -82,27 +82,13 @@ class MysqlPluginRegistryComponentTest {
 
     @Test
     void versionMatching() {
-        // Should match MySQL 8.x versions (using ^8.0.0 range)
-        Result<PreparedStatementSpecFactory> version800 =
+        Result<PreparedStatementSpecFactory> version8 =
                 resolveSpecFactory(pluginRegistry, MysqlDialectPlugin.DIALECT_NAME, "8.0.0");
-        assertThat(version800).isInstanceOf(Result.Success.class);
+        assertThat(version8).isInstanceOf(Result.Success.class);
 
-        Result<PreparedStatementSpecFactory> version8035 =
-                resolveSpecFactory(pluginRegistry, MysqlDialectPlugin.DIALECT_NAME, "8.0.35");
-        assertThat(version8035).isInstanceOf(Result.Success.class);
-
-        Result<PreparedStatementSpecFactory> version810 =
-                resolveSpecFactory(pluginRegistry, MysqlDialectPlugin.DIALECT_NAME, "8.1.0");
-        assertThat(version810).isInstanceOf(Result.Success.class);
-
-        // Should NOT match MySQL 5.7 or 9.0
-        Result<PreparedStatementSpecFactory> version57 =
-                resolveSpecFactory(pluginRegistry, MysqlDialectPlugin.DIALECT_NAME, "5.7.42");
-        assertThat(version57).isInstanceOf(Result.Failure.class);
-
-        Result<PreparedStatementSpecFactory> version90 =
-                resolveSpecFactory(pluginRegistry, MysqlDialectPlugin.DIALECT_NAME, "9.0.0");
-        assertThat(version90).isInstanceOf(Result.Failure.class);
+        Result<PreparedStatementSpecFactory> version5 =
+                resolveSpecFactory(pluginRegistry, MysqlDialectPlugin.DIALECT_NAME, "5.7.44");
+        assertThat(version5).isInstanceOf(Result.Failure.class);
     }
 
     @Test

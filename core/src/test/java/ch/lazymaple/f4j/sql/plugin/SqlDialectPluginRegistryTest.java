@@ -101,6 +101,24 @@ class SqlDialectPluginRegistryTest {
     }
 
     @Test
+    void getPlugin_failureShouldListTheSupportedVersions() {
+        final Result<SqlDialectPlugin> result = registry.getPlugin(TestDialectPlugin.DIALECT_NAME, "2.7.0");
+
+        assertThat(result)
+                .isEqualTo(new Failure<>("No plugin found for dialect 'test-dialect' version '2.7.0'. "
+                        + "Supported versions: [^3.4.5, ^1.7.0]"));
+    }
+
+    @Test
+    void getPlugin_failureShouldListTheSupportedDialects() {
+        final Result<SqlDialectPlugin> result = registry.getPlugin("oracle", "19.0");
+
+        assertThat(result)
+                .isEqualTo(new Failure<>("No plugin found for dialect 'oracle' version '19.0'. "
+                        + "Supported dialects: [test-dialect]"));
+    }
+
+    @Test
     void getSpecFactory_returnsFailureForNullDialect() {
         Result<PreparedStatementSpecFactory> result = resolveSpecFactory(registry, null);
         assertThat(result).isInstanceOf(Failure.class);
@@ -429,6 +447,12 @@ class SqlDialectPluginRegistryTest {
                 .isTrue();
         assertThat(SqlDialectPluginRegistry.matchesVersion("8.0.35", "8.0.36", true))
                 .isFalse();
+    }
+
+    @Test
+    void matchesVersion_shouldMatchTheSameText() {
+        assertThat(SqlDialectPluginRegistry.matchesVersion("1.0.0-beta", "1.0.0-beta", true))
+                .isTrue();
     }
 
     @Test

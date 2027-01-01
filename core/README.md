@@ -299,7 +299,8 @@ The SQL DSL uses a plugin system to support multiple database dialects. Each plu
 ### Available Plugins
 
 - **Standard SQL**: SQL:2008/2016 compliant (built-in)
-- **MySQL**: MySQL 8.0+ support (see [`plugins/mysql/`](../plugins/mysql/))
+- **MySQL**: see its [supported versions](../plugins/mysql/README.md#supported-versions)
+- **PostgreSQL**: see its [supported versions](../plugins/postgresql/README.md#supported-versions)
 - **Custom Dialects**: Create your own (see [Plugin Development Guide](../docs/PLUGIN_DEVELOPMENT.md))
 
 ### Creating Custom Plugins

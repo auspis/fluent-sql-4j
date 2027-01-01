@@ -10,8 +10,11 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 
+import ch.lazymaple.f4j.sql.Result;
 import ch.lazymaple.f4j.sql.dsl.DSL;
 import ch.lazymaple.f4j.sql.dsl.DSLRegistry;
 import ch.lazymaple.f4j.sql.dsl.SelectBuilder;
@@ -35,37 +38,23 @@ class MysqlDSLComponentTest {
         assertThat(dsl).isInstanceOf(MysqlDSL.class);
     }
 
-    @Test
-    void shouldRetrieveMySQLDSLForAnyMySQL8Version() {
-        DSLRegistry registry = DSLRegistry.createWithServiceLoader();
+    @ParameterizedTest
+    @ValueSource(strings = {"8.0.46", "8.0.35-0ubuntu0.22.04.1", "8.4.13", "9.7.4", "26.10.0"})
+    void dslFor_shouldFindTheVersionsThatMySQLReports(String version) {
+        final DSLRegistry registry = DSLRegistry.createWithServiceLoader();
 
-        // Test various MySQL 8.x versions
-        assertThat(registry.dslFor(MysqlDialectPlugin.DIALECT_NAME, "8.0.0").orElseThrow())
-                .isInstanceOf(MysqlDSL.class);
-        assertThat(registry.dslFor(MysqlDialectPlugin.DIALECT_NAME, "8.0.35").orElseThrow())
-                .isInstanceOf(MysqlDSL.class);
-        assertThat(registry.dslFor(MysqlDialectPlugin.DIALECT_NAME, "8.1.0").orElseThrow())
-                .isInstanceOf(MysqlDSL.class);
-        assertThat(registry.dslFor(MysqlDialectPlugin.DIALECT_NAME, "8.999.999").orElseThrow())
-                .isInstanceOf(MysqlDSL.class);
+        final Result<DSL> result = registry.dslFor(MysqlDialectPlugin.DIALECT_NAME, version);
+
+        assertThat(result.orElseThrow()).isInstanceOf(MysqlDSL.class);
     }
 
     @Test
-    void shouldNotMatchMySQL9() {
-        DSLRegistry registry = DSLRegistry.createWithServiceLoader();
+    void dslFor_shouldRefuseAnOlderVersion() {
+        final DSLRegistry registry = DSLRegistry.createWithServiceLoader();
 
-        // MySQL 9.x should not match the ^8.0.0 version range
-        assertThat(registry.dslFor(MysqlDialectPlugin.DIALECT_NAME, "9.0.0").isFailure())
-                .isTrue();
-    }
+        final Result<DSL> result = registry.dslFor(MysqlDialectPlugin.DIALECT_NAME, "5.7.44");
 
-    @Test
-    void shouldNotMatchMySQL7() {
-        DSLRegistry registry = DSLRegistry.createWithServiceLoader();
-
-        // MySQL 7.x should not match the ^8.0.0 version range
-        assertThat(registry.dslFor(MysqlDialectPlugin.DIALECT_NAME, "7.0.0").isFailure())
-                .isTrue();
+        assertThat(result.isFailure()).isTrue();
     }
 
     @Test

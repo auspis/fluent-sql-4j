@@ -113,6 +113,7 @@ plugins/
                 │   ├── PostgreSqlDialectPluginProviderTest.java
                 │   └── PostgreSqlCustomFunctionCallPsStrategyTest.java
                 └── e2e/
+                    ├── PostgreSqlDSLE2E.java
                     └── PostgreSqlInjectionE2E.java
 ```
 
@@ -142,7 +143,7 @@ public final class PostgreSqlDialectPluginProvider implements SqlDialectPluginPr
     public SqlDialectPlugin get() {
         return new SqlDialectPlugin(
             "postgresql",
-            "^15.0.0",
+            ">=17.0.0",
             hookFactory -> new PostgreSqlDSL(createPreparedStatementSpecFactory(hookFactory))
         );
     }
@@ -381,7 +382,7 @@ void shouldBeDiscoverableViaServiceLoader() {
 
     boolean foundPostgreSQL = plugins.stream()
         .anyMatch(p -> "postgresql".equals(p.dialectName()) 
-                    && "^15.0.0".equals(p.dialectVersion()));
+                    && ">=17.0.0".equals(p.dialectVersion()));
 
     assertThat(foundPostgreSQL).isTrue();
 }
@@ -410,7 +411,7 @@ class PostgreSqlDialectPluginIntegrationTest {
             new SqlDialectResolver(registry, BuildHookFactory.nullObject());
 
         Result<PreparedStatementSpecFactory> result = 
-            resolver.resolve("postgresql", "15.0.0")
+            resolver.resolve("postgresql", "17.5")
                 .map(DSL::getSpecFactory);
 
         assertThat(result).isInstanceOf(Result.Success.class);
@@ -434,7 +435,7 @@ class PostgreSqlE2E {
     void shouldExecuteStringAgg() throws SQLException {
         DSLRegistry registry = DSLRegistry.createWithServiceLoader();
         PostgreSqlDSL dsl = registry
-            .dslFor("postgresql", "15.0.0", PostgreSqlDSL.class)
+            .dslFor("postgresql", "17.5", PostgreSqlDSL.class)
             .orElseThrow();
 
         try (Connection conn = DriverManager.getConnection(
@@ -588,16 +589,21 @@ public class MyStrategy implements CustomFunctionCallPsStrategy {
 **Problem**: The plugin is never found, or is used for versions that it does not support.
 
 The version of a plugin is a [range of semantic versions](https://github.com/npm/node-semver#ranges), not a regular
-expression:
+expression. Of the version that the database reports, only the numbers at the start count: `17.5 (Debian 17.5-1)` is
+`17.5.0`.
 
 ```java
 // ❌ BAD: A regular expression, which matches no version
 private static final String DIALECT_VERSION = "^8\\.0\\.0";
 
 // ✅ GOOD: A range
+private static final String DIALECT_VERSION = ">=8.0.0"; // 8.0 and later
 private static final String DIALECT_VERSION = "^8.0.0"; // every 8.x version
 private static final String DIALECT_VERSION = "~8.0.0"; // the 8.0.x versions only
 ```
+
+Start the range from the oldest version on which your tests pass: see
+[Tests on Every Supported Version](#tests-on-every-supported-version).
 
 ### 4. Missing Provider Implementation
 
@@ -655,7 +661,7 @@ class PostgreSqlDialectPluginIntegrationTest {
         conn.createStatement().execute("CREATE TABLE \"users\" (\"name\" VARCHAR(50))");
 
         DSLRegistry registry = DSLRegistry.createWithServiceLoader();
-        DSL dsl = registry.dslFor("postgresql", "15.0.0").orElseThrow();
+        DSL dsl = registry.dslFor("postgresql", "17.5").orElseThrow();
 
         // The database refuses a SQL that is not valid
         try (PreparedStatement ps = dsl.select("name").from("users").build(conn)) {
@@ -696,7 +702,7 @@ class PostgreSqlE2E {
         // Test custom function
         DSLRegistry registry = DSLRegistry.createWithServiceLoader();
         PostgreSqlDSL dsl = registry
-            .dslFor("postgresql", "15.0.0", PostgreSqlDSL.class)
+            .dslFor("postgresql", "17.5", PostgreSqlDSL.class)
             .orElseThrow();
 
         PreparedStatement ps = dsl.select()
@@ -723,6 +729,53 @@ class PostgreSqlE2E {
     }
 }
 ```
+
+### Tests on Every Supported Version
+
+A plugin supports a version when its tests pass on a real database of that version. Run the same class on each version,
+ask for the DSL with the version that the database reports, and list the versions in the README of the plugin:
+
+```java
+@E2ETest
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@ParameterizedClass
+@ValueSource(strings = {"postgres:17-alpine", "postgres:18-alpine", "postgres:19-alpine"})
+class PostgreSqlDSLE2E {
+
+    @Parameter
+    private String image;
+
+    private PostgreSQLContainer postgres;
+    private Connection connection;
+    private PostgreSqlDSL dsl;
+
+    @BeforeParameterizedClassInvocation
+    void startDatabase() throws SQLException {
+        postgres = new PostgreSQLContainer(image);
+        postgres.start();
+        connection = postgres.createConnection("");
+        dsl = DSLRegistry.createWithServiceLoader()
+            .dslFor("postgresql", connection.getMetaData().getDatabaseProductVersion(), PostgreSqlDSL.class)
+            .orElseThrow();
+    }
+
+    @AfterParameterizedClassInvocation
+    void stopDatabase() throws SQLException {
+        connection.close();
+        postgres.stop();
+    }
+
+    @Test
+    void select() throws SQLException {
+        try (PreparedStatement ps = dsl.select("datname").from("pg_database").build(connection);
+                ResultSet rs = ps.executeQuery()) {
+            assertThat(rs.next()).isTrue();
+        }
+    }
+}
+```
+
+The oldest version matters most: a function that your plugin uses may not exist there yet.
 
 ### SQL Injection Tests
 

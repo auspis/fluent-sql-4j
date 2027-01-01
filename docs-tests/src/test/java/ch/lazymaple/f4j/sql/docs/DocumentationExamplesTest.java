@@ -43,7 +43,12 @@ class DocumentationExamplesTest {
     }
 
     private static Stream<JavaBlock> javaBlocks() {
-        return Stream.of("README.md", "core/README.md", "docs/DSL_USAGE_GUIDE.md", "plugins/mysql/README.md")
+        return Stream.of(
+                        "README.md",
+                        "core/README.md",
+                        "docs/DSL_USAGE_GUIDE.md",
+                        "plugins/mysql/README.md",
+                        "plugins/postgresql/README.md")
                 .flatMap(JavaBlock::of)
                 .filter(javaBlock -> !javaBlock.code().startsWith("module "));
     }

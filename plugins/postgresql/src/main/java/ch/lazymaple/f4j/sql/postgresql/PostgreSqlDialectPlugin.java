@@ -32,10 +32,8 @@ import ch.lazymaple.f4j.sql.render.StringQuoting;
  * <p>
  * <b>PostgreSQL Version Compatibility:</b>
  * <p>
- * This plugin is designed to work with PostgreSQL 15.x and later versions. It uses the semantic
- * version range "^15.0.0" which matches all PostgreSQL 15.x versions ({@code >=15.0.0 and <16.0.0}).
- * Many features are also compatible with PostgreSQL 12+, but the plugin is optimized for
- * PostgreSQL 15 and newer.
+ * This plugin works with PostgreSQL 17 and later. The README of the plugin lists the versions on which it is
+ * tested.
  * <p>
  * <b>Design Characteristics:</b>
  * <ul>
@@ -50,7 +48,7 @@ import ch.lazymaple.f4j.sql.render.StringQuoting;
  * SqlDialectPluginRegistry registry = SqlDialectPluginRegistry.createWithServiceLoader();
  * SqlDialectResolver resolver = new SqlDialectResolver(registry, new ServiceLoaderBuildHookFactory());
  * Result<PreparedStatementSpecFactory> result =
- *     resolver.resolve("postgresql", "15.0.0").map(DSL::getSpecFactory);
+ *     resolver.resolve("postgresql", "17.5").map(DSL::getSpecFactory);
  *
  * // Or created directly
  * SqlDialectPlugin plugin = PostgreSqlDialectPlugin.instance();
@@ -80,13 +78,9 @@ public final class PostgreSqlDialectPlugin {
     public static final String DIALECT_NAME = "PostgreSQL";
 
     /**
-     * The version range of PostgreSQL supported by this plugin.
-     * <p>
-     * This uses semantic versioning with a caret range "^15.0.0", which means it supports
-     * all PostgreSQL 15.x versions ({@code >=15.0.0 and <16.0.0}). The registry will perform semantic
-     * version matching when resolving this plugin.
+     * The versions of PostgreSQL that this plugin supports, as a range: 17 and later.
      */
-    public static final String DIALECT_VERSION = "^15.0.0";
+    public static final String DIALECT_VERSION = ">=17.0.0";
 
     private static final SqlDialectPlugin INSTANCE =
             new SqlDialectPlugin(DIALECT_NAME, DIALECT_VERSION, PostgreSqlDialectPlugin::dsl);

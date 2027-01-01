@@ -163,18 +163,15 @@ public final class DSLRegistry {
      * <p>
      * Version matching strategy:
      * <ul>
-     *   <li>If the requested version is SemVer-compatible, uses SemVer range matching</li>
-     *   <li>If the requested version is not SemVer-compatible, uses exact string matching</li>
+     *   <li>If the requested version starts with a number, finds the plugin whose range contains it: only the numbers
+     *       at the start count, so {@code "17.5 (Debian 17.5-1.pgdg13+1)"} is {@code 17.5.0}</li>
+     *   <li>Otherwise uses exact string matching</li>
      * </ul>
      * <p>
-     * <b>Example with SemVer:</b>
+     * <b>Example with the version that the database reports:</b>
      * <pre>{@code
-     * Result<DSL> result = registry.dslFor("mysql", "8.0.35");
-     * }</pre>
-     * <p>
-     * <b>Example with non-SemVer:</b>
-     * <pre>{@code
-     * Result<DSL> result = registry.dslFor("standardsql", "2008");
+     * String version = connection.getMetaData().getDatabaseProductVersion();
+     * Result<DSL> result = registry.dslFor("postgresql", version);
      * }</pre>
      *
      * @param dialect the name of the SQL dialect, must not be {@code null}
