@@ -10,11 +10,16 @@ import org.junit.jupiter.api.Test;
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.TableIdentifier;
 import ch.lazymaple.f4j.sql.ast.dml.InsertData.DefaultValues;
+import ch.lazymaple.f4j.sql.ast.dml.InsertData.InsertSource;
 import ch.lazymaple.f4j.sql.ast.dml.InsertData.InsertValues;
 import ch.lazymaple.f4j.sql.ast.dml.InsertStatement;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.expression.Expression;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
+import ch.lazymaple.f4j.sql.ast.query.From;
+import ch.lazymaple.f4j.sql.ast.query.ScalarExpressionProjection;
+import ch.lazymaple.f4j.sql.ast.query.Select;
+import ch.lazymaple.f4j.sql.ast.query.SelectStatement;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 
@@ -126,5 +131,21 @@ class StandardSqlInsertStatementPsStrategyTest {
 
         assertThat(result.sql()).isEqualTo("INSERT INTO \"order_items\" (\"item_id\") VALUES (?)");
         assertThat(result.parameters()).containsExactly(42);
+    }
+
+    @Test
+    void handle_query() {
+        final InsertSource insertSource = new InsertSource(SelectStatement.builder()
+                .select(Select.of(new ScalarExpressionProjection(ColumnReference.of("Customer", "name"))))
+                .from(From.fromTable("Customer"))
+                .build());
+        final InsertStatement insertStatement = new InsertStatement(
+                new TableIdentifier("User"), List.of(ColumnReference.of("User", "name")), insertSource);
+
+        final PreparedStatementSpec result = strategy.handle(insertStatement, visitor, ctx);
+
+        assertThat(result.sql()).isEqualTo("""
+                INSERT INTO "User" ("name") SELECT "Customer"."name" FROM "Customer"\
+                """);
     }
 }

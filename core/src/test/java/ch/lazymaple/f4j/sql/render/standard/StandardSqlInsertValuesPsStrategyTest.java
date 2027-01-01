@@ -11,6 +11,7 @@ import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.dml.InsertData.InsertValues;
 import ch.lazymaple.f4j.sql.ast.expression.Expression;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
+import ch.lazymaple.f4j.sql.ast.function.CurrentDateTime;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 
@@ -103,5 +104,15 @@ class StandardSqlInsertValuesPsStrategyTest {
 
         assertThat(result.sql()).isEqualTo("?, ?, ?");
         assertThat(result.parameters()).containsExactly(true, false, true);
+    }
+
+    @Test
+    void handle_expressionShouldBeWritten() {
+        final InsertValues insertValues = InsertValues.of(Literal.of(1), new CurrentDateTime());
+
+        final PreparedStatementSpec result = strategy.handle(insertValues, visitor, ctx);
+
+        assertThat(result.sql()).isEqualTo("?, CURRENT_TIMESTAMP");
+        assertThat(result.parameters()).containsExactly(1);
     }
 }

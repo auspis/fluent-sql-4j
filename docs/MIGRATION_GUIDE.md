@@ -328,7 +328,8 @@ mysql.insertInto("users")
     .build(connection);
 ```
 
-- It writes one row, with its values: for a merge that read them from a table, read the rows first.
+- A merge that read its rows from a table reads them with a query: see
+  [the README of the plugin](../plugins/mysql/README.md#insert--on-duplicate-key-update).
 - `InsertBuilder` is generic, so that a plugin can add its own methods. A variable of type `InsertBuilder` still compiles,
   with a warning: write `InsertBuilder<?>`.
 

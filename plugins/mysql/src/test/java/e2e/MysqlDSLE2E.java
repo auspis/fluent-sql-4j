@@ -36,6 +36,7 @@ import ch.lazymaple.f4j.sql.ast.function.DateArithmetic;
 import ch.lazymaple.f4j.sql.ast.function.Interval;
 import ch.lazymaple.f4j.sql.ast.function.Interval.IntervalUnit;
 import ch.lazymaple.f4j.sql.ast.function.Trim;
+import ch.lazymaple.f4j.sql.ast.function.UnaryString;
 import ch.lazymaple.f4j.sql.dsl.DSL;
 import ch.lazymaple.f4j.sql.dsl.DSLRegistry;
 import ch.lazymaple.f4j.sql.dsl.OrderByBuilder;
@@ -89,6 +90,8 @@ class MysqlDSLE2E {
         TestDatabaseUtil.MySQL.createUsersTable(connection);
         TestDatabaseUtil.MySQL.dropOrdersTable(connection);
         TestDatabaseUtil.MySQL.createOrdersTable(connection);
+        TestDatabaseUtil.MySQL.createUsersUpdatesTable(connection);
+        TestDatabaseUtil.MySQL.insertSampleUsersUpdates(connection);
 
         nameMapper = r -> r.getString("name");
     }
@@ -220,6 +223,51 @@ class MysqlDSLE2E {
     }
 
     @Test
+    void insert_expressionShouldBeComputedByTheDatabase() throws SQLException {
+        try (PreparedStatement ps = dsl.insertInto("users")
+                .set("id", 11)
+                .set("name", UnaryString.upper(Literal.of("ann")))
+                .set("age", ArithmeticExpression.multiplication(Literal.of(3), Literal.of(10)))
+                .build(connection)) {
+            ps.executeUpdate();
+        }
+
+        final PreparedStatement user = dsl.select("name", "age")
+                .from("users")
+                .where()
+                .column("id")
+                .eq(11)
+                .build(connection);
+        assertThat(ResultSetUtil.list(user, r -> r.getString("name") + " " + r.getInt("age")))
+                .containsExactly("ANN 30");
+    }
+
+    @Test
+    void insert_shouldReadTheRowsOfAQuery() throws SQLException {
+        final SelectBuilder newUsers = dsl.select("id", "name", "age")
+                .from("users_updates")
+                .where()
+                .column("id")
+                .gt(10);
+
+        try (PreparedStatement ps = dsl.insertInto("users")
+                .columns("id", "name", "age")
+                .select(newUsers)
+                .build(connection)) {
+            ps.executeUpdate();
+        }
+
+        final PreparedStatement user = dsl.select("name", "age")
+                .from("users")
+                .where()
+                .column("id")
+                .eq(11)
+                .build(connection);
+        assertThat(ResultSetUtil.list(user, r -> r.getString("name") + " " + r.getInt("age")))
+                .containsExactly("New User 28");
+    }
+
+    @Test
     void onDuplicateKeyUpdate() throws SQLException {
         try (PreparedStatement ps = dsl.insertInto("users")
                 .set("id", 1)
@@ -248,6 +296,38 @@ class MysqlDSLE2E {
         }
 
         assertThat(userWithId(11)).containsExactly(List.of("New User", "new@example.com", 18));
+    }
+
+    @Test
+    void onDuplicateKeyUpdate_shouldReadTheRowsOfAQuery() throws SQLException {
+        try (PreparedStatement ps = dsl.insertInto("users")
+                .columns("id", "name", "email", "age")
+                .select(dsl.select("id", "name", "email", "age").from("users_updates"))
+                .onDuplicateKeyUpdate()
+                .set("email", ColumnReference.of("users_updates", "email"))
+                .set("age", ArithmeticExpression.addition(ColumnReference.of("users", "age"), Literal.of(1)))
+                .build(connection)) {
+            ps.executeUpdate();
+        }
+
+        assertThat(userWithId(1)).containsExactly(List.of("John Doe", "john.newemail@example.com", 31));
+        assertThat(userWithId(11)).containsExactly(List.of("New User", "newuser@example.com", 28));
+    }
+
+    @Test
+    void onDuplicateKeyUpdate_shouldFollowACrossJoin() throws SQLException {
+        try (PreparedStatement ps = dsl.insertInto("users")
+                .columns("id", "name", "email", "age")
+                .select(dsl.select("id", "name", "email", "age")
+                        .from("users_updates")
+                        .crossJoin("orders"))
+                .onDuplicateKeyUpdate()
+                .set("email", ColumnReference.of("users_updates", "email"))
+                .build(connection)) {
+            ps.executeUpdate();
+        }
+
+        assertThat(userWithId(1)).containsExactly(List.of("John Doe", "john.newemail@example.com", 30));
     }
 
     @Test

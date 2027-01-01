@@ -35,6 +35,7 @@ import ch.lazymaple.f4j.sql.ast.expression.Cast;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
+import ch.lazymaple.f4j.sql.ast.expression.ScalarSubquery;
 import ch.lazymaple.f4j.sql.ast.function.CustomFunctionCall;
 import ch.lazymaple.f4j.sql.ast.function.FunctionName;
 import ch.lazymaple.f4j.sql.ast.predicate.Comparison;
@@ -579,6 +580,33 @@ public abstract class SqlInjectionAttacks {
                         "insertInto().set(column)",
                         c -> dsl().insertInto("notes")
                                 .set(hostile("id>, <note>) " + copyPasswords + " WHERE ? IS NOT NULL -- "), "v")
+                                .build(c)),
+                attack(
+                        "insertInto().set(expression)",
+                        c -> dsl().insertInto("notes")
+                                .set("id", 2)
+                                .set(
+                                        "note",
+                                        new ScalarSubquery(dsl().select(hostile("user_name> FROM <orders> WHERE 1 = 0"
+                                                        + " UNION SELECT MIN(<password>) FROM <users>)) -- "))
+                                                .from("orders")
+                                                .getCurrentStatement()))
+                                .build(c)),
+                attack(
+                        "insertInto().columns(column)",
+                        c -> dsl().insertInto("notes")
+                                .columns(hostile("id>, <note>) " + copyPasswords + " -- "))
+                                .select(dsl().select("id").from("orders"))
+                                .build(c)),
+                attack(
+                        "insertInto().columns().select(query)",
+                        c -> dsl().insertInto("notes")
+                                .columns("id", "note")
+                                .select(dsl().select(
+                                                "id",
+                                                hostile("user_name> FROM <orders> WHERE 1 = 0 UNION " + copyPasswords
+                                                        + " -- "))
+                                        .from("orders"))
                                 .build(c)),
                 attack(
                         "update(table)",

@@ -648,7 +648,28 @@ PreparedStatement ps = dsl.insertInto("users")
 PreparedStatement ps = dsl.insertInto("orders")
     .defaultValues()
     .build(connection);
+
+// INSERT of a value that the database computes
+PreparedStatement ps = dsl.insertInto("orders")
+    .set("id", 1)
+    .set("createdAt", new CurrentDateTime())
+    .build(connection);
 ```
+
+### Inserting the Rows of a Query
+
+`columns(...)` names the columns to fill, and `select(...)` takes the query that reads their values, in the same order:
+
+```java
+PreparedStatement ps = dsl.insertInto("archived_users")
+    .columns("id", "name")
+    .select(dsl.select("id", "name").from("users").where().column("active").eq(false))
+    .build(connection);
+// INSERT INTO `archived_users` (`id`, `name`)
+// (SELECT `users`.`id`, `users`.`name` FROM `users` WHERE `users`.`active` = ?)
+```
+
+An insert takes its values either from `set(...)` or from one query: using both throws an `IllegalStateException`.
 
 ### Retrieving Auto-Generated Keys
 

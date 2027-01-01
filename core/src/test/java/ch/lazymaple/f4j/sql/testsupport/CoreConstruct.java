@@ -272,8 +272,12 @@ public enum CoreConstruct {
             new JsonQuery(Products.DETAILS, Products.COLOR_PATH, null, WrapperBehavior.WITH_WRAPPER, null, null))),
 
     INSERT_VALUES(insert(new InsertValues(List.of(Literal.of(9), Literal.of(1))))),
+    INSERT_EXPRESSION(insert(
+            new InsertValues(List.of(ArithmeticExpression.addition(Literal.of(8), Literal.of(1)), Literal.of(1))))),
     INSERT_DEFAULT_VALUES(new InsertStatement(new TableIdentifier("stock"), List.of(), new DefaultValues())),
     INSERT_FROM_QUERY(insert(new InsertSource(select(Products.ID, Products.ID)))),
+    INSERT_FROM_UNION(insert(new InsertSource(
+            UnionExpression.union(select(Products.ID, Products.ID), select(Products.ID, Products.ID))))),
     UPDATE(UpdateStatement.builder()
             .table(new TableIdentifier("stock"))
             .set(List.of(UpdateItem.of("quantity", Literal.of(3))))

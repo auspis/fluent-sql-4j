@@ -84,8 +84,9 @@ class MysqlOnDuplicateKeyUpdateBuilderTest {
 
         builder.set("age", nextAge).build(sqlCaptureHelper.getConnection());
 
-        assertThatSql(sqlCaptureHelper)
-                .isEqualTo("INSERT INTO `users` (`id`) VALUES (?) ON DUPLICATE KEY UPDATE `age` = (`age` + ?)");
+        assertThatSql(sqlCaptureHelper).isEqualTo("""
+                INSERT INTO `users` (`id`) VALUES (?) \
+                ON DUPLICATE KEY UPDATE `age` = (`users`.`age` + ?)""");
     }
 
     @Test

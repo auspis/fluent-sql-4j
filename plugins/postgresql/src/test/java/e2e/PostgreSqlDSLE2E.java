@@ -27,6 +27,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import ch.lazymaple.f4j.sql.Result;
 import ch.lazymaple.f4j.sql.ast.ddl.DataType;
+import ch.lazymaple.f4j.sql.ast.expression.ArithmeticExpression;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.ast.expression.ScalarSubquery;
@@ -34,6 +35,7 @@ import ch.lazymaple.f4j.sql.ast.function.DateArithmetic;
 import ch.lazymaple.f4j.sql.ast.function.Interval;
 import ch.lazymaple.f4j.sql.ast.function.Interval.IntervalUnit;
 import ch.lazymaple.f4j.sql.ast.function.Trim;
+import ch.lazymaple.f4j.sql.ast.function.UnaryString;
 import ch.lazymaple.f4j.sql.dsl.DSL;
 import ch.lazymaple.f4j.sql.dsl.DSLRegistry;
 import ch.lazymaple.f4j.sql.dsl.SelectBuilder;
@@ -253,6 +255,51 @@ class PostgreSqlDSLE2E {
         final ResultSet indexes = connection.getMetaData().getIndexInfo(null, null, "users", false, true);
         assertThat(ResultSetUtil.list(indexes, r -> r.getString("INDEX_NAME") + " " + r.getString("COLUMN_NAME")))
                 .containsSubsequence("idx_contact name", "idx_contact email");
+    }
+
+    @Test
+    void insert_expressionShouldBeComputedByTheDatabase() throws SQLException {
+        try (PreparedStatement ps = dsl.insertInto("users")
+                .set("id", 11)
+                .set("name", UnaryString.upper(Literal.of("ann")))
+                .set("age", ArithmeticExpression.multiplication(Literal.of(3), Literal.of(10)))
+                .build(connection)) {
+            ps.executeUpdate();
+        }
+
+        final PreparedStatement user = dsl.select("name", "age")
+                .from("users")
+                .where()
+                .column("id")
+                .eq(11)
+                .build(connection);
+        assertThat(ResultSetUtil.list(user, r -> r.getString("name") + " " + r.getInt("age")))
+                .containsExactly("ANN 30");
+    }
+
+    @Test
+    void insert_shouldReadTheRowsOfAQuery() throws SQLException {
+        final SelectBuilder newUsers = dsl.select("id", "name", "age")
+                .from("users_updates")
+                .where()
+                .column("id")
+                .gt(10);
+
+        try (PreparedStatement ps = dsl.insertInto("users")
+                .columns("id", "name", "age")
+                .select(newUsers)
+                .build(connection)) {
+            ps.executeUpdate();
+        }
+
+        final PreparedStatement user = dsl.select("name", "age")
+                .from("users")
+                .where()
+                .column("id")
+                .eq(11)
+                .build(connection);
+        assertThat(ResultSetUtil.list(user, r -> r.getString("name") + " " + r.getInt("age")))
+                .containsExactly("New User 28");
     }
 
     @Test

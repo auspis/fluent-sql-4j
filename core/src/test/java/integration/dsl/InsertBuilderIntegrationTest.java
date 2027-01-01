@@ -15,8 +15,13 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import ch.lazymaple.f4j.sql.ast.expression.ArithmeticExpression;
+import ch.lazymaple.f4j.sql.ast.expression.Literal;
+import ch.lazymaple.f4j.sql.ast.function.UnaryString;
 import ch.lazymaple.f4j.sql.dsl.DSL;
+import ch.lazymaple.f4j.sql.dsl.SelectBuilder;
 import ch.lazymaple.f4j.sql.plugin.StandardSqlUtil;
+import ch.lazymaple.f4j.sql.testsupport.ResultSetUtil;
 import ch.lazymaple.f4j.sql.testsupport.TestDatabaseUtil;
 import ch.lazymaple.f4j.sql.testsupport.annotation.IntegrationTest;
 
@@ -317,5 +322,52 @@ class InsertBuilderIntegrationTest {
                     .contains("featured");
             assertThat(rs.next()).isFalse();
         }
+    }
+
+    @Test
+    void set_expressionShouldBeComputedByTheDatabase() throws SQLException {
+        try (PreparedStatement ps = dsl.insertInto("users")
+                .set("id", 11)
+                .set("name", UnaryString.upper(Literal.of("ann")))
+                .set("age", ArithmeticExpression.multiplication(Literal.of(3), Literal.of(10)))
+                .build(connection)) {
+            ps.executeUpdate();
+        }
+
+        final PreparedStatement user = dsl.select("name", "age")
+                .from("users")
+                .where()
+                .column("id")
+                .eq(11)
+                .build(connection);
+        assertThat(ResultSetUtil.list(user, r -> r.getString("name") + " " + r.getInt("age")))
+                .containsExactly("ANN 30");
+    }
+
+    @Test
+    void select_shouldInsertTheRowsOfTheQuery() throws SQLException {
+        TestDatabaseUtil.H2.createUsersUpdatesTable(connection);
+        TestDatabaseUtil.H2.insertSampleUsersUpdates(connection);
+        final SelectBuilder newUsers = dsl.select("id", "name", "age")
+                .from("users_updates")
+                .where()
+                .column("id")
+                .gt(10);
+
+        try (PreparedStatement ps = dsl.insertInto("users")
+                .columns("id", "name", "age")
+                .select(newUsers)
+                .build(connection)) {
+            ps.executeUpdate();
+        }
+
+        final PreparedStatement user = dsl.select("name", "age")
+                .from("users")
+                .where()
+                .column("id")
+                .eq(11)
+                .build(connection);
+        assertThat(ResultSetUtil.list(user, r -> r.getString("name") + " " + r.getInt("age")))
+                .containsExactly("New User 28");
     }
 }

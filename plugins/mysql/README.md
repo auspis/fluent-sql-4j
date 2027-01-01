@@ -109,7 +109,7 @@ PreparedStatement ps = mysql.insertInto("products")
 
 ```sql
 INSERT INTO `products` (`id`, `name`, `quantity`) VALUES (?, ?, ?)
-ON DUPLICATE KEY UPDATE `quantity` = (`quantity` + ?)
+ON DUPLICATE KEY UPDATE `quantity` = (`products`.`quantity` + ?)
 ```
 
 - A column in an expression, such as `quantity` above, is the one of the row in the table. MySQL updates the columns in
@@ -118,10 +118,29 @@ ON DUPLICATE KEY UPDATE `quantity` = (`quantity` + ?)
 - `executeUpdate()` returns 2 when it changes the row in the table, and 1 when it inserts a new one or when the row in the
   table already has the same values.
 
+The rows can also come from a query, whose columns are named with their table, such as `deliveries` here:
+
+```java
+PreparedStatement ps = mysql.insertInto("products")
+    .columns("id", "name", "quantity")
+    .select(mysql.select("id", "name", "quantity").from("deliveries"))
+    .onDuplicateKeyUpdate()
+        .set("quantity", ColumnReference.of("deliveries", "quantity"))
+    .build(connection);
+```
+
+**Generated SQL:**
+
+```sql
+INSERT INTO `products` (`id`, `name`, `quantity`)
+(SELECT `deliveries`.`id`, `deliveries`.`name`, `deliveries`.`quantity` FROM `deliveries`)
+ON DUPLICATE KEY UPDATE `quantity` = `deliveries`.`quantity`
+```
+
 ### MERGE
 
-MySQL has no `MERGE`: `mergeInto` is refused with an `UnsupportedOperationException`. For a row at a time use
-[`onDuplicateKeyUpdate`](#insert--on-duplicate-key-update).
+MySQL has no `MERGE`: `mergeInto` is refused with an `UnsupportedOperationException`. Use
+[`onDuplicateKeyUpdate`](#insert--on-duplicate-key-update), with the values of a row or with a query.
 
 ### FULL JOIN
 

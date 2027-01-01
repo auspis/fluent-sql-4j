@@ -9,6 +9,7 @@ import ch.lazymaple.f4j.sql.mysql.render.MysqlCurrentDateTimePsStrategy;
 import ch.lazymaple.f4j.sql.mysql.render.MysqlCustomFunctionCallPsStrategy;
 import ch.lazymaple.f4j.sql.mysql.render.MysqlDateArithmeticRenderStrategy;
 import ch.lazymaple.f4j.sql.mysql.render.MysqlDefaultValuesPsStrategy;
+import ch.lazymaple.f4j.sql.mysql.render.MysqlInsertSourcePsStrategy;
 import ch.lazymaple.f4j.sql.mysql.render.MysqlInsertStatementPsStrategy;
 import ch.lazymaple.f4j.sql.mysql.render.MysqlIntervalPsStrategy;
 import ch.lazymaple.f4j.sql.mysql.render.MysqlJsonExistsPsStrategy;
@@ -162,6 +163,7 @@ public final class MysqlDialectPlugin {
                 .defaultValuesStrategy(new MysqlDefaultValuesPsStrategy())
                 .tableDefinitionStrategy(new MysqlTableDefinitionPsStrategy())
                 .insertStatementStrategy(new MysqlInsertStatementPsStrategy())
+                .insertSourceStrategy(new MysqlInsertSourcePsStrategy())
                 .mergeStatementStrategy(new MySqlMergeStatementPsStrategy())
                 .build();
 

@@ -10,6 +10,8 @@ import java.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
+import ch.lazymaple.f4j.sql.ast.function.CurrentDateTime;
 import ch.lazymaple.f4j.sql.plugin.StandardSqlUtil;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
 import ch.lazymaple.f4j.sql.testsupport.SqlCaptureHelper;
@@ -166,5 +168,46 @@ class InsertBuilderTest {
         InsertBuilder<?> builder = new StandardInsertBuilder(specFactory, "users").set("name", "John");
 
         assertThatThrownBy(() -> builder.build(null)).isInstanceOf(NullPointerException.class);
+    }
+
+    @Test
+    void set_expression() throws SQLException {
+        new StandardInsertBuilder(specFactory, "orders")
+                .set("id", 1)
+                .set("createdAt", new CurrentDateTime())
+                .build(sqlCaptureHelper.getConnection());
+
+        assertThatSql(sqlCaptureHelper).isEqualTo("""
+                INSERT INTO "orders" ("id", "createdAt") VALUES (?, CURRENT_TIMESTAMP)\
+                """);
+    }
+
+    @Test
+    void set_shouldRefuseANullExpression() {
+        final StandardInsertBuilder builder = new StandardInsertBuilder(specFactory, "orders");
+
+        assertThatThrownBy(() -> builder.set("createdAt", (ScalarExpression) null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Expression cannot be null");
+    }
+
+    @Test
+    void set_shouldRefuseToFollowAQuery() {
+        final SelectBuilder users = StandardSqlUtil.dsl().select("id").from("users");
+        final StandardInsertBuilder builder =
+                new StandardInsertBuilder(specFactory, "archive").columns("id").select(users);
+
+        assertThatThrownBy(() -> builder.set("name", "John"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("An INSERT takes its values from set(...) or from one query");
+    }
+
+    @Test
+    void columns_shouldRefuseNoColumns() {
+        final StandardInsertBuilder builder = new StandardInsertBuilder(specFactory, "archive");
+
+        assertThatThrownBy(builder::columns)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Column names cannot be empty in columns()");
     }
 }

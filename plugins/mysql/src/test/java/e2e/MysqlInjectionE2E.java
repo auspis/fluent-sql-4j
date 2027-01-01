@@ -71,6 +71,7 @@ class MysqlInjectionE2E extends SqlInjectionAttacks {
                         attacksOnJsonOptions("0'"),
                         attacksOnJsonOptions("0\\'"),
                         attacksOnJsonTypes(),
+                        attacksOnInsertFromQuery(),
                         attacksOnDuplicateKeyUpdate(),
                         attacksOnTableIndex())
                 .flatMap(List::stream)
@@ -330,6 +331,20 @@ class MysqlInjectionE2E extends SqlInjectionAttacks {
                                         hostile("CHAR) IS NULL UNION SELECT <password> FROM <users> -- ")))
                                 .isNull()
                                 .build(jsonNotes(c))));
+    }
+
+    private List<Named<Attack>> attacksOnInsertFromQuery() {
+        final String copyPasswords = "SELECT <id> + 10, <password> FROM <users>";
+        return List.of(attack(
+                "insertInto().columns().select(query in parentheses)",
+                c -> mysql.insertInto("notes")
+                        .columns("id", "note")
+                        .select(mysql.select(
+                                        "id",
+                                        hostile("user_name> FROM <orders> WHERE 1 = 0 UNION " + copyPasswords
+                                                + ") -- "))
+                                .from("orders"))
+                        .build(c)));
     }
 
     private List<Named<Attack>> attacksOnDuplicateKeyUpdate() {

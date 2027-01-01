@@ -24,6 +24,7 @@ public class MysqlInsertStatementPsStrategy implements InsertStatementPsStrategy
     public PreparedStatementSpec handle(
             InsertStatement insert, AstToPreparedStatementSpecVisitor visitor, AstContext ctx) {
         if (insert.data() instanceof MysqlOnDuplicateKeyUpdate(InsertData insertData, List<UpdateItem> updateItems)) {
+            final AstContext updateCtx = ctx.withFeatures(AstContext.Feature.SUBQUERY);
             return visitor.spec()
                     .append(standardStrategy.handle(
                             new InsertStatement(insert.table(), insert.columns(), insertData), visitor, ctx))
@@ -31,7 +32,7 @@ public class MysqlInsertStatementPsStrategy implements InsertStatementPsStrategy
                     .join(
                             COMMA,
                             updateItems.stream()
-                                    .map(updateItem -> updateItem.accept(visitor, ctx))
+                                    .map(updateItem -> updateItem.accept(visitor, updateCtx))
                                     .toList())
                     .build();
         }
