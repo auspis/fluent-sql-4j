@@ -32,6 +32,19 @@ register it under `<modules>` in the root `pom.xml`. A new published module is a
 
 More documentation is in `docs/`.
 
+## What core offers
+
+`core` offers only what is in the SQL standard, or what all the supported databases accept in the same form, such as
+`CREATE INDEX`. What only one database has, such as an index inside `CREATE TABLE` on MySQL, is offered by its plugin
+alone.
+
+- A new construct of `core` gets a constant in `CoreConstruct`, in the same change: `CoreConstructsOnDatabase` runs it
+  on H2, MySQL and PostgreSQL. No test notices that the constant is missing, or that the construct is not standard.
+- When a database does not have a construct of `core`, its plugin writes the equivalent, such as `LIMIT` on MySQL, or
+  throws an `UnsupportedOperationException` that says what to use instead, such as for `FULL JOIN` on MySQL.
+- `refusedByDatabase()` lists the exceptions: what a dialect writes although its database refuses it, such as the JSON
+  functions on H2.
+
 ## Build and test
 
 ```bash

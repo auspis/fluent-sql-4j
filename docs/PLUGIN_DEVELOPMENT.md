@@ -365,7 +365,8 @@ public class PostgreSqlDSL extends DSL {
 
 ### Step 6: Write Tests
 
-Besides the tests below, run the [attacks of the library](#sql-injection-tests) on the database of the plugin.
+Besides the tests below, run the [attacks of the library](#sql-injection-tests) and the
+[constructs of core](#tests-on-the-constructs-of-core) on the database of the plugin.
 
 #### Unit Test for Provider
 
@@ -839,6 +840,51 @@ class PostgreSqlInjectionE2E extends SqlInjectionAttacks {
   string in the SQL without treating it, and see the test fail.
 
 The suite also finds a wrong `IdentifierQuoting` or `StringQuoting`, which the compiler cannot see.
+
+### Tests on the Constructs of Core
+
+Your users can call everything that core offers: also what your database does not have, or writes in another way. The
+test JAR of core, the same as for the [attacks](#sql-injection-tests), has a suite that runs each construct, such as a
+`FULL JOIN` or a `CAST`, on your database:
+
+```java
+@E2ETest
+@Testcontainers
+class PostgreSqlConstructsE2E extends CoreConstructsOnDatabase {
+
+    @Container
+    private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:17-alpine");
+
+    private final DSL dsl = DSLRegistry.createWithServiceLoader()
+        .dslFor("postgresql")
+        .orElseThrow();
+
+    @Override
+    protected DSL dsl() {
+        return dsl;
+    }
+
+    @Override
+    protected Connection openConnection() throws SQLException {
+        return POSTGRES.createConnection("");
+    }
+}
+```
+
+When the database refuses a construct, either write its equivalent in a
+[strategy of your own](#step-4-create-custom-rendering-strategy), or throw an `UnsupportedOperationException` that says
+what to use instead: the test passes in both cases.
+
+What you leave for later goes in `refusedByDatabase()`. A test fails as soon as an entry of that list works:
+
+```java
+@Override
+protected Set<CoreConstruct> refusedByDatabase() {
+    return Set.of(CoreConstruct.CAST_BOOLEAN);
+}
+```
+
+The suite drops and creates tables such as `products` and `stock`: **give it a database of its own**.
 
 ## Performance Considerations
 
