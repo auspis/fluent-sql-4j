@@ -62,6 +62,10 @@ public class DSL {
         return new CreateTableBuilder(specFactory, tableName);
     }
 
+    public CreateIndexBuilder createIndex(String indexName) {
+        return new CreateIndexBuilder(specFactory, indexName);
+    }
+
     public TruncateBuilder truncateTable(String tableName) {
         return new TruncateBuilder(specFactory, tableName);
     }

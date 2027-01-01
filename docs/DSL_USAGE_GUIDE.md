@@ -8,6 +8,7 @@ This guide provides comprehensive examples of using the fluent-sql-4j DSL to bui
 - [SQL Injection Prevention](#sql-injection-prevention)
 - [Connection and Statement](#connection-and-statement)
 - [CREATE TABLE](#create-table)
+- [CREATE INDEX](#create-index)
 - [SELECT Queries](#select-queries)
   - [Basic SELECT](#basic-select)
   - [WHERE Clause](#where-clause)
@@ -123,6 +124,29 @@ PreparedStatement ps = dsl.createTable("products")
     .column("birth_date").date()
     .primaryKey("id")
     .build(connection);
+```
+
+## CREATE INDEX
+
+Create an index on a table that exists:
+
+```java
+DSLRegistry registry = DSLRegistry.createWithServiceLoader();
+DSL dsl = registry.dslFor("mysql", "8.0.35").orElseThrow();
+
+// Index on one column
+PreparedStatement ps = dsl.createIndex("idx_email")
+    .on("users")
+    .columns("email")
+    .build(connection);
+// → CREATE INDEX `idx_email` ON `users` (`email`)
+
+// Index on several columns
+PreparedStatement ps = dsl.createIndex("idx_name")
+    .on("users")
+    .columns("last_name", "first_name")
+    .build(connection);
+// → CREATE INDEX `idx_name` ON `users` (`last_name`, `first_name`)
 ```
 
 ## SELECT Queries

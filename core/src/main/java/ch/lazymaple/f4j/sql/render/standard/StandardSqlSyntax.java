@@ -64,6 +64,7 @@ public enum StandardSqlSyntax implements SqlSyntax {
     THEN_DELETE(" THEN DELETE"),
     THEN_INSERT(" THEN INSERT"),
     CREATE_TABLE("CREATE TABLE "),
+    CREATE_INDEX("CREATE INDEX "),
     PRIMARY_KEY("PRIMARY KEY ("),
     FOREIGN_KEY("FOREIGN KEY ("),
     REFERENCES("REFERENCES "),

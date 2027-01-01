@@ -7,6 +7,7 @@ import ch.lazymaple.f4j.sql.ast.ddl.ConstraintDefinition.ForeignKeyConstraintDef
 import ch.lazymaple.f4j.sql.ast.ddl.ConstraintDefinition.NotNullConstraintDefinition;
 import ch.lazymaple.f4j.sql.ast.ddl.ConstraintDefinition.PrimaryKeyDefinition;
 import ch.lazymaple.f4j.sql.ast.ddl.ConstraintDefinition.UniqueConstraintDefinition;
+import ch.lazymaple.f4j.sql.ast.ddl.CreateIndexStatement;
 import ch.lazymaple.f4j.sql.ast.ddl.CreateTableStatement;
 import ch.lazymaple.f4j.sql.ast.ddl.DataType.ParameterizedDataType;
 import ch.lazymaple.f4j.sql.ast.ddl.DataType.SimpleDataType;
@@ -108,6 +109,8 @@ public interface Visitor<T> {
     T visit(TruncateStatement truncateStatement, AstContext ctx);
 
     T visit(CreateTableStatement createTableStatement, AstContext ctx);
+
+    T visit(CreateIndexStatement createIndexStatement, AstContext ctx);
 
     // clause
     T visit(Select clause, AstContext ctx);

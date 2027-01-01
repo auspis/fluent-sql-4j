@@ -11,6 +11,7 @@ import ch.lazymaple.f4j.sql.ast.ddl.ConstraintDefinition.ForeignKeyConstraintDef
 import ch.lazymaple.f4j.sql.ast.ddl.ConstraintDefinition.NotNullConstraintDefinition;
 import ch.lazymaple.f4j.sql.ast.ddl.ConstraintDefinition.PrimaryKeyDefinition;
 import ch.lazymaple.f4j.sql.ast.ddl.ConstraintDefinition.UniqueConstraintDefinition;
+import ch.lazymaple.f4j.sql.ast.ddl.CreateIndexStatement;
 import ch.lazymaple.f4j.sql.ast.ddl.CreateTableStatement;
 import ch.lazymaple.f4j.sql.ast.ddl.DataType.ParameterizedDataType;
 import ch.lazymaple.f4j.sql.ast.ddl.DataType.SimpleDataType;
@@ -331,6 +332,11 @@ public class ContextPreparationVisitor implements Visitor<AstContext> {
 
     @Override
     public AstContext visit(CreateTableStatement createTableStatement, AstContext ctx) {
+        return ctx.withFeatures(AstContext.Feature.DDL);
+    }
+
+    @Override
+    public AstContext visit(CreateIndexStatement createIndexStatement, AstContext ctx) {
         return ctx.withFeatures(AstContext.Feature.DDL);
     }
 

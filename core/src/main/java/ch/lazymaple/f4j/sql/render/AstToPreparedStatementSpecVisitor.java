@@ -11,6 +11,7 @@ import ch.lazymaple.f4j.sql.ast.ddl.ConstraintDefinition.ForeignKeyConstraintDef
 import ch.lazymaple.f4j.sql.ast.ddl.ConstraintDefinition.NotNullConstraintDefinition;
 import ch.lazymaple.f4j.sql.ast.ddl.ConstraintDefinition.PrimaryKeyDefinition;
 import ch.lazymaple.f4j.sql.ast.ddl.ConstraintDefinition.UniqueConstraintDefinition;
+import ch.lazymaple.f4j.sql.ast.ddl.CreateIndexStatement;
 import ch.lazymaple.f4j.sql.ast.ddl.CreateTableStatement;
 import ch.lazymaple.f4j.sql.ast.ddl.DataType.ParameterizedDataType;
 import ch.lazymaple.f4j.sql.ast.ddl.DataType.SimpleDataType;
@@ -111,6 +112,7 @@ import ch.lazymaple.f4j.sql.render.standard.StandardSqlColumnDefinitionPsStrateg
 import ch.lazymaple.f4j.sql.render.standard.StandardSqlColumnReferencePsStrategy;
 import ch.lazymaple.f4j.sql.render.standard.StandardSqlComparisonPsStrategy;
 import ch.lazymaple.f4j.sql.render.standard.StandardSqlConcatPsStrategy;
+import ch.lazymaple.f4j.sql.render.standard.StandardSqlCreateIndexStatementPsStrategy;
 import ch.lazymaple.f4j.sql.render.standard.StandardSqlCreateTableStatementPsStrategy;
 import ch.lazymaple.f4j.sql.render.standard.StandardSqlCurrentDatePsStrategy;
 import ch.lazymaple.f4j.sql.render.standard.StandardSqlCurrentDateTimePsStrategy;
@@ -203,6 +205,7 @@ import ch.lazymaple.f4j.sql.render.strategy.ColumnDefinitionPsStrategy;
 import ch.lazymaple.f4j.sql.render.strategy.ColumnReferencePsStrategy;
 import ch.lazymaple.f4j.sql.render.strategy.ComparisonPsStrategy;
 import ch.lazymaple.f4j.sql.render.strategy.ConcatPsStrategy;
+import ch.lazymaple.f4j.sql.render.strategy.CreateIndexStatementPsStrategy;
 import ch.lazymaple.f4j.sql.render.strategy.CreateTableStatementPsStrategy;
 import ch.lazymaple.f4j.sql.render.strategy.CurrentDatePsStrategy;
 import ch.lazymaple.f4j.sql.render.strategy.CurrentDateTimePsStrategy;
@@ -423,6 +426,8 @@ public class AstToPreparedStatementSpecVisitor implements Visitor<PreparedStatem
 
     private final CreateTableStatementPsStrategy createTableStatementStrategy;
 
+    private final CreateIndexStatementPsStrategy createIndexStatementStrategy;
+
     private final CharLengthPsStrategy charLengthStrategy;
 
     private final CharacterLengthPsStrategy characterLengthStrategy;
@@ -545,6 +550,7 @@ public class AstToPreparedStatementSpecVisitor implements Visitor<PreparedStatem
         this.jsonValueStrategy = builder.jsonValueStrategy;
         this.scalarSubqueryStrategy = builder.scalarSubqueryStrategy;
         this.createTableStatementStrategy = builder.createTableStatementStrategy;
+        this.createIndexStatementStrategy = builder.createIndexStatementStrategy;
         this.charLengthStrategy = builder.charLengthStrategy;
         this.characterLengthStrategy = builder.characterLengthStrategy;
         this.inStrategy = builder.inStrategy;
@@ -646,6 +652,11 @@ public class AstToPreparedStatementSpecVisitor implements Visitor<PreparedStatem
     @Override
     public PreparedStatementSpec visit(CreateTableStatement createTableStatement, AstContext ctx) {
         return createTableStatementStrategy.handle(createTableStatement, this, ctx);
+    }
+
+    @Override
+    public PreparedStatementSpec visit(CreateIndexStatement createIndexStatement, AstContext ctx) {
+        return createIndexStatementStrategy.handle(createIndexStatement, this, ctx);
     }
 
     @Override
@@ -1136,6 +1147,8 @@ public class AstToPreparedStatementSpecVisitor implements Visitor<PreparedStatem
         private ScalarSubqueryPsStrategy scalarSubqueryStrategy = new StandardSqlScalarSubqueryPsStrategy();
         private CreateTableStatementPsStrategy createTableStatementStrategy =
                 new StandardSqlCreateTableStatementPsStrategy();
+        private CreateIndexStatementPsStrategy createIndexStatementStrategy =
+                new StandardSqlCreateIndexStatementPsStrategy();
         private CharLengthPsStrategy charLengthStrategy = new StandardSqlCharLengthPsStrategy();
         private CharacterLengthPsStrategy characterLengthStrategy = new StandardSqlCharacterLengthPsStrategy();
         private InPsStrategy inStrategy = new StandardSqlInPsStrategy();
@@ -1521,6 +1534,11 @@ public class AstToPreparedStatementSpecVisitor implements Visitor<PreparedStatem
 
         public Builder createTableStatementStrategy(CreateTableStatementPsStrategy createTableStatementStrategy) {
             this.createTableStatementStrategy = createTableStatementStrategy;
+            return this;
+        }
+
+        public Builder createIndexStatementStrategy(CreateIndexStatementPsStrategy createIndexStatementStrategy) {
+            this.createIndexStatementStrategy = createIndexStatementStrategy;
             return this;
         }
 

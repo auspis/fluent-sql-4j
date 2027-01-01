@@ -7,6 +7,7 @@ import java.math.BigInteger;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -151,6 +152,21 @@ class MysqlDSLE2E {
                 List.of(List.of("Alice", "39.99"), List.of("Charlie", "49.99"), List.of("John Doe", "40.98"));
 
         assertThat(results).containsExactlyElementsOf(expected);
+    }
+
+    @Test
+    void createIndex() throws SQLException {
+        try (PreparedStatement ps = dsl.createIndex("idx_contact")
+                .on("users")
+                .columns("name", "email")
+                .build(connection)) {
+            ps.execute();
+        }
+
+        final ResultSet indexes =
+                connection.getMetaData().getIndexInfo(connection.getCatalog(), null, "users", false, true);
+        assertThat(ResultSetUtil.list(indexes, r -> r.getString("INDEX_NAME") + " " + r.getString("COLUMN_NAME")))
+                .containsSubsequence("idx_contact name", "idx_contact email");
     }
 
     @Test

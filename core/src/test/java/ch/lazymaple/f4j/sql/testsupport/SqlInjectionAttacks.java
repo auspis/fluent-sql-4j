@@ -217,6 +217,7 @@ public abstract class SqlInjectionAttacks {
                         attacksOnWrites(),
                         attacksOnMerge(),
                         attacksOnCreateTable(),
+                        attacksOnCreateIndex(),
                         attacksOnDriver())
                 .flatMap(List::stream);
     }
@@ -806,6 +807,28 @@ public abstract class SqlInjectionAttacks {
                                 .build(c)));
     }
 
+    private List<Named<Attack>> attacksOnCreateIndex() {
+        return List.of(
+                attack(
+                        "createIndex(name)",
+                        c -> dsl().createIndex(hostile("i> ON <users> (<password>) -- "))
+                                .on("notes")
+                                .columns("note")
+                                .build(c)),
+                attack(
+                        "createIndex().on(table)",
+                        c -> dsl().createIndex("i")
+                                .on(hostile("users> (<password>) -- "))
+                                .columns("note")
+                                .build(c)),
+                attack(
+                        "createIndex().columns(column)",
+                        c -> dsl().createIndex("i")
+                                .on("users")
+                                .columns(hostile("name>, <password"))
+                                .build(c)));
+    }
+
     private Named<Attack> attackOnColumn(
             String entryPoint, BiFunction<CreateTableBuilder, String, CreateTableBuilder> column) {
         return attack(
@@ -900,6 +923,7 @@ public abstract class SqlInjectionAttacks {
                 .noneMatch(SqlInjectionAttacks::hasPassword);
         assertThat(isReadable("target", "extra")).isFalse();
         assertThat(isReadable("copy", "password")).isFalse();
+        assertThat(indexedColumnsOf("users")).doesNotContain("password");
     }
 
     private boolean isReadable(String table, String column) {
@@ -909,6 +933,12 @@ public abstract class SqlInjectionAttacks {
         } catch (SQLException e) {
             return false;
         }
+    }
+
+    private List<String> indexedColumnsOf(String table) throws SQLException {
+        return ResultSetUtil.list(
+                connection.getMetaData().getIndexInfo(connection.getCatalog(), null, table, false, true),
+                r -> r.getString("COLUMN_NAME"));
     }
 
     private static boolean hasPassword(String row) {

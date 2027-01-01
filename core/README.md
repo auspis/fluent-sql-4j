@@ -91,6 +91,7 @@ The base DSL provides:
 - **MERGE Statements**: Upsert operations (SQL:2008)
 - **TRUNCATE Statements**: Full-table data removal
 - **CREATE TABLE**: Table definitions with constraints
+- **CREATE INDEX**: Indexes on tables that exist
 - **Window Functions**: ROW_NUMBER, RANK, DENSE_RANK, NTILE, LAG, LEAD
 - **JSON Functions**: JSON_EXISTS, JSON_VALUE, JSON_QUERY (SQL:2016)
 - **Aggregate Functions**: COUNT, SUM, AVG, MIN, MAX
