@@ -585,6 +585,11 @@ PreparedStatement ps = dsl.insertInto("users")
     .set("birthdate", LocalDate.of(1999, 5, 15))
     .set("createdAt", LocalDateTime.of(2023, 10, 10, 12, 0, 0))
     .build(connection);
+
+// INSERT of a row with the default values of the table
+PreparedStatement ps = dsl.insertInto("orders")
+    .defaultValues()
+    .build(connection);
 ```
 
 ### Retrieving Auto-Generated Keys

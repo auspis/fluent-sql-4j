@@ -26,6 +26,7 @@ import ch.lazymaple.f4j.sql.Result;
 import ch.lazymaple.f4j.sql.ast.ddl.DataType;
 import ch.lazymaple.f4j.sql.ast.ddl.StandardDataType;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
+import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.dsl.DSL;
 import ch.lazymaple.f4j.sql.dsl.DSLRegistry;
 import ch.lazymaple.f4j.sql.dsl.OrderByBuilder;
@@ -150,6 +151,24 @@ class MysqlDSLE2E {
                 List.of(List.of("Alice", "39.99"), List.of("Charlie", "49.99"), List.of("John Doe", "40.98"));
 
         assertThat(results).containsExactlyElementsOf(expected);
+    }
+
+    @Test
+    void insertOfDefaultValues() throws SQLException {
+        try (PreparedStatement ps = dsl.createTable("audits")
+                .column("status")
+                .varchar(20)
+                .defaultValue(Literal.of("new"))
+                .build(connection)) {
+            ps.execute();
+        }
+
+        try (PreparedStatement ps = dsl.insertInto("audits").defaultValues().build(connection)) {
+            ps.executeUpdate();
+        }
+
+        final PreparedStatement audits = dsl.select("status").from("audits").build(connection);
+        assertThat(ResultSetUtil.list(audits, r -> r.getString("status"))).containsExactly("new");
     }
 
     @Test
