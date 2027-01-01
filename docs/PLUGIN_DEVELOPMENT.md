@@ -123,6 +123,7 @@ Create the provider that ServiceLoader will discover:
 ```java
 package ch.lazymaple.f4j.sql.postgresql;
 
+import ch.lazymaple.f4j.sql.hook.BuildHookFactory;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
 import ch.lazymaple.f4j.sql.render.IdentifierQuoting;
@@ -142,18 +143,18 @@ public final class PostgreSqlDialectPluginProvider implements SqlDialectPluginPr
         return new SqlDialectPlugin(
             "postgresql",
             "^15.0.0",
-            () -> new PostgreSqlDSL(createPreparedStatementSpecFactory())
+            hookFactory -> new PostgreSqlDSL(createPreparedStatementSpecFactory(hookFactory))
         );
     }
 
-    private PreparedStatementSpecFactory createPreparedStatementSpecFactory() {
+    private PreparedStatementSpecFactory createPreparedStatementSpecFactory(BuildHookFactory hookFactory) {
         AstToPreparedStatementSpecVisitor astToPreparedStatementSpecVisitor = AstToPreparedStatementSpecVisitor.builder()
             .identifierQuoting(IdentifierQuoting.standard())
             .stringQuoting(StringQuoting.ESCAPE_STRING)
             // ... dialect PS strategies
             .build();
 
-        return new PreparedStatementSpecFactory(astToPreparedStatementSpecVisitor);
+        return new PreparedStatementSpecFactory(astToPreparedStatementSpecVisitor, hookFactory);
     }
 }
 ```
@@ -450,7 +451,8 @@ class PostgreSqlE2E {
                         .build()
                 ).as("employees")
                 .from("employees")
-                .groupBy("department")
+                .groupBy()
+                    .column("department")
                 .build(conn);
             
             ResultSet rs = ps.executeQuery();
@@ -523,8 +525,8 @@ Result<PreparedStatementSpecFactory> result =
         .resolve("unknown", "1.0")
         .map(DSL::getSpecFactory);
 if (result instanceof Result.Failure<PreparedStatementSpecFactory> failure) {
-    System.err.println("Error: " + failure.error());
-    System.err.println("Supported dialects: " + registry.supportedDialects());
+    System.err.println("Error: " + failure.message());
+    System.err.println("Supported dialects: " + registry.getSupportedDialects());
 }
 
 // ❌ BAD: Throwing generic exceptions
@@ -560,7 +562,7 @@ try {
 **Problem**: Race conditions when multiple threads reuse a mutable PreparedStatement strategy.
 
 ```java
-❌ BAD: Mutable state
+// ❌ BAD: Mutable state
 public class MyStrategy implements CustomFunctionCallPsStrategy {
     private PreparedStatementSpec.Builder spec; // Shared state!
 
@@ -571,7 +573,7 @@ public class MyStrategy implements CustomFunctionCallPsStrategy {
     }
 }
 
-✅ GOOD: Method-local state
+// ✅ GOOD: Method-local state
 public class MyStrategy implements CustomFunctionCallPsStrategy {
     @Override
     public PreparedStatementSpec handle(CustomFunctionCall call, AstToPreparedStatementSpecVisitor visitor, AstContext ctx) {
@@ -581,20 +583,20 @@ public class MyStrategy implements CustomFunctionCallPsStrategy {
 }
 ```
 
-### 3. Invalid Versioning Regex
+### 3. Wrong Version Range
 
-**Problem**: Version matching fails or matches too broadly.
+**Problem**: The plugin is never found, or is used for versions that it does not support.
+
+The version of a plugin is a [range of semantic versions](https://github.com/npm/node-semver#ranges), not a regular
+expression:
 
 ```java
-❌ BAD: Too broad
-.dialectVersion("8")  // Matches 8, 80, 81, 82...
+// ❌ BAD: A regular expression, which matches no version
+private static final String DIALECT_VERSION = "^8\\.0\\.0";
 
-❌ BAD: Invalid regex
-.dialectVersion("8.0")  // Literal "8.0", not regex
-
-✅ GOOD: Semantic versioning regex
-.dialectVersion("^8\\.0\\.0")  // Matches 8.0.x only
-.dialectVersion("^8\\.0\\.[0-9]+")  // More explicit
+// ✅ GOOD: A range
+private static final String DIALECT_VERSION = "^8.0.0"; // every 8.x version
+private static final String DIALECT_VERSION = "~8.0.0"; // the 8.0.x versions only
 ```
 
 ### 4. Missing Provider Implementation
@@ -650,14 +652,13 @@ class PostgreSqlDialectPluginIntegrationTest {
             "sa",
             ""
         );
+        conn.createStatement().execute("CREATE TABLE \"users\" (\"name\" VARCHAR(50))");
 
         DSLRegistry registry = DSLRegistry.createWithServiceLoader();
         DSL dsl = registry.dslFor("postgresql", "15.0.0").orElseThrow();
 
-        String sql = dsl.select("name").from("users").build();
-        
-        // Verify SQL is valid by preparing statement
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+        // The database refuses a SQL that is not valid
+        try (PreparedStatement ps = dsl.select("name").from("users").build(conn)) {
             assertThat(ps).isNotNull();
         }
     }
@@ -703,7 +704,8 @@ class PostgreSqlE2E {
             .expression(dsl.stringAgg("name").separator(", ").build())
                 .as("names")
             .from("employees")
-            .groupBy("dept")
+            .groupBy()
+                .column("dept")
             .build(getConnection());
 
         try (ResultSet rs = ps.executeQuery()) {
@@ -807,11 +809,11 @@ AST nodes are immutable, allowing safe sharing between threads:
 
 ```java
 // Can be safely shared
-ColumnReference col = ColumnReference.of("users", "name");
+ColumnReference name = ColumnReference.of("users", "name");
 
 // Used by multiple threads
-String sql1 = builder1.column(col).build();
-String sql2 = builder2.column(col).build(); // Same instance, thread-safe
+Comparison isAnn = Comparison.eq(name, Literal.of("Ann"));
+Comparison isBob = Comparison.eq(name, Literal.of("Bob")); // Same instance, thread-safe
 ```
 
 ### Avoid Reflection
@@ -820,11 +822,11 @@ Use direct method calls instead of reflection:
 
 ```java
 // ❌ BAD: Reflection overhead
-Method method = strategy.getClass().getMethod("render", ...);
-String result = (String) method.invoke(strategy, ...);
+Method method = strategy.getClass().getMethod("handle", ...);
+PreparedStatementSpec spec = (PreparedStatementSpec) method.invoke(strategy, ...);
 
 // ✅ GOOD: Direct call
-String result = strategy.render(call, renderer, ctx);
+PreparedStatementSpec spec = strategy.handle(call, visitor, ctx);
 ```
 
 ## Complete Example: PostgreSQL Plugin
@@ -834,7 +836,7 @@ See the MySQL plugin implementation as a reference:
 - [`mysql/`](../plugins/mysql/) - Complete working example
 - Provider: `MysqlDialectPluginProvider`
 - DSL extension: `MysqlDSL` with `GROUP_CONCAT` support
-- Custom rendering: `MysqlCustomFunctionCallRenderStrategy`
+- Custom rendering: `MysqlCustomFunctionCallPsStrategy`
 - Tests: Unit, integration, and E2E tests
 
 ## See Also

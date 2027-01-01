@@ -261,8 +261,9 @@ PreparedStatement ps = dsl.selectAll()
     .on("users", "dept_id", "departments", "id")
     .build(connection);
 
-// FULL JOIN
-PreparedStatement ps = dsl.selectAll()
+// FULL JOIN, which MySQL does not have
+DSL postgresql = registry.dslFor("postgresql", "15.0.0").orElseThrow();
+PreparedStatement ps = postgresql.selectAll()
     .from("users")
     .fullJoin("roles")
     .on("users", "role_id", "roles", "id")
@@ -340,13 +341,14 @@ PreparedStatement ps = dsl.select()
 // GROUP BY with aggregate functions and HAVING clause
 PreparedStatement ps = dsl.select()
     .column("country")
-    .count().as("total")
+    .countStar().as("total")
     .from("customers")
     .groupBy()
         .column("country")
     .having()
         .column("country").ne("USA")
-    .orderBy("country")
+    .orderBy()
+        .asc("country")
     .build(connection);
 ```
 
@@ -360,7 +362,8 @@ DSL dsl = registry.dslFor("mysql", "8.0.35").orElseThrow();
 // HAVING with single condition
 PreparedStatement ps = dsl.select("customer_id")
     .from("orders")
-    .groupBy("customer_id")
+    .groupBy()
+        .column("customer_id")
     .having()
     .column("customer_id").gt(100)
     .build(connection);
@@ -368,7 +371,8 @@ PreparedStatement ps = dsl.select("customer_id")
 // HAVING with AND condition
 PreparedStatement ps = dsl.select("region")
     .from("sales")
-    .groupBy("region")
+    .groupBy()
+        .column("region")
     .having()
     .column("region").ne("South")
     .andHaving()
@@ -378,7 +382,8 @@ PreparedStatement ps = dsl.select("region")
 // HAVING with OR condition
 PreparedStatement ps = dsl.select("category")
     .from("inventory")
-    .groupBy("category")
+    .groupBy()
+        .column("category")
     .having()
     .column("category").eq("Electronics")
     .orHaving()
@@ -390,21 +395,27 @@ PreparedStatement ps = dsl.select("user_id")
     .from("transactions")
     .where()
     .column("status").eq("completed")
-    .groupBy("user_id")
+    .groupBy()
+        .column("user_id")
     .having()
     .column("user_id").gt(0)
-    .orderBy("user_id")
+    .orderBy()
+        .asc("user_id")
     .build(connection);
 
 // HAVING with cross-table references (multiple JOINs)
-PreparedStatement ps = dsl.selectAll()
+PreparedStatement ps = dsl.select()
+    .column("o", "customer_id")
+    .column("c", "country")
     .from("orders").as("o")
     .innerJoin("customers").as("c")
-    .on("o.customer_id", "c.id")
-    .groupBy("customer_id")
+    .on("o", "customer_id", "c", "id")
+    .groupBy()
+        .column("o", "customer_id")
+        .column("c", "country")
     .having()
-    .column("o", "total").gt(1000)       // Condition on orders table
-    .and()
+    .column("o", "customer_id").gt(100)  // Condition on orders table
+    .andHaving()
     .column("c", "country").eq("IT")     // Condition on customers table
     .build(connection);
 ```
@@ -456,13 +467,15 @@ DSL dsl = registry.dslFor("mysql", "8.0.35").orElseThrow();
 // ORDER BY ascending
 PreparedStatement ps = dsl.select("name", "age")
     .from("users")
-    .orderBy("age")
+    .orderBy()
+        .asc("age")
     .build(connection);
 
 // ORDER BY descending
 PreparedStatement ps = dsl.select("name", "age")
     .from("users")
-    .orderByDesc("age")
+    .orderBy()
+        .desc("age")
     .build(connection);
 
 // FETCH (LIMIT)
@@ -483,7 +496,8 @@ PreparedStatement ps = dsl.select("name", "email", "age")
     .from("users")
     .where().column("age").gte(18)
     .and().column("active").eq(true)
-    .orderByDesc("age")
+    .orderBy()
+        .desc("age")
     .fetch(2)
     .offset(0)
     .build(connection);
@@ -506,21 +520,21 @@ PreparedStatement ps = dsl.select().countStar().from("users").build(connection);
 PreparedStatement ps = dsl.select()
     .sum("amount").as("total")
     .from("orders")
-    .groupBy("customer_id")
+    .groupBy()
+        .column("customer_id")
     .build(connection);
-// → SELECT SUM("orders"."amount") AS total FROM "orders" GROUP BY "orders"."customer_id"
+// → SELECT SUM("amount") AS "total" FROM "orders" GROUP BY "customer_id"
 
 // AVG with HAVING clause
 PreparedStatement ps = dsl.select()
     .avg("salary")
     .from("employees")
-    .groupBy("department")
+    .groupBy()
+        .column("department")
     .having()
     .column("department").ne("HR")
     .build(connection);
-// → SELECT AVG("employees"."salary") FROM "employees" 
-//   GROUP BY "employees"."department" 
-//   HAVING "employees"."department" != 'HR'
+// → SELECT AVG("salary") FROM "employees" GROUP BY "department" HAVING "department" <> ?
 
 // COUNT DISTINCT with WHERE
 PreparedStatement ps = dsl.select()
@@ -528,8 +542,7 @@ PreparedStatement ps = dsl.select()
     .from("users")
     .where().column("active").eq(true)
     .build(connection);
-// → SELECT COUNT(DISTINCT "users"."email") AS unique_emails 
-//   FROM "users" WHERE "users"."active" = true
+// → SELECT COUNT(DISTINCT "email") AS "unique_emails" FROM "users" WHERE "active" = ?
 
 // Multiple aggregates
 PreparedStatement ps = dsl.select()
@@ -537,15 +550,15 @@ PreparedStatement ps = dsl.select()
     .max("createdAt").as("latest")
     .from("users")
     .build(connection);
-// → SELECT SUM("users"."score") AS total_score, MAX("users"."createdAt") AS latest FROM "users"
+// → SELECT SUM("score") AS "total_score", MAX("createdAt") AS "latest" FROM "users"
 
 // Table-qualified columns
 PreparedStatement ps = dsl.select()
-    .sum("orders", "amount").as("total_amount")
+    .sum("o", "amount").as("total_amount")
     .from("users").as("u")
     .innerJoin("orders").as("o").on("u", "id", "o", "user_id")
     .build(connection);
-// → SELECT SUM("orders"."amount") AS total_amount FROM "users" AS "u" 
+// → SELECT SUM("o"."amount") AS "total_amount" FROM "users" AS "u"
 //   INNER JOIN "orders" AS "o" ON "u"."id" = "o"."user_id"
 ```
 

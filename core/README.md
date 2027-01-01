@@ -170,12 +170,12 @@ The MERGE statement (also known as UPSERT) combines INSERT and UPDATE operations
 #### Basic MERGE: Update Existing, Insert New
 
 ```java
-DSL dsl = TestDialectRendererFactory.dslStandardSql2008();
+DSL dsl = registry.dslFor("standardsql", "2008").orElseThrow();
 
 PreparedStatement ps = dsl.mergeInto("products")
     .as("p")
     .using("new_products", "np")
-    .on("p.product_id", "np.product_id")
+    .on("p", "product_id", "np", "product_id")
     .whenMatched()
         .set("name", ColumnReference.of("np", "name"))
         .set("price", ColumnReference.of("np", "price"))
@@ -209,7 +209,7 @@ SelectStatement subquery = dsl.select("id", "name", "status")
 
 PreparedStatement ps = dsl.mergeInto("products")
     .using(subquery, "src")
-    .on("products.id", "src.id")
+    .on("products", "id", "src", "id")
     .whenMatched()
         .set("name", ColumnReference.of("src", "name"))
         .set("status", ColumnReference.of("src", "status"))
@@ -221,7 +221,7 @@ PreparedStatement ps = dsl.mergeInto("products")
 ```java
 PreparedStatement ps = dsl.mergeInto("inventory")
     .using("stock_updates", "su")
-    .on("inventory.product_id", "su.product_id")
+    .on("inventory", "product_id", "su", "product_id")
     .whenMatched(Comparison.gt(ColumnReference.of("su", "quantity"), Literal.of(0)))
         .set("quantity", ColumnReference.of("su", "quantity"))
         .set("last_updated", LocalDateTime.now())
@@ -236,8 +236,8 @@ PreparedStatement ps = dsl.mergeInto("inventory")
 MERGE INTO "inventory"
 USING "stock_updates" AS "su"
 ON "inventory"."product_id" = "su"."product_id"
-WHEN MATCHED AND "su"."quantity" > 0 THEN UPDATE SET "quantity" = "su"."quantity", ...
-WHEN MATCHED AND "su"."quantity" = 0 THEN DELETE
+WHEN MATCHED AND "su"."quantity" > ? THEN UPDATE SET "quantity" = "su"."quantity", ...
+WHEN MATCHED AND "su"."quantity" = ? THEN DELETE
 ```
 
 #### Simple MERGE: Insert Only
@@ -245,7 +245,7 @@ WHEN MATCHED AND "su"."quantity" = 0 THEN DELETE
 ```java
 PreparedStatement ps = dsl.mergeInto("users")
     .using("new_signups", "ns")
-    .on("users.email", "ns.email")
+    .on("users", "email", "ns", "email")
     .whenNotMatched()
         .set("email", ColumnReference.of("ns", "email"))
         .set("name", ColumnReference.of("ns", "name"))
@@ -258,7 +258,7 @@ PreparedStatement ps = dsl.mergeInto("users")
 ```java
 PreparedStatement ps = dsl.mergeInto("products")
     .using("updates", "u")
-    .on("products.id", "u.id")
+    .on("products", "id", "u", "id")
     .whenMatched()
         .set("name", "Updated Product")           // String literal
         .set("price", 29.99)                       // Number literal
