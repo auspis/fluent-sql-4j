@@ -9,7 +9,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import ch.lazymaple.f4j.sql.ast.ddl.DataType;
-import ch.lazymaple.f4j.sql.ast.function.BehaviorKind;
 import ch.lazymaple.f4j.sql.plugin.StandardSqlUtil;
 import ch.lazymaple.f4j.sql.testsupport.SqlCaptureHelper;
 
@@ -22,6 +21,47 @@ class WhereJsonFunctionBuilderTest {
     void setUp() throws SQLException {
         sqlCaptureHelper = new SqlCaptureHelper();
         dsl = StandardSqlUtil.dsl();
+    }
+
+    @Test
+    void nullOnError() throws SQLException {
+        dsl.select("id")
+                .from("products")
+                .where()
+                .jsonValue("data", "$.price")
+                .nullOnError()
+                .eq(10)
+                .build(sqlCaptureHelper.getConnection());
+
+        assertThatSql(sqlCaptureHelper).isEqualTo("SELECT \"id\" FROM \"products\" WHERE JSON_VALUE(\"data\", ?) = ?");
+    }
+
+    @Test
+    void failOnError() throws SQLException {
+        dsl.select("id")
+                .from("products")
+                .where()
+                .jsonValue("data", "$.price")
+                .failOnError()
+                .eq(10)
+                .build(sqlCaptureHelper.getConnection());
+
+        assertThatSql(sqlCaptureHelper)
+                .isEqualTo("SELECT \"id\" FROM \"products\" WHERE JSON_VALUE(\"data\", ? ERROR ON ERROR) = ?");
+    }
+
+    @Test
+    void failOnError_ofJsonQuery() throws SQLException {
+        dsl.select("id")
+                .from("products")
+                .where()
+                .jsonQuery("data", "$.tags")
+                .failOnError()
+                .isNotNull()
+                .build(sqlCaptureHelper.getConnection());
+
+        assertThatSql(sqlCaptureHelper)
+                .isEqualTo("SELECT \"id\" FROM \"products\" WHERE JSON_QUERY(\"data\", ? ERROR ON ERROR) IS NOT NULL");
     }
 
     @Test
@@ -157,51 +197,6 @@ class WhereJsonFunctionBuilderTest {
     }
 
     @Test
-    void jsonExistsWithExists() throws SQLException {
-        dsl.select("id")
-                .from("documents")
-                .where()
-                .jsonExists("metadata", "$.tags[0]")
-                .exists()
-                .build(sqlCaptureHelper.getConnection());
-
-        assertThatSql(sqlCaptureHelper).contains("JSON_EXISTS");
-        assertThatSql(sqlCaptureHelper).contains("= ?");
-        verify(sqlCaptureHelper.getPreparedStatement()).setObject(1, "$.tags[0]");
-        verify(sqlCaptureHelper.getPreparedStatement()).setObject(2, true);
-    }
-
-    @Test
-    void jsonExistsWithNotExists() throws SQLException {
-        dsl.select("id")
-                .from("profiles")
-                .where()
-                .jsonExists("settings", "$.advanced")
-                .notExists()
-                .build(sqlCaptureHelper.getConnection());
-
-        assertThatSql(sqlCaptureHelper).contains("JSON_EXISTS");
-        assertThatSql(sqlCaptureHelper).contains("= ?");
-        verify(sqlCaptureHelper.getPreparedStatement()).setObject(1, "$.advanced");
-        verify(sqlCaptureHelper.getPreparedStatement()).setObject(2, false);
-    }
-
-    @Test
-    void jsonExistsWithOnErrorBehavior() throws SQLException {
-        dsl.select("id")
-                .from("data")
-                .where()
-                .jsonExists("json_col", "$.path")
-                .onError(BehaviorKind.NONE)
-                .exists()
-                .build(sqlCaptureHelper.getConnection());
-
-        assertThatSql(sqlCaptureHelper).contains("JSON_EXISTS");
-        verify(sqlCaptureHelper.getPreparedStatement()).setObject(1, "$.path");
-        verify(sqlCaptureHelper.getPreparedStatement()).setObject(2, true);
-    }
-
-    @Test
     void jsonQueryStringComparison() throws SQLException {
         dsl.select("id")
                 .from("records")
@@ -275,24 +270,5 @@ class WhereJsonFunctionBuilderTest {
         verify(sqlCaptureHelper.getPreparedStatement()).setObject(2, 18);
         verify(sqlCaptureHelper.getPreparedStatement()).setObject(3, "$.verified");
         verify(sqlCaptureHelper.getPreparedStatement()).setObject(4, "true");
-    }
-
-    @Test
-    void jsonExistsCombinedWithOrLogicalOperator() throws SQLException {
-        dsl.select("id")
-                .from("documents")
-                .where()
-                .jsonExists("metadata", "$.author")
-                .exists()
-                .or()
-                .jsonExists("metadata", "$.editor")
-                .exists()
-                .build(sqlCaptureHelper.getConnection());
-
-        assertThatSql(sqlCaptureHelper).containsInOrder("JSON_EXISTS", "= ?", "OR", "JSON_EXISTS", "= ?");
-        verify(sqlCaptureHelper.getPreparedStatement()).setObject(1, "$.author");
-        verify(sqlCaptureHelper.getPreparedStatement()).setObject(2, true);
-        verify(sqlCaptureHelper.getPreparedStatement()).setObject(3, "$.editor");
-        verify(sqlCaptureHelper.getPreparedStatement()).setObject(4, true);
     }
 }

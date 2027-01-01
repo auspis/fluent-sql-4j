@@ -151,9 +151,9 @@ public class SelectProjectionBuilder<SELF extends SelectProjectionBuilder<SELF>>
      *
      * @param column the column containing the JSON document
      * @param path the JSON path to check
-     * @return a JsonFunctionBuilder for further configuration
+     * @return a JsonExistsBuilder for further configuration
      */
-    public JsonFunctionBuilder<SELF> jsonExists(String column, String path) {
+    public JsonExistsBuilder<SELF> jsonExists(String column, String path) {
         return jsonExists("", column, path);
     }
 
@@ -163,11 +163,11 @@ public class SelectProjectionBuilder<SELF extends SelectProjectionBuilder<SELF>>
      * @param table the table name
      * @param column the column containing the JSON document
      * @param path the JSON path to check
-     * @return a JsonFunctionBuilder for further configuration
+     * @return a JsonExistsBuilder for further configuration
      */
-    public JsonFunctionBuilder<SELF> jsonExists(String table, String column, String path) {
+    public JsonExistsBuilder<SELF> jsonExists(String table, String column, String path) {
         finalizePendingProjection();
-        return new JsonFunctionBuilder<>(self(), table, column, path, JsonFunctionBuilder.JsonFunctionType.EXISTS);
+        return new JsonExistsBuilder<>(self(), ColumnReferenceUtil.createWithTableReference(table, column), path);
     }
 
     /**
@@ -179,16 +179,16 @@ public class SelectProjectionBuilder<SELF extends SelectProjectionBuilder<SELF>>
      * <pre>{@code
      * dsl.select()
      *     .jsonValue("data", "$.price")
-     *         .returning("DECIMAL(10,2)")
+     *         .returning(DataType.decimal(10, 2))
      *         .as("price")
      *     .from("products")
      * }</pre>
      *
      * @param column the column containing the JSON document
      * @param path the JSON path to extract
-     * @return a JsonFunctionBuilder for further configuration
+     * @return a JsonValueBuilder for further configuration
      */
-    public JsonFunctionBuilder<SELF> jsonValue(String column, String path) {
+    public JsonValueBuilder<SELF> jsonValue(String column, String path) {
         return jsonValue("", column, path);
     }
 
@@ -198,11 +198,11 @@ public class SelectProjectionBuilder<SELF extends SelectProjectionBuilder<SELF>>
      * @param table the table name
      * @param column the column containing the JSON document
      * @param path the JSON path to extract
-     * @return a JsonFunctionBuilder for further configuration
+     * @return a JsonValueBuilder for further configuration
      */
-    public JsonFunctionBuilder<SELF> jsonValue(String table, String column, String path) {
+    public JsonValueBuilder<SELF> jsonValue(String table, String column, String path) {
         finalizePendingProjection();
-        return new JsonFunctionBuilder<>(self(), table, column, path, JsonFunctionBuilder.JsonFunctionType.VALUE);
+        return new JsonValueBuilder<>(self(), ColumnReferenceUtil.createWithTableReference(table, column), path);
     }
 
     /**
@@ -221,9 +221,9 @@ public class SelectProjectionBuilder<SELF extends SelectProjectionBuilder<SELF>>
      *
      * @param column the column containing the JSON document
      * @param path the JSON path to extract
-     * @return a JsonFunctionBuilder for further configuration
+     * @return a JsonQueryBuilder for further configuration
      */
-    public JsonFunctionBuilder<SELF> jsonQuery(String column, String path) {
+    public JsonQueryBuilder<SELF> jsonQuery(String column, String path) {
         return jsonQuery("", column, path);
     }
 
@@ -233,11 +233,11 @@ public class SelectProjectionBuilder<SELF extends SelectProjectionBuilder<SELF>>
      * @param table the table name
      * @param column the column containing the JSON document
      * @param path the JSON path to extract
-     * @return a JsonFunctionBuilder for further configuration
+     * @return a JsonQueryBuilder for further configuration
      */
-    public JsonFunctionBuilder<SELF> jsonQuery(String table, String column, String path) {
+    public JsonQueryBuilder<SELF> jsonQuery(String table, String column, String path) {
         finalizePendingProjection();
-        return new JsonFunctionBuilder<>(self(), table, column, path, JsonFunctionBuilder.JsonFunctionType.QUERY);
+        return new JsonQueryBuilder<>(self(), ColumnReferenceUtil.createWithTableReference(table, column), path);
     }
 
     /**

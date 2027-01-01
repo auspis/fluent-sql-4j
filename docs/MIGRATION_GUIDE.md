@@ -1,7 +1,7 @@
 # Migrating from 1.4.4 to 2.0.0
 
 2.0.0 is a new start: coordinates, packages and configuration names change, and the old names are not kept as
-aliases. The way you write queries changes only where a string could become SQL (section 7).
+aliases. The way you write queries changes only in the cases of sections 7 to 14.
 
 ## 1. Dependencies
 
@@ -302,8 +302,8 @@ SQL, each as the dialect reads it.
 - `defaultValue(...)` writes the default in its column, where it used to produce an invalid statement. It returns the
   `ColumnBuilder`, so what describes the column can follow it: `.integer().defaultValue(Literal.of(0)).notNull()`.
   `CreateTableBuilder.defaultConstraint(...)`, which had no column to write it in, is gone.
-- On MySQL `jsonValue(...)` no longer ignores `returning(...)`, `defaultOnEmpty(...)`, `errorOnEmpty()` and
-  `errorOnError()`. With one of them it writes `JSON_VALUE`, which needs MySQL 8.0.21 and takes the types of MySQL:
+- On MySQL `jsonValue(...)` no longer ignores `returning(...)`, `defaultOnEmpty(...)`, `failOnEmpty()` and
+  `failOnError()`. With one of them it writes `JSON_VALUE`, which needs MySQL 8.0.21 and takes the types of MySQL:
   `DataType.of(MysqlDataType.SIGNED)`, not `DataType.integer()`.
 - On MySQL `jsonQuery(...)` no longer ignores the same options, and writes `JSON_VALUE` too. `withWrapper()` and
   `withConditionalWrapper()`, which it also used to ignore, are refused with an `IllegalArgumentException`.
@@ -362,3 +362,29 @@ DSL dsl = registry.dslFor("postgresql", version).orElseThrow();
 - **MySQL**: the plugin supports 8.0 and later, where it used to refuse 9.0 and later.
 
 The README of each plugin lists the versions on which it is tested.
+
+## 14. Options of the JSON functions
+
+`jsonExists`, `jsonValue` and `jsonQuery` now offer only their own options. They used to share them all, and the ones that
+a function does not have were ignored.
+
+```java
+// 1.4.4
+.jsonValue("data", "$.price").errorOnEmpty().errorOnError().as("price")
+.where().jsonValue("data", "$.price").returning("DECIMAL(10,2)").onError(BehaviorKind.ERROR).gt(10)
+// 2.0.0
+.jsonValue("data", "$.price").failOnEmpty().failOnError().as("price")
+.where().jsonValue("data", "$.price").returning(DataType.decimal(10, 2)).failOnError().gt(10)
+```
+
+- `errorOnEmpty()` and `errorOnError()` are now `failOnEmpty()` and `failOnError()`. The SQL is the same: `ERROR ON EMPTY`
+  and `ERROR ON ERROR`.
+- `jsonExists(...)` has only `failOnError()`. Remove any other option: it had no effect. This includes `nullOnError()`,
+  since neither MySQL nor PostgreSQL gives `NULL` there. On MySQL `failOnError()` adds nothing to the SQL: a text that is
+  not valid JSON always makes the query fail.
+- Only `jsonQuery(...)` has `withWrapper()`, `withConditionalWrapper()` and `withoutWrapper()`.
+- In a `where()`, `onError(...)` is now `nullOnError()` or `failOnError()`, and `jsonExists(...)` is followed only by
+  `exists()` or `notExists()`, no longer by a comparison such as `eq(...)`.
+- `JsonFunctionBuilder` is now `JsonExistsBuilder`, `JsonValueBuilder` or `JsonQueryBuilder`. In a `where()`,
+  `jsonExists(...)` returns a `WhereJsonExistsBuilder`.
+

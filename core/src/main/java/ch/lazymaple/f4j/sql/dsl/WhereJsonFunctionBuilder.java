@@ -2,11 +2,9 @@ package ch.lazymaple.f4j.sql.dsl;
 
 import ch.lazymaple.f4j.sql.ast.ddl.DataType;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
-import ch.lazymaple.f4j.sql.ast.expression.ColumnReferenceUtil;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
 import ch.lazymaple.f4j.sql.ast.function.BehaviorKind;
-import ch.lazymaple.f4j.sql.ast.function.JsonExists;
 import ch.lazymaple.f4j.sql.ast.function.JsonQuery;
 import ch.lazymaple.f4j.sql.ast.function.JsonValue;
 import ch.lazymaple.f4j.sql.ast.function.OnEmptyBehavior;
@@ -15,10 +13,7 @@ import ch.lazymaple.f4j.sql.ast.predicate.IsNotNull;
 import ch.lazymaple.f4j.sql.ast.predicate.IsNull;
 
 /**
- * Fluent builder for JSON functions in WHERE conditions.
- * <p>
- * This builder provides a fluent API for constructing JSON function calls
- * (JSON_EXISTS, JSON_VALUE, JSON_QUERY) that can be used in WHERE predicates.
+ * Fluent builder for the JSON functions that read a part of a document (JSON_VALUE, JSON_QUERY) in WHERE conditions.
  * <p>
  * Example usage:
  * <pre>{@code
@@ -27,7 +22,7 @@ import ch.lazymaple.f4j.sql.ast.predicate.IsNull;
  *     .where()
  *     .jsonValue("info", "$.city").eq("Rome")
  *     .and()
- *     .jsonExists("info", "$.email")
+ *     .jsonQuery("info", "$.tags").isNotNull()
  *     .build();
  * }</pre>
  */
@@ -45,22 +40,18 @@ public class WhereJsonFunctionBuilder<T extends SupportsWhere<T>> {
     private BehaviorKind onErrorBehavior;
 
     enum JsonFunctionType {
-        EXISTS,
         VALUE,
         QUERY
     }
 
     WhereJsonFunctionBuilder(
             T parent,
-            String table,
-            String column,
+            ColumnReference jsonDocument,
             String path,
             JsonFunctionType functionType,
             LogicalCombinator combinator) {
         this.parent = parent;
-        // Use parent's table reference if table is null or empty
-        String tableRef = (table == null || table.isEmpty()) ? parent.getTableReference() : table;
-        this.jsonDocument = ColumnReferenceUtil.createWithTableReference(tableRef, column);
+        this.jsonDocument = jsonDocument;
         this.path = path;
         this.functionType = functionType;
         this.combinator = combinator;
@@ -89,44 +80,22 @@ public class WhereJsonFunctionBuilder<T extends SupportsWhere<T>> {
     }
 
     /**
-     * Specifies behavior when an error occurs during JSON processing.
-     *
-     * @param behavior the error behavior
-     * @return this builder for method chaining
+     * Gives {@code NULL} for a value that does not fit the type, such as {@code "free"} as a decimal. It is what the
+     * function does without this option.
      */
-    public WhereJsonFunctionBuilder<T> onError(BehaviorKind behavior) {
-        this.onErrorBehavior = behavior;
+    public WhereJsonFunctionBuilder<T> nullOnError() {
+        this.onErrorBehavior = BehaviorKind.NONE;
         return this;
     }
 
     /**
-     * For JSON_EXISTS: Checks if the JSON path exists (implicitly true).
-     * Useful for predicates like: WHERE JSON_EXISTS(col, path)
-     *
-     * @return the parent builder
+     * Makes the query fail for a value that does not fit the type, such as {@code "free"} as a decimal, with
+     * {@code ERROR ON ERROR}.
      */
-    public T exists() {
-        if (functionType != JsonFunctionType.EXISTS) {
-            throw new IllegalStateException("exists() can only be called on JSON_EXISTS functions");
-        }
-        ScalarExpression jsonExistsExpr = buildJsonExists();
-        return parent.addWhereCondition(Comparison.eq(jsonExistsExpr, Literal.of(true)), combinator);
+    public WhereJsonFunctionBuilder<T> failOnError() {
+        this.onErrorBehavior = BehaviorKind.ERROR;
+        return this;
     }
-
-    /**
-     * For JSON_EXISTS: Checks if the JSON path does not exist.
-     *
-     * @return the parent builder
-     */
-    public T notExists() {
-        if (functionType != JsonFunctionType.EXISTS) {
-            throw new IllegalStateException("notExists() can only be called on JSON_EXISTS functions");
-        }
-        ScalarExpression jsonExistsExpr = buildJsonExists();
-        return parent.addWhereCondition(Comparison.eq(jsonExistsExpr, Literal.of(false)), combinator);
-    }
-
-    // Comparison methods for JSON_VALUE and JSON_QUERY
 
     public T eq(String value) {
         return addCondition(Comparison.eq(buildJsonFunction(), Literal.of(value)));
@@ -186,14 +155,9 @@ public class WhereJsonFunctionBuilder<T extends SupportsWhere<T>> {
 
     private ScalarExpression buildJsonFunction() {
         return switch (functionType) {
-            case EXISTS -> buildJsonExists();
             case VALUE -> buildJsonValue();
             case QUERY -> buildJsonQuery();
         };
-    }
-
-    private JsonExists buildJsonExists() {
-        return new JsonExists(jsonDocument, Literal.of(path), onErrorBehavior);
     }
 
     private JsonValue buildJsonValue() {

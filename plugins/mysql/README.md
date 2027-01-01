@@ -88,7 +88,7 @@ FROM `products`
 
 - The default has to be valid JSON, unless `returning(...)` asks for another type.
 - A path that finds more than one value, such as `$.tags[*]`, gives an array. With a type or a default it gives `NULL`,
-  and with `errorOnError()` an error.
+  and with `failOnError()` an error.
 - `withWrapper()` and `withConditionalWrapper()` are refused with an `IllegalArgumentException`: MySQL has no equivalent.
 
 ### MERGE

@@ -1,6 +1,7 @@
 package e2e;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.math.BigDecimal;
 import java.sql.Connection;
@@ -431,6 +432,23 @@ class PostgreSqlDSLE2E {
     }
 
     @Test
+    void jsonExists_failOnError() throws SQLException {
+        final PreparedStatement ps = dsl.select()
+                .jsonExists("address", "strict $.missing")
+                .failOnError()
+                .as("has_missing")
+                .from("users")
+                .where()
+                .column("name")
+                .eq("Frank")
+                .build(connection);
+
+        assertThatThrownBy(ps::executeQuery)
+                .isInstanceOf(SQLException.class)
+                .hasMessageContaining("does not contain key");
+    }
+
+    @Test
     void jsonValue_defaultOnEmpty() throws SQLException {
         final PreparedStatement ps = dsl.select()
                 .jsonValue("address", "$.missing")
@@ -463,6 +481,24 @@ class PostgreSqlDSLE2E {
         final List<BigDecimal> values = ResultSetUtil.list(ps, r -> r.getBigDecimal("missing"));
 
         assertThat(values).containsExactly(new BigDecimal("0.00"));
+    }
+
+    @Test
+    void jsonValue_failOnError() throws SQLException {
+        final PreparedStatement ps = dsl.select()
+                .jsonValue("address", "$.city")
+                .returning(DataType.integer())
+                .failOnError()
+                .as("city")
+                .from("users")
+                .where()
+                .column("name")
+                .eq("Frank")
+                .build(connection);
+
+        assertThatThrownBy(ps::executeQuery)
+                .isInstanceOf(SQLException.class)
+                .hasMessageContaining("invalid input syntax");
     }
 
     @Test

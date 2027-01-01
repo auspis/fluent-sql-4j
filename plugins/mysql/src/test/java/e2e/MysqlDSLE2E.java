@@ -424,6 +424,21 @@ class MysqlDSLE2E {
     }
 
     @Test
+    void jsonExistsFailsOnError() throws SQLException {
+        final PreparedStatement ps = dsl.select()
+                .jsonExists("name", "$.city")
+                .failOnError()
+                .as("has_city")
+                .from("users")
+                .where()
+                .column("id")
+                .eq(8)
+                .build(connection);
+
+        assertThatThrownBy(ps::executeQuery).isInstanceOf(SQLException.class).hasMessageContaining("Invalid JSON text");
+    }
+
+    @Test
     void jsonValueExtractsCityFromAddress() throws SQLException {
         // Extract city for user 8 (Frank - Milan)
         List<String> cities = ResultSetUtil.list(
@@ -474,7 +489,7 @@ class MysqlDSLE2E {
     void jsonValueFailsOnEmpty() throws SQLException {
         final PreparedStatement ps = dsl.select()
                 .jsonValue("address", "$.floor")
-                .errorOnEmpty()
+                .failOnEmpty()
                 .as("floor")
                 .from("users")
                 .where()
@@ -485,6 +500,22 @@ class MysqlDSLE2E {
         assertThatThrownBy(ps::executeQuery)
                 .isInstanceOf(SQLException.class)
                 .hasMessageContaining("No value was found");
+    }
+
+    @Test
+    void jsonValueFailsOnError() throws SQLException {
+        final PreparedStatement ps = dsl.select()
+                .jsonValue("address", "$.city")
+                .returning(DataType.of(MysqlDataType.UNSIGNED))
+                .failOnError()
+                .as("city")
+                .from("users")
+                .where()
+                .column("id")
+                .eq(8)
+                .build(connection);
+
+        assertThatThrownBy(ps::executeQuery).isInstanceOf(SQLException.class).hasMessageContaining("out of range");
     }
 
     /** Without a type, the JSON_VALUE of MySQL gives NULL for a text of more than 512 characters. */
@@ -597,7 +628,7 @@ class MysqlDSLE2E {
     void jsonQueryFailsOnEmpty() throws SQLException {
         final PreparedStatement ps = dsl.select()
                 .jsonQuery("address", "$.phones")
-                .errorOnEmpty()
+                .failOnEmpty()
                 .as("addr")
                 .from("users")
                 .where()

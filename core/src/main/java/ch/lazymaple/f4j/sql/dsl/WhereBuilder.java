@@ -9,7 +9,7 @@ import ch.lazymaple.f4j.sql.ast.expression.ColumnReferenceUtil;
  * This builder provides a fluent API for constructing WHERE predicates, including:
  * <ul>
  *   <li>Regular column comparisons via {@link WhereConditionBuilder}</li>
- *   <li>JSON function predicates via {@link WhereJsonFunctionBuilder}</li>
+ *   <li>JSON function predicates via {@link WhereJsonExistsBuilder} and {@link WhereJsonFunctionBuilder}</li>
  * </ul>
  * <p>
  * Example usage:
@@ -85,7 +85,7 @@ public class WhereBuilder<T extends SupportsWhere<T>> {
      * @param path the JSON path expression
      * @return a JSON function builder
      */
-    public WhereJsonFunctionBuilder<T> jsonExists(String column, String path) {
+    public WhereJsonExistsBuilder<T> jsonExists(String column, String path) {
         return jsonExists("", column, path);
     }
 
@@ -97,9 +97,8 @@ public class WhereBuilder<T extends SupportsWhere<T>> {
      * @param path the JSON path expression
      * @return a JSON function builder
      */
-    public WhereJsonFunctionBuilder<T> jsonExists(String table, String column, String path) {
-        return new WhereJsonFunctionBuilder<>(
-                parent, table, column, path, WhereJsonFunctionBuilder.JsonFunctionType.EXISTS, combinator);
+    public WhereJsonExistsBuilder<T> jsonExists(String table, String column, String path) {
+        return new WhereJsonExistsBuilder<>(parent, jsonDocument(table, column), path, combinator);
     }
 
     /**
@@ -129,7 +128,7 @@ public class WhereBuilder<T extends SupportsWhere<T>> {
      */
     public WhereJsonFunctionBuilder<T> jsonValue(String table, String column, String path) {
         return new WhereJsonFunctionBuilder<>(
-                parent, table, column, path, WhereJsonFunctionBuilder.JsonFunctionType.VALUE, combinator);
+                parent, jsonDocument(table, column), path, WhereJsonFunctionBuilder.JsonFunctionType.VALUE, combinator);
     }
 
     /**
@@ -159,6 +158,11 @@ public class WhereBuilder<T extends SupportsWhere<T>> {
      */
     public WhereJsonFunctionBuilder<T> jsonQuery(String table, String column, String path) {
         return new WhereJsonFunctionBuilder<>(
-                parent, table, column, path, WhereJsonFunctionBuilder.JsonFunctionType.QUERY, combinator);
+                parent, jsonDocument(table, column), path, WhereJsonFunctionBuilder.JsonFunctionType.QUERY, combinator);
+    }
+
+    private ColumnReference jsonDocument(String table, String column) {
+        String tableReference = (table == null || table.isEmpty()) ? parent.getTableReference() : table;
+        return ColumnReferenceUtil.createWithTableReference(tableReference, column);
     }
 }

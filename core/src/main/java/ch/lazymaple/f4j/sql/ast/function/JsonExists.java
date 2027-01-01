@@ -31,7 +31,7 @@ public record JsonExists(ScalarExpression jsonDocument, ScalarExpression path, B
 
     /**
      * Compact constructor that sets default values for null parameters.
-     * The default error behavior returns NULL.
+     * By default, the database decides what an error gives.
      */
     public JsonExists {
         if (onErrorBehavior == null) {
@@ -40,7 +40,7 @@ public record JsonExists(ScalarExpression jsonDocument, ScalarExpression path, B
     }
 
     /**
-     * Creates a JsonExists with default behavior (NULL on error).
+     * Creates a JsonExists that leaves to the database what an error gives.
      *
      * @param jsonDocument the JSON document expression
      * @param path the JSON path expression

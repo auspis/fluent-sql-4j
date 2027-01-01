@@ -56,38 +56,6 @@ class WhereJsonFunctionBuilderSelectTest {
     }
 
     @Test
-    void jsonExistsCondition() throws SQLException {
-        new DSL(specFactory)
-                .selectAll()
-                .from("users")
-                .where()
-                .jsonExists("info", "$.email")
-                .exists()
-                .build(sqlCaptureHelper.getConnection());
-
-        assertThatSql(sqlCaptureHelper).isEqualTo("""
-                SELECT * FROM "users" WHERE JSON_EXISTS("info", ?) = ?""");
-        verify(sqlCaptureHelper.getPreparedStatement()).setObject(1, "$.email");
-        verify(sqlCaptureHelper.getPreparedStatement()).setObject(2, true);
-    }
-
-    @Test
-    void jsonNotExistsCondition() throws SQLException {
-        new DSL(specFactory)
-                .selectAll()
-                .from("users")
-                .where()
-                .jsonExists("info", "$.phone")
-                .notExists()
-                .build(sqlCaptureHelper.getConnection());
-
-        assertThatSql(sqlCaptureHelper).isEqualTo("""
-                SELECT * FROM "users" WHERE JSON_EXISTS("info", ?) = ?""");
-        verify(sqlCaptureHelper.getPreparedStatement()).setObject(1, "$.phone");
-        verify(sqlCaptureHelper.getPreparedStatement()).setObject(2, false);
-    }
-
-    @Test
     void jsonQueryIsNotNull() throws SQLException {
         new DSL(specFactory)
                 .selectAll()

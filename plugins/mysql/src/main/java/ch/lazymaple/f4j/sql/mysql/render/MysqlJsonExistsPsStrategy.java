@@ -31,7 +31,8 @@ import ch.lazymaple.f4j.sql.render.strategy.JsonExistsPsStrategy;
  * <p>
  * <b>Limitations:</b>
  * <ul>
- *   <li>MySQL does not support ON ERROR behavior - this is ignored</li>
+ *   <li>MySQL has no ON ERROR clause: a text that is not valid JSON always makes the query fail, which is what
+ *   ERROR ON ERROR asks for</li>
  *   <li>JSON_CONTAINS_PATH returns 1/0 instead of TRUE/FALSE</li>
  * </ul>
  *

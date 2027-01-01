@@ -45,8 +45,7 @@ class MysqlJsonExistsPsStrategyTest {
     }
 
     @Test
-    void withOnErrorBehaviorIsIgnored() {
-        // MySQL does not support ON ERROR - it should be ignored
+    void handle_errorOnErrorShouldNotChangeTheSql() {
         AstToPreparedStatementSpecVisitor specFactory = AstToPreparedStatementSpecVisitor.builder()
                 .identifierQuoting(new IdentifierQuoting('`', '`'))
                 .build();
@@ -56,7 +55,6 @@ class MysqlJsonExistsPsStrategyTest {
 
         PreparedStatementSpec result = strategy.handle(jsonExists, specFactory, new AstContext());
 
-        // ON ERROR behavior should be ignored - only JSON_CONTAINS_PATH syntax
         assertThat(result.sql()).isEqualTo("JSON_CONTAINS_PATH(`data`, 'one', ?)");
         assertThat(result.parameters()).containsExactly("$.price");
     }
