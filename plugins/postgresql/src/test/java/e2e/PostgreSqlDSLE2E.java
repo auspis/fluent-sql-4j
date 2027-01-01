@@ -7,6 +7,8 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -66,6 +68,8 @@ class PostgreSqlDSLE2E {
         TestDatabaseUtil.PostgreSQL.createUsersTable(connection);
         TestDatabaseUtil.PostgreSQL.dropOrdersTable(connection);
         TestDatabaseUtil.PostgreSQL.createOrdersTable(connection);
+        TestDatabaseUtil.PostgreSQL.createUsersUpdatesTable(connection);
+        TestDatabaseUtil.PostgreSQL.insertSampleUsersUpdates(connection);
 
         nameMapper = r -> r.getString("name");
     }
@@ -220,6 +224,43 @@ class PostgreSqlDSLE2E {
 
         assertThat(ResultSetUtil.list(ps, mapper))
                 .containsExactly(List.of("Alice", "39.99"), List.of("Charlie", "49.99"), List.of("John Doe", "40.98"));
+    }
+
+    @Test
+    void mergeStoresDates() throws SQLException {
+        final LocalDate birthdate = LocalDate.of(1999, 1, 23);
+        final LocalDateTime updatedAt = LocalDateTime.of(2027, 1, 1, 9, 30, 15);
+        final LocalDateTime createdAt = LocalDateTime.of(2027, 1, 2, 18, 45, 30);
+
+        try (PreparedStatement ps = dsl.mergeInto("users")
+                .as("tgt")
+                .using("users_updates", "src")
+                .on("tgt", "id", "src", "id")
+                .whenMatched()
+                .set("birthdate", birthdate)
+                .set("createdAt", updatedAt)
+                .whenNotMatched()
+                .set("id", ColumnReference.of("src", "id"))
+                .set("birthdate", birthdate)
+                .set("createdAt", createdAt)
+                .build(connection)) {
+            ps.executeUpdate();
+        }
+
+        final PreparedStatement users = dsl.select("birthdate", "createdAt")
+                .from("users")
+                .where()
+                .column("id")
+                .in(1, 11)
+                .orderBy()
+                .asc("id")
+                .build(connection);
+        assertThat(ResultSetUtil.list(
+                        users,
+                        r -> List.of(
+                                r.getObject("birthdate", LocalDate.class),
+                                r.getObject("createdAt", LocalDateTime.class))))
+                .containsExactly(List.of(birthdate, updatedAt), List.of(birthdate, createdAt));
     }
 
     @Test

@@ -3,6 +3,8 @@ package ch.lazymaple.f4j.sql.dsl;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -42,6 +44,10 @@ public class MergeBuilder implements StatementBuilder {
         }
         this.specFactory = specFactory;
         targetTable = new TableIdentifier(targetTableName);
+    }
+
+    private static Expression literalOf(Object value) {
+        return value == null ? Literal.ofNull() : LiteralUtil.createLiteral(value);
     }
 
     public MergeBuilder as(String alias) {
@@ -236,31 +242,27 @@ public class MergeBuilder implements StatementBuilder {
         }
 
         public WhenMatchedUpdateBuilder set(String column, String value) {
-            ColumnReference colRef = ColumnReferenceUtil.createValidated(column);
-            ScalarExpression expr = value == null ? Literal.ofNull() : Literal.of(value);
-            updateItems.add(new UpdateItem(colRef, expr));
-            return this;
+            return set(column, literalOf(value));
         }
 
         public WhenMatchedUpdateBuilder set(String column, Number value) {
-            ColumnReference colRef = ColumnReferenceUtil.createValidated(column);
-            ScalarExpression expr = value == null ? Literal.ofNull() : Literal.of(value);
-            updateItems.add(new UpdateItem(colRef, expr));
-            return this;
+            return set(column, literalOf(value));
         }
 
         public WhenMatchedUpdateBuilder set(String column, Boolean value) {
-            ColumnReference colRef = ColumnReferenceUtil.createValidated(column);
-            ScalarExpression expr = value == null ? Literal.ofNull() : Literal.of(value);
-            updateItems.add(new UpdateItem(colRef, expr));
-            return this;
+            return set(column, literalOf(value));
+        }
+
+        public WhenMatchedUpdateBuilder set(String column, LocalDate value) {
+            return set(column, literalOf(value));
+        }
+
+        public WhenMatchedUpdateBuilder set(String column, LocalDateTime value) {
+            return set(column, literalOf(value));
         }
 
         public WhenMatchedUpdateBuilder set(String column, ColumnReference value) {
-            ColumnReference colRef = ColumnReferenceUtil.createValidated(column);
-            ScalarExpression expr = value == null ? Literal.ofNull() : value;
-            updateItems.add(new UpdateItem(colRef, expr));
-            return this;
+            return set(column, (Expression) value);
         }
 
         public WhenMatchedUpdateBuilder set(String column, Expression value) {
@@ -355,35 +357,27 @@ public class MergeBuilder implements StatementBuilder {
         }
 
         public WhenNotMatchedInsertBuilder set(String column, String value) {
-            ColumnReference colRef = ColumnReferenceUtil.createValidated(column);
-            Expression expr = value == null ? Literal.ofNull() : Literal.of(value);
-            columns.add(colRef);
-            values.add(expr);
-            return this;
+            return set(column, literalOf(value));
         }
 
         public WhenNotMatchedInsertBuilder set(String column, Number value) {
-            ColumnReference colRef = ColumnReferenceUtil.createValidated(column);
-            Expression expr = value == null ? Literal.ofNull() : Literal.of(value);
-            columns.add(colRef);
-            values.add(expr);
-            return this;
+            return set(column, literalOf(value));
         }
 
         public WhenNotMatchedInsertBuilder set(String column, Boolean value) {
-            ColumnReference colRef = ColumnReferenceUtil.createValidated(column);
-            Expression expr = value == null ? Literal.ofNull() : Literal.of(value);
-            columns.add(colRef);
-            values.add(expr);
-            return this;
+            return set(column, literalOf(value));
+        }
+
+        public WhenNotMatchedInsertBuilder set(String column, LocalDate value) {
+            return set(column, literalOf(value));
+        }
+
+        public WhenNotMatchedInsertBuilder set(String column, LocalDateTime value) {
+            return set(column, literalOf(value));
         }
 
         public WhenNotMatchedInsertBuilder set(String column, ColumnReference value) {
-            ColumnReference colRef = ColumnReferenceUtil.createValidated(column);
-            Expression expr = value == null ? Literal.ofNull() : value;
-            columns.add(colRef);
-            values.add(expr);
-            return this;
+            return set(column, (Expression) value);
         }
 
         public WhenNotMatchedInsertBuilder set(String column, Expression value) {

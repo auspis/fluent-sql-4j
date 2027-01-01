@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.verify;
 
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -233,6 +235,86 @@ class MergeBuilderTest {
         verify(sqlCaptureHelper.getPreparedStatement()).setObject(2, 30);
         verify(sqlCaptureHelper.getPreparedStatement()).setObject(3, true);
         verify(sqlCaptureHelper.getPreparedStatement()).setObject(4, 50000.50);
+    }
+
+    @Test
+    void whenMatched_setLocalDate() throws SQLException {
+        final LocalDate birthdate = LocalDate.of(1999, 1, 23);
+
+        new MergeBuilder(specFactory, "target")
+                .using("source", "src")
+                .on("target", "id", "src", "id")
+                .whenMatched()
+                .set("birthdate", birthdate)
+                .build(sqlCaptureHelper.getConnection());
+
+        assertThatSql(sqlCaptureHelper).isEqualTo("""
+                        MERGE INTO "target" \
+                        USING "source" AS "src" \
+                        ON "target"."id" = "src"."id" \
+                        WHEN MATCHED THEN UPDATE SET "birthdate" = ?\
+                        """);
+        verify(sqlCaptureHelper.getPreparedStatement()).setObject(1, birthdate);
+    }
+
+    @Test
+    void whenMatched_setLocalDateTime() throws SQLException {
+        final LocalDateTime updatedAt = LocalDateTime.of(2027, 1, 1, 9, 30);
+
+        new MergeBuilder(specFactory, "target")
+                .using("source", "src")
+                .on("target", "id", "src", "id")
+                .whenMatched()
+                .set("updated_at", updatedAt)
+                .build(sqlCaptureHelper.getConnection());
+
+        assertThatSql(sqlCaptureHelper).isEqualTo("""
+                        MERGE INTO "target" \
+                        USING "source" AS "src" \
+                        ON "target"."id" = "src"."id" \
+                        WHEN MATCHED THEN UPDATE SET "updated_at" = ?\
+                        """);
+        verify(sqlCaptureHelper.getPreparedStatement()).setObject(1, updatedAt);
+    }
+
+    @Test
+    void whenNotMatched_setLocalDate() throws SQLException {
+        final LocalDate birthdate = LocalDate.of(1999, 1, 23);
+
+        new MergeBuilder(specFactory, "target")
+                .using("source", "src")
+                .on("target", "id", "src", "id")
+                .whenNotMatched()
+                .set("birthdate", birthdate)
+                .build(sqlCaptureHelper.getConnection());
+
+        assertThatSql(sqlCaptureHelper).isEqualTo("""
+                        MERGE INTO "target" \
+                        USING "source" AS "src" \
+                        ON "target"."id" = "src"."id" \
+                        WHEN NOT MATCHED THEN INSERT ("birthdate") VALUES (?)\
+                        """);
+        verify(sqlCaptureHelper.getPreparedStatement()).setObject(1, birthdate);
+    }
+
+    @Test
+    void whenNotMatched_setLocalDateTime() throws SQLException {
+        final LocalDateTime createdAt = LocalDateTime.of(2027, 1, 1, 9, 30);
+
+        new MergeBuilder(specFactory, "target")
+                .using("source", "src")
+                .on("target", "id", "src", "id")
+                .whenNotMatched()
+                .set("created_at", createdAt)
+                .build(sqlCaptureHelper.getConnection());
+
+        assertThatSql(sqlCaptureHelper).isEqualTo("""
+                        MERGE INTO "target" \
+                        USING "source" AS "src" \
+                        ON "target"."id" = "src"."id" \
+                        WHEN NOT MATCHED THEN INSERT ("created_at") VALUES (?)\
+                        """);
+        verify(sqlCaptureHelper.getPreparedStatement()).setObject(1, createdAt);
     }
 
     @Test
