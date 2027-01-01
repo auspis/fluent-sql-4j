@@ -48,7 +48,7 @@ class StandardSqlTrimPsStrategyTest {
 
         PreparedStatementSpec result = strategy.handle(trimCall, specFactory, ctx);
 
-        assertThat(result.sql()).isEqualTo("TRIM(BOTH ?)");
+        assertThat(result.sql()).isEqualTo("TRIM(BOTH FROM ?)");
         assertThat(result.parameters()).containsExactly("  test  ");
     }
 
@@ -58,7 +58,7 @@ class StandardSqlTrimPsStrategyTest {
 
         PreparedStatementSpec result = strategy.handle(trimCall, specFactory, ctx);
 
-        assertThat(result.sql()).isEqualTo("TRIM(LEADING \"description\")");
+        assertThat(result.sql()).isEqualTo("TRIM(LEADING FROM \"description\")");
         assertThat(result.parameters()).isEmpty();
     }
 
@@ -68,7 +68,7 @@ class StandardSqlTrimPsStrategyTest {
 
         PreparedStatementSpec result = strategy.handle(trimCall, specFactory, ctx);
 
-        assertThat(result.sql()).isEqualTo("TRIM(TRAILING ?)");
+        assertThat(result.sql()).isEqualTo("TRIM(TRAILING FROM ?)");
         assertThat(result.parameters()).containsExactly("  data  ");
     }
 

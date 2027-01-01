@@ -34,6 +34,7 @@ import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.ast.function.DateArithmetic;
 import ch.lazymaple.f4j.sql.ast.function.Interval;
 import ch.lazymaple.f4j.sql.ast.function.Interval.IntervalUnit;
+import ch.lazymaple.f4j.sql.ast.function.Trim;
 import ch.lazymaple.f4j.sql.dsl.DSL;
 import ch.lazymaple.f4j.sql.dsl.DSLRegistry;
 import ch.lazymaple.f4j.sql.dsl.OrderByBuilder;
@@ -837,6 +838,26 @@ class MysqlDSLE2E {
 
         assertThat(ResultSetUtil.list(ps, r -> r.getObject("result", LocalDateTime.class)))
                 .containsExactly(LocalDateTime.of(2022, 12, 1, 0, 0));
+    }
+
+    @Test
+    void trimmedText() throws SQLException {
+        final Literal<String> text = Literal.of("  Ann  ");
+
+        final PreparedStatement ps = dsl.select()
+                .expression(Trim.trimBoth(text))
+                .as("both")
+                .expression(Trim.trimLeading(text))
+                .as("leading")
+                .expression(Trim.trimTrailing(text))
+                .as("trailing")
+                .from("users")
+                .fetch(1)
+                .build(connection);
+
+        assertThat(ResultSetUtil.list(
+                        ps, r -> List.of(r.getString("both"), r.getString("leading"), r.getString("trailing"))))
+                .containsExactly(List.of("Ann", "Ann  ", "  Ann"));
     }
 
     @Test

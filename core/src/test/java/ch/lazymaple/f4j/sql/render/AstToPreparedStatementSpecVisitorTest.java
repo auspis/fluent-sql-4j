@@ -2007,7 +2007,7 @@ class AstToPreparedStatementSpecVisitorTest {
         AstToPreparedStatementSpecVisitor specFactory = new AstToPreparedStatementSpecVisitor();
         PreparedStatementSpec result = specFactory.visit(selectStmt, new AstContext());
 
-        assertThat(result.sql()).isEqualTo("SELECT \"id\" FROM \"products\" WHERE TRIM(BOTH \"code\") = ?");
+        assertThat(result.sql()).isEqualTo("SELECT \"id\" FROM \"products\" WHERE TRIM(BOTH FROM \"code\") = ?");
         assertThat(result.parameters()).containsExactly("ABC123");
     }
 
