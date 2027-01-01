@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.dsl.DSL;
+import ch.lazymaple.f4j.sql.dsl.SelectBuilder;
 import ch.lazymaple.f4j.sql.plugin.StandardSqlUtil;
 import ch.lazymaple.f4j.sql.testsupport.ResultSetUtil;
 import ch.lazymaple.f4j.sql.testsupport.TestDatabaseUtil;
@@ -91,5 +92,28 @@ class MergeBuilderIntegrationTest {
                                 r.getObject("birthdate", LocalDate.class),
                                 r.getObject("createdAt", LocalDateTime.class))))
                 .containsExactly(List.of(birthdate, updatedAt), List.of(birthdate, createdAt));
+    }
+
+    @Test
+    void using_queryWithAJoin() throws SQLException {
+        final SelectBuilder updatesOfTheUsers = dsl.select()
+                .column("users_updates", "id")
+                .column("users_updates", "email")
+                .from("users_updates")
+                .innerJoin("users")
+                .on("users_updates", "id", "users", "id");
+
+        try (PreparedStatement ps = dsl.mergeInto("users")
+                .using(updatesOfTheUsers.getCurrentStatement(), "src")
+                .on("users", "id", "src", "id")
+                .whenMatched()
+                .set("email", ColumnReference.of("src", "email"))
+                .build(connection)) {
+            ps.executeUpdate();
+        }
+
+        final PreparedStatement user =
+                dsl.select("email").from("users").where().column("id").eq(1).build(connection);
+        assertThat(ResultSetUtil.list(user, r -> r.getString("email"))).containsExactly("john.newemail@example.com");
     }
 }

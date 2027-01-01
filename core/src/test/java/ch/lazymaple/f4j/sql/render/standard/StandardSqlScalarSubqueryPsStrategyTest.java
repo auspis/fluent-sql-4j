@@ -81,4 +81,19 @@ class StandardSqlScalarSubqueryPsStrategyTest {
         assertThat(result.sql()).endsWith(")");
         assertThat(result.parameters()).containsExactly(42);
     }
+
+    @Test
+    void handle_columnsShouldNameTheirTable() {
+        final ScalarSubquery subquery = new ScalarSubquery(SelectStatement.builder()
+                .select(Select.of(new ScalarExpressionProjection(ColumnReference.of("orders", "total"))))
+                .from(From.of(new TableIdentifier("orders")))
+                .where(Where.of(Comparison.eq(ColumnReference.of("orders", "id"), ColumnReference.of("users", "id"))))
+                .build());
+
+        final PreparedStatementSpec result = strategy.handle(subquery, specFactory, ctx);
+
+        assertThat(result.sql()).isEqualTo("""
+                (SELECT "orders"."total" FROM "orders" WHERE "orders"."id" = "users"."id")\
+                """);
+    }
 }

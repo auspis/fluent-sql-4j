@@ -13,8 +13,11 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import ch.lazymaple.f4j.sql.ast.expression.ScalarSubquery;
 import ch.lazymaple.f4j.sql.dsl.DSL;
+import ch.lazymaple.f4j.sql.dsl.SelectBuilder;
 import ch.lazymaple.f4j.sql.plugin.StandardSqlUtil;
+import ch.lazymaple.f4j.sql.testsupport.ResultSetUtil;
 import ch.lazymaple.f4j.sql.testsupport.TestDatabaseUtil;
 import ch.lazymaple.f4j.sql.testsupport.annotation.IntegrationTest;
 
@@ -322,5 +325,34 @@ class UpdateBuilderIntegrationTest {
                     """);
             assertThat(rs.next()).isFalse();
         }
+    }
+
+    @Test
+    void set_subqueryShouldReadTheUpdatedRow() throws SQLException {
+        TestDatabaseUtil.H2.createOrdersTable(connection);
+        TestDatabaseUtil.H2.insertSampleOrders(connection);
+        final SelectBuilder ordersOfTheUser = dsl.select()
+                .countStar()
+                .from("orders")
+                .where()
+                .column("orders", "userId")
+                .eq()
+                .column("users", "id");
+
+        try (PreparedStatement ps = dsl.update("users")
+                .set("age", new ScalarSubquery(ordersOfTheUser.getCurrentStatement()))
+                .build(connection)) {
+            ps.executeUpdate();
+        }
+
+        final PreparedStatement users = dsl.select("age")
+                .from("users")
+                .where()
+                .column("id")
+                .in(1, 2, 4)
+                .orderBy()
+                .asc("id")
+                .build(connection);
+        assertThat(ResultSetUtil.list(users, r -> r.getInt("age"))).containsExactly(2, 0, 1);
     }
 }

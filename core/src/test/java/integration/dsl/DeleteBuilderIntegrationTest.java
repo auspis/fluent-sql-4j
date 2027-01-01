@@ -13,7 +13,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import ch.lazymaple.f4j.sql.dsl.DSL;
+import ch.lazymaple.f4j.sql.dsl.SelectBuilder;
 import ch.lazymaple.f4j.sql.plugin.StandardSqlUtil;
+import ch.lazymaple.f4j.sql.testsupport.ResultSetUtil;
 import ch.lazymaple.f4j.sql.testsupport.TestDatabaseUtil;
 import ch.lazymaple.f4j.sql.testsupport.annotation.IntegrationTest;
 
@@ -164,5 +166,27 @@ class DeleteBuilderIntegrationTest {
             assertThat(rs.next()).isTrue();
             assertThat(rs.getInt(1)).isZero();
         }
+    }
+
+    @Test
+    void where_subqueryShouldReadTheDeletedRow() throws SQLException {
+        TestDatabaseUtil.H2.createOrdersTable(connection);
+        TestDatabaseUtil.H2.insertSampleOrders(connection);
+        final SelectBuilder userOfTheOrders = dsl.select()
+                .max("userId")
+                .from("orders")
+                .where()
+                .column("orders", "userId")
+                .eq()
+                .column("users", "id");
+
+        try (PreparedStatement ps =
+                dsl.deleteFrom("users").where().column("id").eq(userOfTheOrders).build(connection)) {
+            ps.executeUpdate();
+        }
+
+        final PreparedStatement users =
+                dsl.select("id").from("users").orderBy().asc("id").build(connection);
+        assertThat(ResultSetUtil.list(users, r -> r.getInt("id"))).containsExactly(2, 3, 6, 7, 8, 9, 10);
     }
 }

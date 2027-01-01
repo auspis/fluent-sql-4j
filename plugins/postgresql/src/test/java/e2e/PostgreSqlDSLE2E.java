@@ -29,12 +29,14 @@ import ch.lazymaple.f4j.sql.Result;
 import ch.lazymaple.f4j.sql.ast.ddl.DataType;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
+import ch.lazymaple.f4j.sql.ast.expression.ScalarSubquery;
 import ch.lazymaple.f4j.sql.ast.function.DateArithmetic;
 import ch.lazymaple.f4j.sql.ast.function.Interval;
 import ch.lazymaple.f4j.sql.ast.function.Interval.IntervalUnit;
 import ch.lazymaple.f4j.sql.ast.function.Trim;
 import ch.lazymaple.f4j.sql.dsl.DSL;
 import ch.lazymaple.f4j.sql.dsl.DSLRegistry;
+import ch.lazymaple.f4j.sql.dsl.SelectBuilder;
 import ch.lazymaple.f4j.sql.postgresql.PostgreSqlDSL;
 import ch.lazymaple.f4j.sql.postgresql.PostgreSqlDialectPlugin;
 import ch.lazymaple.f4j.sql.testsupport.ResultSetUtil;
@@ -251,6 +253,33 @@ class PostgreSqlDSLE2E {
         final ResultSet indexes = connection.getMetaData().getIndexInfo(null, null, "users", false, true);
         assertThat(ResultSetUtil.list(indexes, r -> r.getString("INDEX_NAME") + " " + r.getString("COLUMN_NAME")))
                 .containsSubsequence("idx_contact name", "idx_contact email");
+    }
+
+    @Test
+    void update_subqueryShouldReadTheUpdatedRow() throws SQLException {
+        final SelectBuilder ordersOfTheUser = dsl.select()
+                .countStar()
+                .from("orders")
+                .where()
+                .column("orders", "userId")
+                .eq()
+                .column("users", "id");
+
+        try (PreparedStatement ps = dsl.update("users")
+                .set("age", new ScalarSubquery(ordersOfTheUser.getCurrentStatement()))
+                .build(connection)) {
+            ps.executeUpdate();
+        }
+
+        final PreparedStatement users = dsl.select("age")
+                .from("users")
+                .where()
+                .column("id")
+                .in(1, 2, 4)
+                .orderBy()
+                .asc("id")
+                .build(connection);
+        assertThat(ResultSetUtil.list(users, r -> r.getInt("age"))).containsExactly(2, 0, 1);
     }
 
     @Test

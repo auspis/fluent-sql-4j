@@ -10,6 +10,6 @@ public class StandardSqlMergeUsingPsStrategy implements MergeUsingPsStrategy {
 
     @Override
     public PreparedStatementSpec handle(MergeUsing item, AstToPreparedStatementSpecVisitor visitor, AstContext ctx) {
-        return item.source().accept(visitor, ctx);
+        return item.source().accept(visitor, ctx.withFeatures(AstContext.Feature.SUBQUERY));
     }
 }

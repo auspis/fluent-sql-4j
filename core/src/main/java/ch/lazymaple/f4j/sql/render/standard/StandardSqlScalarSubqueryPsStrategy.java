@@ -17,7 +17,8 @@ public class StandardSqlScalarSubqueryPsStrategy implements ScalarSubqueryPsStra
         return astToPsSpecVisitor
                 .spec()
                 .syntax(OPEN)
-                .append(subquery.tableExpression().accept(astToPsSpecVisitor, ctx))
+                .append(subquery.tableExpression()
+                        .accept(astToPsSpecVisitor, ctx.withFeatures(AstContext.Feature.SUBQUERY)))
                 .syntax(CLOSE)
                 .build();
     }

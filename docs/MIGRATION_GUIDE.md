@@ -121,6 +121,10 @@ replace the first.
 The columns selected from a subquery are now qualified with its alias, as those selected from a table already were:
 `dsl.select("id").from(subquery, "u")` renders `SELECT "u"."id"` where it used to render `SELECT "id"`.
 
+The columns inside a subquery of an `UPDATE`, a `DELETE` or a `MERGE` are now qualified with their table, as in a `SELECT`.
+A subquery that compared a column with one of the updated row, such as `"orders"."userId" = "users"."id"`, used to render
+`"userId" = "id"`, where both columns are read from `orders`: check the rows that it wrote.
+
 A query built up in steps is declared as a `SelectBuilder`, not with `var`: `from(table)` returns a
 `TableSelectBuilder`, which the later steps cannot be assigned to. For the same reason, a subclass of
 `SelectProjectionBuilder` that overrides `from(String)` returns `TableSelectBuilder`.
