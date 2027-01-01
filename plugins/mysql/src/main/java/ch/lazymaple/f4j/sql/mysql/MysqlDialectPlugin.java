@@ -9,6 +9,7 @@ import ch.lazymaple.f4j.sql.mysql.render.MysqlCurrentDateTimePsStrategy;
 import ch.lazymaple.f4j.sql.mysql.render.MysqlCustomFunctionCallPsStrategy;
 import ch.lazymaple.f4j.sql.mysql.render.MysqlDateArithmeticRenderStrategy;
 import ch.lazymaple.f4j.sql.mysql.render.MysqlDefaultValuesPsStrategy;
+import ch.lazymaple.f4j.sql.mysql.render.MysqlIntervalPsStrategy;
 import ch.lazymaple.f4j.sql.mysql.render.MysqlJsonExistsPsStrategy;
 import ch.lazymaple.f4j.sql.mysql.render.MysqlJsonQueryPsStrategy;
 import ch.lazymaple.f4j.sql.mysql.render.MysqlJsonValuePsStrategy;
@@ -149,6 +150,7 @@ public final class MysqlDialectPlugin {
                 .stringQuoting(StringQuoting.BACKSLASH_ESCAPE)
                 .currentDateStrategy(new MysqlCurrentDatePsStrategy())
                 .currentDateTimeStrategy(new MysqlCurrentDateTimePsStrategy())
+                .intervalStrategy(new MysqlIntervalPsStrategy())
                 .dateArithmeticStrategy(new MysqlDateArithmeticRenderStrategy())
                 .customFunctionCallStrategy(new MysqlCustomFunctionCallPsStrategy())
                 .paginationStrategy(new MySqlFetchPsStrategy())

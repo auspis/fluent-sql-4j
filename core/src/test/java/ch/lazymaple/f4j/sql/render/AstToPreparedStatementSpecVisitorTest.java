@@ -1378,7 +1378,8 @@ class AstToPreparedStatementSpecVisitorTest {
                 .build();
         AstToPreparedStatementSpecVisitor specFactory = new AstToPreparedStatementSpecVisitor();
         PreparedStatementSpec result = specFactory.visit(selectStmt, new AstContext());
-        assertThat(result.sql()).isEqualTo("SELECT DATEADD(INTERVAL ? DAY, \"created_date\") FROM \"orders\"");
+        assertThat(result.sql())
+                .isEqualTo("SELECT (\"created_date\" + CAST(? AS INTEGER) * INTERVAL '1' DAY) FROM \"orders\"");
         assertThat(result.parameters()).containsExactly(30);
     }
 
@@ -1392,7 +1393,8 @@ class AstToPreparedStatementSpecVisitorTest {
                 .build();
         AstToPreparedStatementSpecVisitor specFactory = new AstToPreparedStatementSpecVisitor();
         PreparedStatementSpec result = specFactory.visit(selectStmt, new AstContext());
-        assertThat(result.sql()).isEqualTo("SELECT DATESUB(INTERVAL ? DAY, \"event_date\") FROM \"events\"");
+        assertThat(result.sql())
+                .isEqualTo("SELECT (\"event_date\" - CAST(? AS INTEGER) * INTERVAL '1' DAY) FROM \"events\"");
         assertThat(result.parameters()).containsExactly(7);
     }
 
@@ -1406,7 +1408,8 @@ class AstToPreparedStatementSpecVisitorTest {
                 .build();
         AstToPreparedStatementSpecVisitor specFactory = new AstToPreparedStatementSpecVisitor();
         PreparedStatementSpec result = specFactory.visit(selectStmt, new AstContext());
-        assertThat(result.sql()).isEqualTo("SELECT DATEADD(INTERVAL ? MONTH, \"start_date\") FROM \"subscriptions\"");
+        assertThat(result.sql())
+                .isEqualTo("SELECT (\"start_date\" + CAST(? AS INTEGER) * INTERVAL '1' MONTH) FROM \"subscriptions\"");
         assertThat(result.parameters()).containsExactly(1);
     }
 

@@ -165,6 +165,29 @@ CREATE TABLE `users` (`id` INTEGER NOT NULL, `email` VARCHAR(100), PRIMARY KEY (
 
 Other databases do not have it: `createIndex`, which works on all of them, creates an index on a table that exists.
 
+### Intervals
+
+`MysqlIntervalUnit` has the units that only MySQL has, such as `WEEK`, `QUARTER` and `DAY_HOUR`:
+
+```java
+PreparedStatement ps = mysql.select()
+    .expression(DateArithmetic.addition(
+        ColumnReference.of("users", "createdAt"),
+        new Interval(Literal.of(2), MysqlIntervalUnit.WEEK)))
+    .as("trial_end")
+    .from("users")
+    .build(connection);
+```
+
+**Generated SQL:**
+
+```sql
+SELECT DATE_ADD(`createdAt`, INTERVAL ? WEEK) AS `trial_end`
+FROM `users`
+```
+
+A unit made of two takes a text: `new Interval(Literal.of("1 2"), MysqlIntervalUnit.DAY_HOUR)` is one day and two hours.
+
 ### GROUP_CONCAT
 
 MySQL's `GROUP_CONCAT` function aggregates strings with custom separators and ordering.

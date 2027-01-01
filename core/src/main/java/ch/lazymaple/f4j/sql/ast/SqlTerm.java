@@ -4,8 +4,8 @@ import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
 
 /**
- * What a function or a type is called: a word of the database, such as {@code UPPER}, or the name of one that you
- * created, such as {@code "my_func"}, which is quoted.
+ * What a function, a type or a unit of time is called: a word of the database, such as {@code UPPER}, or the name of one
+ * that you created, such as {@code "my_func"}, which is quoted.
  */
 public sealed interface SqlTerm permits SyntaxTerm, NamedTerm {
 

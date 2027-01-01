@@ -31,12 +31,16 @@ import ch.lazymaple.f4j.sql.ast.ddl.DataType;
 import ch.lazymaple.f4j.sql.ast.ddl.StandardDataType;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
+import ch.lazymaple.f4j.sql.ast.function.DateArithmetic;
+import ch.lazymaple.f4j.sql.ast.function.Interval;
+import ch.lazymaple.f4j.sql.ast.function.Interval.IntervalUnit;
 import ch.lazymaple.f4j.sql.dsl.DSL;
 import ch.lazymaple.f4j.sql.dsl.DSLRegistry;
 import ch.lazymaple.f4j.sql.dsl.OrderByBuilder;
 import ch.lazymaple.f4j.sql.mysql.MysqlDSL;
 import ch.lazymaple.f4j.sql.mysql.MysqlDataType;
 import ch.lazymaple.f4j.sql.mysql.MysqlDialectPlugin;
+import ch.lazymaple.f4j.sql.mysql.MysqlIntervalUnit;
 import ch.lazymaple.f4j.sql.testsupport.ResultSetUtil;
 import ch.lazymaple.f4j.sql.testsupport.ResultSetUtil.RowMapper;
 import ch.lazymaple.f4j.sql.testsupport.TestDatabaseUtil;
@@ -779,6 +783,60 @@ class MysqlDSLE2E {
             }
             assertThat(found30YearOlds).isTrue();
         }
+    }
+
+    @Test
+    void datePlusInterval() throws SQLException {
+        final DateArithmetic sum = DateArithmetic.addition(
+                ColumnReference.of("users", "createdAt"), new Interval(Literal.of(30), IntervalUnit.DAY));
+
+        final PreparedStatement ps = dsl.select()
+                .expression(sum)
+                .as("result")
+                .from("users")
+                .where()
+                .column("id")
+                .eq(1)
+                .build(connection);
+
+        assertThat(ResultSetUtil.list(ps, r -> r.getObject("result", LocalDateTime.class)))
+                .containsExactly(LocalDateTime.of(2023, 1, 31, 0, 0));
+    }
+
+    @Test
+    void datePlusIntervalOfMysqlUnit() throws SQLException {
+        final DateArithmetic sum = DateArithmetic.addition(
+                ColumnReference.of("users", "createdAt"), new Interval(Literal.of(2), MysqlIntervalUnit.WEEK));
+
+        final PreparedStatement ps = dsl.select()
+                .expression(sum)
+                .as("result")
+                .from("users")
+                .where()
+                .column("id")
+                .eq(1)
+                .build(connection);
+
+        assertThat(ResultSetUtil.list(ps, r -> r.getObject("result", LocalDateTime.class)))
+                .containsExactly(LocalDateTime.of(2023, 1, 15, 0, 0));
+    }
+
+    @Test
+    void dateMinusInterval() throws SQLException {
+        final DateArithmetic difference = DateArithmetic.subtraction(
+                ColumnReference.of("users", "createdAt"), new Interval(Literal.of(1), IntervalUnit.MONTH));
+
+        final PreparedStatement ps = dsl.select()
+                .expression(difference)
+                .as("result")
+                .from("users")
+                .where()
+                .column("id")
+                .eq(1)
+                .build(connection);
+
+        assertThat(ResultSetUtil.list(ps, r -> r.getObject("result", LocalDateTime.class)))
+                .containsExactly(LocalDateTime.of(2022, 12, 1, 0, 0));
     }
 
     @Test

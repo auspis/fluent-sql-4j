@@ -89,8 +89,6 @@ public enum StandardSqlSyntax implements SqlSyntax {
     ROUND("ROUND("),
     CURRENT_DATE("CURRENT_DATE"),
     CURRENT_TIMESTAMP("CURRENT_TIMESTAMP"),
-    DATEADD("DATEADD("),
-    DATESUB("DATESUB("),
     EXTRACT("EXTRACT("),
     INTERVAL("INTERVAL "),
     JSON_EXISTS("JSON_EXISTS("),

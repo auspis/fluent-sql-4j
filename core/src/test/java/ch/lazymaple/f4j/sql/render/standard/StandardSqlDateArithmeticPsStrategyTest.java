@@ -24,7 +24,7 @@ class StandardSqlDateArithmeticPsStrategyTest {
 
         PreparedStatementSpec result = strategy.handle(dateArithmetic, visitor, ctx);
 
-        assertThat(result.sql()).isEqualTo("DATEADD(INTERVAL ? DAY, \"created_date\")");
+        assertThat(result.sql()).isEqualTo("(\"created_date\" + CAST(? AS INTEGER) * INTERVAL '1' DAY)");
         assertThat(result.parameters()).containsExactly(30);
     }
 
@@ -38,7 +38,7 @@ class StandardSqlDateArithmeticPsStrategyTest {
 
         PreparedStatementSpec result = strategy.handle(dateArithmetic, visitor, ctx);
 
-        assertThat(result.sql()).isEqualTo("DATESUB(INTERVAL ? DAY, \"event_date\")");
+        assertThat(result.sql()).isEqualTo("(\"event_date\" - CAST(? AS INTEGER) * INTERVAL '1' DAY)");
         assertThat(result.parameters()).containsExactly(7);
     }
 
@@ -52,7 +52,7 @@ class StandardSqlDateArithmeticPsStrategyTest {
 
         PreparedStatementSpec result = strategy.handle(dateArithmetic, visitor, ctx);
 
-        assertThat(result.sql()).isEqualTo("DATEADD(INTERVAL ? MONTH, \"start_date\")");
+        assertThat(result.sql()).isEqualTo("(\"start_date\" + CAST(? AS INTEGER) * INTERVAL '1' MONTH)");
         assertThat(result.parameters()).containsExactly(3);
     }
 
@@ -66,7 +66,7 @@ class StandardSqlDateArithmeticPsStrategyTest {
 
         PreparedStatementSpec result = strategy.handle(dateArithmetic, visitor, ctx);
 
-        assertThat(result.sql()).isEqualTo("DATESUB(INTERVAL ? YEAR, \"hire_date\")");
+        assertThat(result.sql()).isEqualTo("(\"hire_date\" - CAST(? AS INTEGER) * INTERVAL '1' YEAR)");
         assertThat(result.parameters()).containsExactly(1);
     }
 }

@@ -21,7 +21,7 @@ class StandardSqlIntervalPsStrategyTest {
 
         PreparedStatementSpec result = strategy.handle(interval, visitor, ctx);
 
-        assertThat(result.sql()).isEqualTo("INTERVAL ? DAY");
+        assertThat(result.sql()).isEqualTo("CAST(? AS INTEGER) * INTERVAL '1' DAY");
         assertThat(result.parameters()).containsExactly(30);
     }
 }

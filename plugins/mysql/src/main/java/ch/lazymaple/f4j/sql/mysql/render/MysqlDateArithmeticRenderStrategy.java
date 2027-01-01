@@ -4,8 +4,6 @@ import static ch.lazymaple.f4j.sql.mysql.render.MysqlSyntax.DATE_ADD;
 import static ch.lazymaple.f4j.sql.mysql.render.MysqlSyntax.DATE_SUB;
 import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.CLOSE;
 import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.COMMA;
-import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.INTERVAL;
-import static ch.lazymaple.f4j.sql.render.standard.StandardSqlSyntax.SPACE;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.function.DateArithmetic;
@@ -23,10 +21,7 @@ public class MysqlDateArithmeticRenderStrategy implements DateArithmeticPsStrate
                 .syntax(dateArithmetic.isAddition() ? DATE_ADD : DATE_SUB)
                 .append(dateArithmetic.dateExpression().accept(astToPsSpecVisitor, ctx))
                 .syntax(COMMA)
-                .syntax(INTERVAL)
-                .append(dateArithmetic.interval().value().accept(astToPsSpecVisitor, ctx))
-                .syntax(SPACE)
-                .syntax(dateArithmetic.interval().unit())
+                .append(dateArithmetic.interval().accept(astToPsSpecVisitor, ctx))
                 .syntax(CLOSE)
                 .build();
     }

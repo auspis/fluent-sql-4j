@@ -18,6 +18,7 @@ This guide provides comprehensive examples of using the fluent-sql-4j DSL to bui
   - [Subqueries](#subqueries)
   - [ORDER BY and Pagination](#order-by-and-pagination)
   - [Aggregate Functions](#aggregate-functions)
+  - [Date Arithmetic](#date-arithmetic)
 - [INSERT Statements](#insert-statements)
 - [UPDATE Statements](#update-statements)
 - [DELETE Statements](#delete-statements)
@@ -589,6 +590,35 @@ PreparedStatement ps = dsl.select()
 // → SELECT SUM("o"."amount") AS "total_amount" FROM "users" AS "u"
 //   INNER JOIN "orders" AS "o" ON "u"."id" = "o"."user_id"
 ```
+
+### Date Arithmetic
+
+`DateArithmetic` adds a span of time to a date, or takes it away:
+
+```java
+// 30 days after the creation
+PreparedStatement ps = dsl.select()
+    .expression(DateArithmetic.addition(
+        ColumnReference.of("users", "createdAt"),
+        new Interval(Literal.of(30), Interval.IntervalUnit.DAY)))
+    .as("trial_end")
+    .from("users")
+    .build(connection);
+// → SELECT ("createdAt" + CAST(? AS INTEGER) * INTERVAL '1' DAY) AS "trial_end" FROM "users"
+
+// One month less, in an UPDATE
+PreparedStatement ps = dsl.update("users")
+    .set("createdAt", DateArithmetic.subtraction(
+        ColumnReference.of("users", "createdAt"),
+        new Interval(Literal.of(1), Interval.IntervalUnit.MONTH)))
+    .where().column("id").eq(1)
+    .build(connection);
+// → UPDATE "users" SET "createdAt" = ("createdAt" - CAST(? AS INTEGER) * INTERVAL '1' MONTH) WHERE "id" = ?
+```
+
+- The units are `YEAR`, `MONTH`, `DAY`, `HOUR`, `MINUTE` and `SECOND`, and the number is a whole one.
+- On PostgreSQL the result is a timestamp, also when the column is a `DATE`.
+- MySQL has [other units](../plugins/mysql/README.md#intervals), such as `WEEK`.
 
 ## INSERT Statements
 

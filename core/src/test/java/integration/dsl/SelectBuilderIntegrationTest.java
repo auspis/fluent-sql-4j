@@ -8,12 +8,18 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
+import ch.lazymaple.f4j.sql.ast.expression.Literal;
+import ch.lazymaple.f4j.sql.ast.function.DateArithmetic;
+import ch.lazymaple.f4j.sql.ast.function.Interval;
+import ch.lazymaple.f4j.sql.ast.function.Interval.IntervalUnit;
 import ch.lazymaple.f4j.sql.dsl.DSL;
 import ch.lazymaple.f4j.sql.dsl.SelectBuilder;
 import ch.lazymaple.f4j.sql.plugin.StandardSqlUtil;
@@ -800,6 +806,42 @@ class SelectBuilderIntegrationTest {
                     .containsExactly(
                             tuple(15, 1), tuple(25, 2), tuple(28, 1), tuple(30, 3), tuple(35, 2), tuple(40, 1));
         }
+    }
+
+    @Test
+    void selectDatePlusInterval() throws SQLException {
+        final DateArithmetic sum = DateArithmetic.addition(
+                ColumnReference.of("users", "createdAt"), new Interval(Literal.of(30), IntervalUnit.DAY));
+
+        final PreparedStatement ps = dsl.select()
+                .expression(sum)
+                .as("result")
+                .from("users")
+                .where()
+                .column("id")
+                .eq(1)
+                .build(connection);
+
+        assertThat(ResultSetUtil.list(ps, r -> r.getObject("result", LocalDateTime.class)))
+                .containsExactly(LocalDateTime.of(2023, 1, 31, 0, 0));
+    }
+
+    @Test
+    void selectDateMinusInterval() throws SQLException {
+        final DateArithmetic difference = DateArithmetic.subtraction(
+                ColumnReference.of("users", "createdAt"), new Interval(Literal.of(1), IntervalUnit.MONTH));
+
+        final PreparedStatement ps = dsl.select()
+                .expression(difference)
+                .as("result")
+                .from("users")
+                .where()
+                .column("id")
+                .eq(1)
+                .build(connection);
+
+        assertThat(ResultSetUtil.list(ps, r -> r.getObject("result", LocalDateTime.class)))
+                .containsExactly(LocalDateTime.of(2022, 12, 1, 0, 0));
     }
 
     @Test

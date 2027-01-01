@@ -1,7 +1,7 @@
 # Migrating from 1.4.4 to 2.0.0
 
 2.0.0 is a new start: coordinates, packages and configuration names change, and the old names are not kept as
-aliases. The way you write queries changes only in the cases of sections 7 to 14.
+aliases. The way you write queries changes only in the cases of sections 7 to 15.
 
 ## 1. Dependencies
 
@@ -388,3 +388,16 @@ a function does not have were ignored.
 - `JsonFunctionBuilder` is now `JsonExistsBuilder`, `JsonValueBuilder` or `JsonQueryBuilder`. In a `where()`,
   `jsonExists(...)` returns a `WhereJsonExistsBuilder`.
 
+## 15. Dates and intervals
+
+`DateArithmetic` used to work only on MySQL. It now works on the other databases too, with the form of the SQL standard:
+
+```sql
+-- 1.4.4
+DATEADD(INTERVAL ? DAY, "createdAt")
+-- 2.0.0
+("createdAt" + CAST(? AS INTEGER) * INTERVAL '1' DAY)
+```
+
+The units that only MySQL has are in its plugin: `IntervalUnit.WEEK` is now `MysqlIntervalUnit.WEEK`. The same goes for
+`QUARTER` and for the units made of two, such as `DAY_HOUR`. The SQL for MySQL is the same as before.

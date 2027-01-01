@@ -2,28 +2,29 @@ package ch.lazymaple.f4j.sql.ast.function;
 
 import ch.lazymaple.f4j.sql.ast.AstContext;
 import ch.lazymaple.f4j.sql.ast.SqlSyntax;
+import ch.lazymaple.f4j.sql.ast.SqlTerm;
 import ch.lazymaple.f4j.sql.ast.Visitor;
 import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
 
-public record Interval(ScalarExpression value, IntervalUnit unit) implements ScalarExpression {
+/**
+ * A span of time, to add to a date or to take away from it: {@code new Interval(Literal.of(30), IntervalUnit.DAY)}.
+ *
+ * @param value a whole number, or a column that holds one
+ * @param unit an {@link IntervalUnit}, or a constant of the enum with the units of a database
+ */
+public record Interval(ScalarExpression value, SqlTerm unit) implements ScalarExpression {
 
-    // TODO: generalize
+    public <K extends Enum<K> & SqlSyntax> Interval(ScalarExpression value, K unit) {
+        this(value, SqlTerm.of(unit));
+    }
+
     public enum IntervalUnit implements SqlSyntax {
         YEAR,
         MONTH,
         DAY,
         HOUR,
         MINUTE,
-        SECOND,
-        WEEK, // Comune in MySQL, PostgreSQL con EXTRACT
-        QUARTER,
-        YEAR_MONTH, // MySQL specific (e.g., INTERVAL '1-2' YEAR_MONTH)
-        DAY_HOUR, // MySQL specific (e.g., INTERVAL '1 2' DAY_HOUR)
-        DAY_MINUTE, // MySQL specific
-        DAY_SECOND, // MySQL specific
-        HOUR_MINUTE, // MySQL specific
-        HOUR_SECOND, // MySQL specific
-        MINUTE_SECOND; // MySQL specific
+        SECOND;
 
         @Override
         public String sql() {
