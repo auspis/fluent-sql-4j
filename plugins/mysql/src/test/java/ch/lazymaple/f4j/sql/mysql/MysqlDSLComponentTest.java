@@ -1,6 +1,7 @@
 package ch.lazymaple.f4j.sql.mysql;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -13,6 +14,8 @@ import org.mockito.ArgumentCaptor;
 
 import ch.lazymaple.f4j.sql.dsl.DSL;
 import ch.lazymaple.f4j.sql.dsl.DSLRegistry;
+import ch.lazymaple.f4j.sql.dsl.SelectBuilder;
+import ch.lazymaple.f4j.sql.testsupport.SqlCaptureHelper;
 import ch.lazymaple.f4j.sql.testsupport.annotation.ComponentTest;
 
 /**
@@ -118,5 +121,17 @@ class MysqlDSLComponentTest {
         dsl.truncateTable("users").build(connection);
 
         assertThat(sqlCaptor.getValue()).isEqualTo("TRUNCATE TABLE `users`");
+    }
+
+    @Test
+    void fullJoin_shouldBeRefused() throws SQLException {
+        final DSL dsl = DSLRegistry.createWithServiceLoader()
+                .dslFor(MysqlDialectPlugin.DIALECT_NAME, "8.0.35")
+                .orElseThrow();
+        final SelectBuilder selectBuilder =
+                dsl.selectAll().from("users").fullJoin("roles").on("users", "role_id", "roles", "id");
+        final Connection connection = new SqlCaptureHelper().getConnection();
+
+        assertThatThrownBy(() -> selectBuilder.build(connection)).isInstanceOf(UnsupportedOperationException.class);
     }
 }

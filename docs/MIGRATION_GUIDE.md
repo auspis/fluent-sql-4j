@@ -319,3 +319,8 @@ MySQL has no `MERGE`, so `mergeInto(...)` writes an `INSERT`, which used to igno
   `.on("tgt", "id", "src", "id")` with `.set("id", ColumnReference.of("src", "id"))`. Any other condition is refused with
   an `IllegalArgumentException`, where it used to update the wrong rows.
 
+## 11. FULL JOIN on MySQL
+
+MySQL has no `FULL JOIN`, so `fullJoin(...)` is refused with an `UnsupportedOperationException`, where it used to write a
+query that the database refused. Use a `leftJoin(...)` and a `rightJoin(...)`, as in the
+[README of the MySQL plugin](../plugins/mysql/README.md#full-join).

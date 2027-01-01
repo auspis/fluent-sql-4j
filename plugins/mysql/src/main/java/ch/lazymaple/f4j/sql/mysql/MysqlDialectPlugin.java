@@ -11,6 +11,7 @@ import ch.lazymaple.f4j.sql.mysql.render.MysqlDateArithmeticRenderStrategy;
 import ch.lazymaple.f4j.sql.mysql.render.MysqlJsonExistsPsStrategy;
 import ch.lazymaple.f4j.sql.mysql.render.MysqlJsonQueryPsStrategy;
 import ch.lazymaple.f4j.sql.mysql.render.MysqlJsonValuePsStrategy;
+import ch.lazymaple.f4j.sql.mysql.render.MysqlOnJoinPsStrategy;
 import ch.lazymaple.f4j.sql.plugin.SqlDialectPlugin;
 import ch.lazymaple.f4j.sql.render.AstToPreparedStatementSpecVisitor;
 import ch.lazymaple.f4j.sql.render.IdentifierQuoting;
@@ -179,6 +180,7 @@ public final class MysqlDialectPlugin {
                 .jsonExistsStrategy(new MysqlJsonExistsPsStrategy())
                 .jsonValueStrategy(new MysqlJsonValuePsStrategy())
                 .jsonQueryStrategy(new MysqlJsonQueryPsStrategy())
+                .onJoinStrategy(new MysqlOnJoinPsStrategy())
                 .mergeStatementStrategy(new MySqlMergeStatementPsStrategy())
                 .build();
 

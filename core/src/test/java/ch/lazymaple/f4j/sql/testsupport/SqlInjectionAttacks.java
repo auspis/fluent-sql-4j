@@ -888,7 +888,7 @@ public abstract class SqlInjectionAttacks {
     private List<String> run(Attack attack) {
         try (PreparedStatement preparedStatement = attack.build(connection)) {
             return preparedStatement.execute() ? rowsOf(preparedStatement.getResultSet()) : List.of();
-        } catch (SQLException | IllegalArgumentException e) {
+        } catch (SQLException | IllegalArgumentException | UnsupportedOperationException e) {
             return List.of(); // refused: nothing was read, and what was written is checked on the database
         }
     }

@@ -115,6 +115,28 @@ ON DUPLICATE KEY UPDATE `name` = VALUES(`name`)
   it cannot know which columns are a key: that is up to you.
 - With `whenNotMatched()` alone, any condition works: the rows that match are left out with `WHERE NOT EXISTS`.
 
+### FULL JOIN
+
+MySQL has no `FULL JOIN`: `fullJoin` is refused with an `UnsupportedOperationException`. Two queries read the same rows:
+the first those of `users`, with their role if they have one, the second the roles without users.
+
+```java
+PreparedStatement users = mysql.select()
+    .column("u", "name")
+    .column("r", "title")
+    .from("users").as("u")
+    .leftJoin("roles").as("r").on("u", "role_id", "r", "id")
+    .build(connection);
+
+PreparedStatement rolesWithoutUsers = mysql.select()
+    .column("u", "name")
+    .column("r", "title")
+    .from("users").as("u")
+    .rightJoin("roles").as("r").on("u", "role_id", "r", "id")
+    .where().column("u", "id").isNull()
+    .build(connection);
+```
+
 ### GROUP_CONCAT
 
 MySQL's `GROUP_CONCAT` function aggregates strings with custom separators and ordering.
