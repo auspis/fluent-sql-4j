@@ -310,14 +310,23 @@ SQL, each as the dialect reads it.
 
 ## 10. MERGE on MySQL
 
-MySQL has no `MERGE`, so `mergeInto(...)` writes an `INSERT`, which used to ignore the condition of `on(...)`.
+MySQL has no `MERGE`, so `mergeInto(...)` is refused with an `UnsupportedOperationException`. It used to write an `INSERT`
+that ignored the conditions, and could insert or update the wrong rows. The DSL of MySQL now has `onDuplicateKeyUpdate()`,
+which inserts a row or updates the one with the same key:
 
-- A merge with `whenNotMatched()` alone now leaves out the rows that match, with `WHERE NOT EXISTS`. It used to insert
-  every row of the source.
-- A merge with `whenMatched()` still becomes `ON DUPLICATE KEY UPDATE`, where MySQL matches the rows on the keys of the
-  table. Its condition has to compare columns with the values that `whenNotMatched()` inserts in them, such as
-  `.on("tgt", "id", "src", "id")` with `.set("id", ColumnReference.of("src", "id"))`. Any other condition is refused with
-  an `IllegalArgumentException`, where it used to update the wrong rows.
+```java
+MysqlDSL mysql = registry.dslFor("mysql", "8.0.35", MysqlDSL.class).orElseThrow();
+mysql.insertInto("users")
+    .set("id", 1)
+    .set("name", "Ann")
+    .onDuplicateKeyUpdate()
+        .set("name", "Ann")
+    .build(connection);
+```
+
+- It writes one row, with its values: for a merge that read them from a table, read the rows first.
+- `InsertBuilder` is generic, so that a plugin can add its own methods. A variable of type `InsertBuilder` still compiles,
+  with a warning: write `InsertBuilder<?>`.
 
 ## 11. FULL JOIN on MySQL
 

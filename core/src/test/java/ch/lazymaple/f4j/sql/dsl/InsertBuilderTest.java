@@ -27,7 +27,7 @@ class InsertBuilderTest {
 
     @Test
     void insertWithDefaultValues() throws SQLException {
-        new InsertBuilder(specFactory, "users").defaultValues().build(sqlCaptureHelper.getConnection());
+        new StandardInsertBuilder(specFactory, "users").defaultValues().build(sqlCaptureHelper.getConnection());
 
         assertThatSql(sqlCaptureHelper).isEqualTo("""
             INSERT INTO "users" DEFAULT VALUES\
@@ -36,7 +36,7 @@ class InsertBuilderTest {
 
     @Test
     void insertWithSingleColumnAndValue() throws SQLException {
-        new InsertBuilder(specFactory, "users").set("name", "John").build(sqlCaptureHelper.getConnection());
+        new StandardInsertBuilder(specFactory, "users").set("name", "John").build(sqlCaptureHelper.getConnection());
 
         assertThatSql(sqlCaptureHelper).isEqualTo("""
             INSERT INTO "users" ("name") VALUES (?)\
@@ -46,7 +46,7 @@ class InsertBuilderTest {
 
     @Test
     void insertWithMultipleColumnsAndValues() throws SQLException {
-        new InsertBuilder(specFactory, "users")
+        new StandardInsertBuilder(specFactory, "users")
                 .set("id", 1)
                 .set("name", "John")
                 .set("email", "john@example.com")
@@ -62,7 +62,7 @@ class InsertBuilderTest {
 
     @Test
     void insertWithNullValue() throws SQLException {
-        new InsertBuilder(specFactory, "users")
+        new StandardInsertBuilder(specFactory, "users")
                 .set("name", "John")
                 .set("email", (String) null)
                 .build(sqlCaptureHelper.getConnection());
@@ -76,7 +76,7 @@ class InsertBuilderTest {
 
     @Test
     void insertWithBooleanValue() throws SQLException {
-        new InsertBuilder(specFactory, "users")
+        new StandardInsertBuilder(specFactory, "users")
                 .set("name", "John")
                 .set("active", true)
                 .build(sqlCaptureHelper.getConnection());
@@ -90,7 +90,7 @@ class InsertBuilderTest {
 
     @Test
     void insertWithNumericValues() throws SQLException {
-        new InsertBuilder(specFactory, "products")
+        new StandardInsertBuilder(specFactory, "products")
                 .set("id", 1)
                 .set("price", 19.99)
                 .set("quantity", 100)
@@ -105,35 +105,35 @@ class InsertBuilderTest {
 
     @Test
     void invalidTableName() {
-        assertThatThrownBy(() -> new InsertBuilder(specFactory, ""))
+        assertThatThrownBy(() -> new StandardInsertBuilder(specFactory, ""))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Table name cannot be null or empty");
     }
 
     @Test
     void invalidNullTableName() {
-        assertThatThrownBy(() -> new InsertBuilder(specFactory, null))
+        assertThatThrownBy(() -> new StandardInsertBuilder(specFactory, null))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Table name cannot be null or empty");
     }
 
     @Test
     void invalidEmptyColumnName() {
-        assertThatThrownBy(() -> new InsertBuilder(specFactory, "users").set("", "value"))
+        assertThatThrownBy(() -> new StandardInsertBuilder(specFactory, "users").set("", "value"))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Column name cannot be null or empty");
     }
 
     @Test
     void invalidNullColumnName() {
-        assertThatThrownBy(() -> new InsertBuilder(specFactory, "users").set(null, "value"))
+        assertThatThrownBy(() -> new StandardInsertBuilder(specFactory, "users").set(null, "value"))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Column name cannot be null or empty");
     }
 
     @Test
     void insertWithMixedDataTypes() throws SQLException {
-        new InsertBuilder(specFactory, "mixed_table")
+        new StandardInsertBuilder(specFactory, "mixed_table")
                 .set("text_col", "test")
                 .set("int_col", 42)
                 .set("bool_col", false)
@@ -151,7 +151,7 @@ class InsertBuilderTest {
     @Test
     void insertWithDateValue() throws SQLException {
         LocalDate birthdate = LocalDate.of(1999, 1, 23);
-        new InsertBuilder(specFactory, "users")
+        new StandardInsertBuilder(specFactory, "users")
                 .set("name", "John")
                 .set("birthdate", birthdate)
                 .build(sqlCaptureHelper.getConnection());
@@ -163,7 +163,7 @@ class InsertBuilderTest {
 
     @Test
     void buildRequiresConnection() {
-        InsertBuilder builder = new InsertBuilder(specFactory, "users").set("name", "John");
+        InsertBuilder<?> builder = new StandardInsertBuilder(specFactory, "users").set("name", "John");
 
         assertThatThrownBy(() -> builder.build(null)).isInstanceOf(NullPointerException.class);
     }

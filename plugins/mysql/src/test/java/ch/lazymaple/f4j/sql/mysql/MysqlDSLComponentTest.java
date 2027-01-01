@@ -15,8 +15,10 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 
 import ch.lazymaple.f4j.sql.Result;
+import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.dsl.DSL;
 import ch.lazymaple.f4j.sql.dsl.DSLRegistry;
+import ch.lazymaple.f4j.sql.dsl.MergeBuilder;
 import ch.lazymaple.f4j.sql.dsl.SelectBuilder;
 import ch.lazymaple.f4j.sql.testsupport.SqlCaptureHelper;
 import ch.lazymaple.f4j.sql.testsupport.annotation.ComponentTest;
@@ -122,5 +124,20 @@ class MysqlDSLComponentTest {
         final Connection connection = new SqlCaptureHelper().getConnection();
 
         assertThatThrownBy(() -> selectBuilder.build(connection)).isInstanceOf(UnsupportedOperationException.class);
+    }
+
+    @Test
+    void merge_shouldBeRefused() throws SQLException {
+        final DSL dsl = DSLRegistry.createWithServiceLoader()
+                .dslFor(MysqlDialectPlugin.DIALECT_NAME, "8.0.35")
+                .orElseThrow();
+        final MergeBuilder.WhenNotMatchedInsertBuilder mergeBuilder = dsl.mergeInto("users")
+                .using("users_updates", "src")
+                .on("users", "id", "src", "id")
+                .whenNotMatched()
+                .set("id", ColumnReference.of("src", "id"));
+        final Connection connection = new SqlCaptureHelper().getConnection();
+
+        assertThatThrownBy(() -> mergeBuilder.build(connection)).isInstanceOf(UnsupportedOperationException.class);
     }
 }

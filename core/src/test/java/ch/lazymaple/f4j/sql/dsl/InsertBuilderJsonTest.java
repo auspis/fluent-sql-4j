@@ -30,7 +30,7 @@ class InsertBuilderJsonTest {
     @Test
     void insertJsonObjectLiteral() throws SQLException {
         String jsonValue = "{\"name\":\"John\",\"age\":30}";
-        new InsertBuilder(specFactory, "users")
+        new StandardInsertBuilder(specFactory, "users")
                 .set("id", 1)
                 .set("data", jsonValue)
                 .build(sqlCaptureHelper.getConnection());
@@ -44,7 +44,7 @@ class InsertBuilderJsonTest {
     @Test
     void insertJsonArrayLiteral() throws SQLException {
         String jsonArray = "[\"item1\",\"item2\",\"item3\"]";
-        new InsertBuilder(specFactory, "products")
+        new StandardInsertBuilder(specFactory, "products")
                 .set("id", 100)
                 .set("tags", jsonArray)
                 .build(sqlCaptureHelper.getConnection());
@@ -58,7 +58,7 @@ class InsertBuilderJsonTest {
     @Test
     void insertNestedJsonObject() throws SQLException {
         String nestedJson = "{\"user\":{\"name\":\"Alice\",\"address\":{\"city\":\"NYC\"}}}";
-        new InsertBuilder(specFactory, "documents")
+        new StandardInsertBuilder(specFactory, "documents")
                 .set("doc_id", 42)
                 .set("content", nestedJson)
                 .build(sqlCaptureHelper.getConnection());
@@ -72,7 +72,7 @@ class InsertBuilderJsonTest {
     @Test
     void insertMultipleColumnsWithJson() throws SQLException {
         String metadata = "{\"version\":\"1.0\",\"author\":\"admin\"}";
-        new InsertBuilder(specFactory, "articles")
+        new StandardInsertBuilder(specFactory, "articles")
                 .set("title", "Test Article")
                 .set("published", true)
                 .set("metadata", metadata)
@@ -89,7 +89,7 @@ class InsertBuilderJsonTest {
 
     @Test
     void insertJsonWithNullValue() throws SQLException {
-        new InsertBuilder(specFactory, "settings")
+        new StandardInsertBuilder(specFactory, "settings")
                 .set("key", "app_config")
                 .set("value", (String) null)
                 .build(sqlCaptureHelper.getConnection());
@@ -103,7 +103,7 @@ class InsertBuilderJsonTest {
     @Test
     void insertEmptyJsonObject() throws SQLException {
         String emptyJson = "{}";
-        new InsertBuilder(specFactory, "logs")
+        new StandardInsertBuilder(specFactory, "logs")
                 .set("log_id", 999)
                 .set("details", emptyJson)
                 .build(sqlCaptureHelper.getConnection());
@@ -117,7 +117,7 @@ class InsertBuilderJsonTest {
     @Test
     void insertEmptyJsonArray() throws SQLException {
         String emptyArray = "[]";
-        new InsertBuilder(specFactory, "collections")
+        new StandardInsertBuilder(specFactory, "collections")
                 .set("collection_id", 5)
                 .set("items", emptyArray)
                 .build(sqlCaptureHelper.getConnection());

@@ -9,7 +9,6 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -29,6 +28,7 @@ import org.testcontainers.mysql.MySQLContainer;
 import ch.lazymaple.f4j.sql.Result;
 import ch.lazymaple.f4j.sql.ast.ddl.DataType;
 import ch.lazymaple.f4j.sql.ast.ddl.StandardDataType;
+import ch.lazymaple.f4j.sql.ast.expression.ArithmeticExpression;
 import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.ast.function.DateArithmetic;
@@ -87,8 +87,6 @@ class MysqlDSLE2E {
         TestDatabaseUtil.MySQL.createUsersTable(connection);
         TestDatabaseUtil.MySQL.dropOrdersTable(connection);
         TestDatabaseUtil.MySQL.createOrdersTable(connection);
-        TestDatabaseUtil.MySQL.createUsersUpdatesTable(connection);
-        TestDatabaseUtil.MySQL.insertSampleUsersUpdates(connection);
 
         nameMapper = r -> r.getString("name");
     }
@@ -220,129 +218,34 @@ class MysqlDSLE2E {
     }
 
     @Test
-    void mergeStatementWithRealDatabase() throws SQLException {
-        // Build and execute MERGE statement using DSL
-        try (var ps = dsl.mergeInto("users")
-                .as("tgt")
-                .using("users_updates", "src")
-                .on("tgt", "id", "src", "id")
-                .whenMatched()
-                .set("name", ColumnReference.of("src", "name"))
-                .set("email", ColumnReference.of("src", "email"))
-                .set("age", ColumnReference.of("src", "age"))
-                .set("active", ColumnReference.of("src", "active"))
-                .set("birthdate", ColumnReference.of("src", "birthdate"))
-                .set("createdAt", ColumnReference.of("src", "createdAt"))
-                .set("address", ColumnReference.of("src", "address"))
-                .set("preferences", ColumnReference.of("src", "preferences"))
-                .whenNotMatched()
-                .set("id", ColumnReference.of("src", "id"))
-                .set("name", ColumnReference.of("src", "name"))
-                .set("email", ColumnReference.of("src", "email"))
-                .set("age", ColumnReference.of("src", "age"))
-                .set("active", ColumnReference.of("src", "active"))
-                .set("birthdate", ColumnReference.of("src", "birthdate"))
-                .set("createdAt", ColumnReference.of("src", "createdAt"))
-                .set("address", ColumnReference.of("src", "address"))
-                .set("preferences", ColumnReference.of("src", "preferences"))
-                .build(connection)) {
-            int affectedRows = ps.executeUpdate();
-            // MySQL ON DUPLICATE KEY UPDATE returns affected rows count
-            // 1 = inserted, 2 = updated (technically 1 deleted + 1 inserted in MySQL's logic)
-            assertThat(affectedRows).isGreaterThan(0);
-        }
-
-        // Verify John Doe was updated
-        try (var ps = connection.prepareStatement("SELECT * FROM users WHERE id = 1");
-                var rs = ps.executeQuery()) {
-            assertThat(rs.next()).isTrue();
-            assertThat(rs.getInt("id")).isEqualTo(1);
-            assertThat(rs.getString("name")).isEqualTo("John Doe");
-            assertThat(rs.getString("email")).isEqualTo("john.newemail@example.com");
-            assertThat(rs.getInt("age")).isEqualTo(31);
-            assertThat(rs.getBoolean("active")).isTrue();
-        }
-
-        // Verify new user was inserted
-        try (var ps = connection.prepareStatement("SELECT * FROM users WHERE id = 11");
-                var rs = ps.executeQuery()) {
-            assertThat(rs.next()).isTrue();
-            assertThat(rs.getInt("id")).isEqualTo(11);
-            assertThat(rs.getString("name")).isEqualTo("New User");
-            assertThat(rs.getString("email")).isEqualTo("newuser@example.com");
-            assertThat(rs.getInt("age")).isEqualTo(28);
-            assertThat(rs.getBoolean("active")).isTrue();
-        }
-
-        // Verify total count (original 10 + 1 new = 11)
-        try (var ps = connection.prepareStatement("SELECT COUNT(*) as cnt FROM users");
-                var rs = ps.executeQuery()) {
-            assertThat(rs.next()).isTrue();
-            assertThat(rs.getInt("cnt")).isEqualTo(11);
-        }
-    }
-
-    @Test
-    void mergeInsertsOnlyTheRowsThatDoNotMatch() throws SQLException {
-        try (PreparedStatement ps = dsl.mergeInto("users")
-                .as("tgt")
-                .using("users_updates", "src")
-                .on("tgt", "name", "src", "name")
-                .whenNotMatched()
-                .set("id", ColumnReference.of("src", "id"))
-                .set("name", ColumnReference.of("src", "name"))
-                .set("email", ColumnReference.of("src", "email"))
+    void onDuplicateKeyUpdate() throws SQLException {
+        try (PreparedStatement ps = dsl.insertInto("users")
+                .set("id", 1)
+                .set("name", "New User")
+                .onDuplicateKeyUpdate()
+                .set("email", "john.new@example.com")
+                .set("age", ArithmeticExpression.addition(ColumnReference.of("users", "age"), Literal.of(1)))
                 .build(connection)) {
             ps.executeUpdate();
         }
 
-        final PreparedStatement users = dsl.select("email")
-                .from("users")
-                .where()
-                .column("name")
-                .in("John Doe", "New User")
-                .orderBy()
-                .asc("id")
-                .build(connection);
-        assertThat(ResultSetUtil.list(users, r -> r.getString("email")))
-                .containsExactly("john@example.com", "newuser@example.com");
+        assertThat(userWithId(1)).containsExactly(List.of("John Doe", "john.new@example.com", 31));
     }
 
     @Test
-    void mergeStoresDates() throws SQLException {
-        final LocalDate birthdate = LocalDate.of(1999, 1, 23);
-        final LocalDateTime updatedAt = LocalDateTime.of(2027, 1, 1, 9, 30, 15);
-        final LocalDateTime createdAt = LocalDateTime.of(2027, 1, 2, 18, 45, 30);
-
-        try (PreparedStatement ps = dsl.mergeInto("users")
-                .as("tgt")
-                .using("users_updates", "src")
-                .on("tgt", "id", "src", "id")
-                .whenMatched()
-                .set("birthdate", birthdate)
-                .set("createdAt", updatedAt)
-                .whenNotMatched()
-                .set("id", ColumnReference.of("src", "id"))
-                .set("birthdate", birthdate)
-                .set("createdAt", createdAt)
+    void onDuplicateKeyUpdate_shouldInsertANewKey() throws SQLException {
+        try (PreparedStatement ps = dsl.insertInto("users")
+                .set("id", 11)
+                .set("name", "New User")
+                .set("email", "new@example.com")
+                .set("age", 18)
+                .onDuplicateKeyUpdate()
+                .set("name", "Updated User")
                 .build(connection)) {
             ps.executeUpdate();
         }
 
-        final PreparedStatement users = dsl.select("birthdate", "createdAt")
-                .from("users")
-                .where()
-                .column("id")
-                .in(1, 11)
-                .orderBy()
-                .asc("id")
-                .build(connection);
-        assertThat(ResultSetUtil.list(
-                        users,
-                        r -> List.of(
-                                r.getObject("birthdate", LocalDate.class),
-                                r.getObject("createdAt", LocalDateTime.class))))
-                .containsExactly(List.of(birthdate, updatedAt), List.of(birthdate, createdAt));
+        assertThat(userWithId(11)).containsExactly(List.of("New User", "new@example.com", 18));
     }
 
     @Test
@@ -1108,5 +1011,15 @@ class MysqlDSLE2E {
             assertThat(rs.next()).isTrue();
             assertThat(rs.getInt("cnt")).isEqualTo(11);
         }
+    }
+
+    private List<List<Object>> userWithId(int id) throws SQLException {
+        final PreparedStatement user = dsl.select("name", "email", "age")
+                .from("users")
+                .where()
+                .column("id")
+                .eq(id)
+                .build(connection);
+        return ResultSetUtil.list(user, r -> List.of(r.getString("name"), r.getString("email"), r.getInt("age")));
     }
 }

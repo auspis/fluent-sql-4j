@@ -758,7 +758,7 @@ import ch.lazymaple.f4j.sql.ast.expression.ColumnReference;
 
 // Get a DSL instance
 DSLRegistry registry = DSLRegistry.createWithServiceLoader();
-DSL dsl = registry.dslFor("mysql", "8.0.35").orElseThrow();
+DSL dsl = registry.dslFor("postgresql", "17").orElseThrow();
 
 // Basic MERGE with WHEN MATCHED and WHEN NOT MATCHED
 PreparedStatement ps = dsl.mergeInto("users")
@@ -814,6 +814,9 @@ PreparedStatement ps = dsl.mergeInto("users")
     .set("createdAt", ColumnReference.of("src", "createdAt"))
     .build(connection);
 ```
+
+**Note:** MySQL has no `MERGE`: its plugin offers
+[`onDuplicateKeyUpdate`](../plugins/mysql/README.md#insert--on-duplicate-key-update) instead.
 
 ## See Also
 

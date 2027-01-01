@@ -21,13 +21,14 @@ import ch.lazymaple.f4j.sql.ast.expression.Literal;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpec;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
 
-public class InsertBuilder implements StatementBuilder {
+/** Inserts a row: {@code dsl.insertInto("users").set("name", "Ann")}. */
+public abstract class InsertBuilder<SELF extends InsertBuilder<SELF>> implements StatementBuilder {
     private final PreparedStatementSpecFactory specFactory;
     private TableIdentifier table;
     private final List<ColumnReference> columns = new ArrayList<>();
     private InsertData data = new DefaultValues();
 
-    InsertBuilder(PreparedStatementSpecFactory specFactory, String tableName) {
+    protected InsertBuilder(PreparedStatementSpecFactory specFactory, String tableName) {
         if (tableName == null || tableName.trim().isEmpty()) {
             throw new IllegalArgumentException("Table name cannot be null or empty");
         }
@@ -35,28 +36,33 @@ public class InsertBuilder implements StatementBuilder {
         this.table = new TableIdentifier(tableName);
     }
 
-    public InsertBuilder defaultValues() {
+    @SuppressWarnings("unchecked")
+    protected SELF self() {
+        return (SELF) this;
+    }
+
+    public SELF defaultValues() {
         this.data = new DefaultValues();
-        return this;
+        return self();
     }
 
-    public InsertBuilder set(String columnName, String value) {
+    public SELF set(String columnName, String value) {
         return setValue(columnName, value);
     }
 
-    public InsertBuilder set(String columnName, Number value) {
+    public SELF set(String columnName, Number value) {
         return setValue(columnName, value);
     }
 
-    public InsertBuilder set(String columnName, Boolean value) {
+    public SELF set(String columnName, Boolean value) {
         return setValue(columnName, value);
     }
 
-    public InsertBuilder set(String columnName, LocalDate value) {
+    public SELF set(String columnName, LocalDate value) {
         return setValue(columnName, value);
     }
 
-    public InsertBuilder set(String columnName, LocalDateTime value) {
+    public SELF set(String columnName, LocalDateTime value) {
         return setValue(columnName, value);
     }
 
@@ -67,13 +73,13 @@ public class InsertBuilder implements StatementBuilder {
         return new ArrayList<>();
     }
 
-    private InsertBuilder setValue(String columnName, Object value) {
+    private SELF setValue(String columnName, Object value) {
         columns.add(ColumnReferenceUtil.createWithTableReference(table.name(), columnName));
 
         List<Expression> expressions = getOrCreateExpressionList();
         expressions.add(value == null ? Literal.ofNull() : LiteralUtil.createLiteral(value));
         this.data = new InsertValues(expressions);
-        return this;
+        return self();
     }
 
     /**
@@ -101,9 +107,22 @@ public class InsertBuilder implements StatementBuilder {
      * @throws SQLException if a database error occurs
      */
     public PreparedStatement build(Connection connection) throws SQLException {
+        return prepare(statement(), connection);
+    }
+
+    /** The insert built so far. */
+    protected InsertStatement statement() {
         validateState();
-        InsertStatement statement = getCurrentStatement();
-        PreparedStatementSpec result = specFactory.create(statement);
+        return InsertStatement.builder()
+                .table(table)
+                .columns(columns)
+                .data(data)
+                .build();
+    }
+
+    /** Prepares an insert that returns the generated keys. */
+    protected PreparedStatement prepare(InsertStatement insertStatement, Connection connection) throws SQLException {
+        PreparedStatementSpec result = specFactory.create(insertStatement);
 
         @SuppressWarnings("java:S2095")
         PreparedStatement ps = connection.prepareStatement(result.sql(), Statement.RETURN_GENERATED_KEYS);
@@ -128,13 +147,5 @@ public class InsertBuilder implements StatementBuilder {
                                 + insertValues.valueExpressions().size() + ")");
             }
         }
-    }
-
-    private InsertStatement getCurrentStatement() {
-        return InsertStatement.builder()
-                .table(table)
-                .columns(columns)
-                .data(data)
-                .build();
     }
 }

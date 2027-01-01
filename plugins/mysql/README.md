@@ -91,36 +91,37 @@ FROM `products`
   and with `failOnError()` an error.
 - `withWrapper()` and `withConditionalWrapper()` are refused with an `IllegalArgumentException`: MySQL has no equivalent.
 
-### MERGE
+### INSERT ... ON DUPLICATE KEY UPDATE
 
-MySQL has no `MERGE`: `mergeInto` writes an `INSERT ... SELECT`.
+`onDuplicateKeyUpdate` inserts a row, or updates the one that already has the same key:
 
 ```java
-PreparedStatement ps = mysql.mergeInto("users")
-    .as("tgt")
-    .using("users_updates", "src")
-    .on("tgt", "id", "src", "id")
-    .whenMatched()
-        .set("name", ColumnReference.of("src", "name"))
-    .whenNotMatched()
-        .set("id", ColumnReference.of("src", "id"))
-        .set("name", ColumnReference.of("src", "name"))
+PreparedStatement ps = mysql.insertInto("products")
+    .set("id", 1)
+    .set("name", "Lamp")
+    .set("quantity", 50)
+    .onDuplicateKeyUpdate()
+        .set("quantity", ArithmeticExpression.addition(ColumnReference.of("products", "quantity"), Literal.of(50)))
     .build(connection);
 ```
 
 **Generated SQL:**
 
 ```sql
-INSERT INTO `users` (`id`, `name`)
-SELECT `src`.`id`, `src`.`name` FROM `users_updates` AS `src`
-ON DUPLICATE KEY UPDATE `name` = VALUES(`name`)
+INSERT INTO `products` (`id`, `name`, `quantity`) VALUES (?, ?, ?)
+ON DUPLICATE KEY UPDATE `quantity` = (`quantity` + ?)
 ```
 
-- With `whenMatched()`, MySQL finds the rows that match on the primary key and on the unique keys of the table, not on
-  the condition. So `on(...)` has to name columns that are a key, and compare them with the values that
-  `whenNotMatched()` inserts in them. The library refuses any other comparison with an `IllegalArgumentException`, but
-  it cannot know which columns are a key: that is up to you.
-- With `whenNotMatched()` alone, any condition works: the rows that match are left out with `WHERE NOT EXISTS`.
+- A column in an expression, such as `quantity` above, is the one of the row in the table. MySQL updates the columns in
+  the order of the `set` calls, so an expression reads the new value of a column that is already set.
+- MySQL finds the row on the primary key and on the unique keys of the table: without one of them it always inserts.
+- `executeUpdate()` returns 2 when it changes the row in the table, and 1 when it inserts a new one or when the row in the
+  table already has the same values.
+
+### MERGE
+
+MySQL has no `MERGE`: `mergeInto` is refused with an `UnsupportedOperationException`. For a row at a time use
+[`onDuplicateKeyUpdate`](#insert--on-duplicate-key-update).
 
 ### FULL JOIN
 

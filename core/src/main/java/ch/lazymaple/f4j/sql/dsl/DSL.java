@@ -82,8 +82,8 @@ public class DSL {
         return new FromBuilder(specFactory, Select.of());
     }
 
-    public InsertBuilder insertInto(String tableName) {
-        return new InsertBuilder(specFactory, tableName);
+    public InsertBuilder<?> insertInto(String tableName) {
+        return new StandardInsertBuilder(specFactory, tableName);
     }
 
     public DeleteBuilder deleteFrom(String tableName) {

@@ -77,6 +77,12 @@ public class MysqlDSL extends DSL {
         return new MysqlSelectProjectionBuilder(specFactory, this);
     }
 
+    /** Inserts a row, or updates the one with the same key: {@code .onDuplicateKeyUpdate()}. */
+    @Override
+    public MysqlInsertBuilder insertInto(String tableName) {
+        return new MysqlInsertBuilder(specFactory, tableName);
+    }
+
     /** Creates a table, which on MySQL can hold its indexes: {@code .index("idx_email", "email")}. */
     @Override
     public MysqlCreateTableBuilder createTable(String tableName) {
