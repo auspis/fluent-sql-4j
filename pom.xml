@@ -53,14 +53,14 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.dependency.plugin.version>3.11.0</maven.dependency.plugin.version>
     <maven.compiler.plugin.version>3.16.0</maven.compiler.plugin.version>
-    <maven.surefire.plugin.version>3.6.0</maven.surefire.plugin.version>
-    <maven.failsafe.plugin.version>3.6.0</maven.failsafe.plugin.version>
-    <maven.spotless.plugin.version>3.10.4</maven.spotless.plugin.version>
-    <maven.jar.plugin.version>3.5.0</maven.jar.plugin.version>
+    <maven.surefire.plugin.version>3.7.0</maven.surefire.plugin.version>
+    <maven.failsafe.plugin.version>3.7.0</maven.failsafe.plugin.version>
+    <maven.spotless.plugin.version>3.12.0</maven.spotless.plugin.version>
+    <maven.jar.plugin.version>3.5.1</maven.jar.plugin.version>
     <maven.resource.plugin.version>3.5.0</maven.resource.plugin.version>
-    <maven.exec.plugin.version>3.6.4</maven.exec.plugin.version>
+    <maven.exec.plugin.version>3.8.0</maven.exec.plugin.version>
     <maven.versions.plugin.version>2.26.0</maven.versions.plugin.version>
-    <maven.enforcer.plugin.version>3.6.3</maven.enforcer.plugin.version>
+    <maven.enforcer.plugin.version>3.8.0</maven.enforcer.plugin.version>
     <maven.jacoco.plugin.version>0.8.16</maven.jacoco.plugin.version>
     <maven.sonar-scanner.plugin.version>5.9.0.7382</maven.sonar-scanner.plugin.version>
     <sonar.host.url>https://sonarcloud.io</sonar.host.url>
@@ -71,7 +71,7 @@
     <maven.flatten.plugin.version>1.10.2</maven.flatten.plugin.version>
 
     <!-- Release-only plugin versions -->
-    <maven.source.plugin.version>3.4.0</maven.source.plugin.version>
+    <maven.source.plugin.version>3.5.0</maven.source.plugin.version>
     <maven.javadoc.plugin.version>3.12.0</maven.javadoc.plugin.version>
     <maven.gpg.plugin.version>3.2.8</maven.gpg.plugin.version>
 
@@ -81,7 +81,7 @@
 
     <dep.jackson-core.version>3.3.1</dep.jackson-core.version>
     <dep.semver4j.version>6.2.0</dep.semver4j.version>
-    <dep.slf4j.version>2.0.17</dep.slf4j.version>
+    <dep.slf4j.version>2.0.20</dep.slf4j.version>
 
     <dep.h2.version>2.6.260</dep.h2.version>
     <dep.mysql-connector-java.version>26.10.0</dep.mysql-connector-java.version>
@@ -90,8 +90,7 @@
     <dep.testcontainers.version>2.0.5</dep.testcontainers.version>
     <dep.junit-jupiter.version>6.1.3</dep.junit-jupiter.version>
     <dep.assertj-core.version>3.27.7</dep.assertj-core.version>
-    <dep.mockito-core.version>5.5.0</dep.mockito-core.version>
-    <dep.byte-buddy.version>1.18.11</dep.byte-buddy.version>
+    <dep.mockito-core.version>5.25.0</dep.mockito-core.version>
     <dep.logback-classic.version>1.6.10</dep.logback-classic.version>
     <!-- Run both integration and e2e by default during verify phase -->
     <test.groups.slow>integration,e2e</test.groups.slow>
@@ -183,12 +182,6 @@
         <scope>test</scope>
       </dependency>
       <dependency>
-        <groupId>net.bytebuddy</groupId>
-        <artifactId>byte-buddy-agent</artifactId>
-        <version>${dep.byte-buddy.version}</version>
-        <scope>test</scope>
-      </dependency>
-      <dependency>
         <groupId>ch.qos.logback</groupId>
         <artifactId>logback-classic</artifactId>
         <version>${dep.logback-classic.version}</version>
@@ -210,6 +203,11 @@
     <dependency>
       <groupId>org.assertj</groupId>
       <artifactId>assertj-core</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.mockito</groupId>
+      <artifactId>mockito-core</artifactId>
       <scope>test</scope>
     </dependency>
   </dependencies>
@@ -296,24 +294,13 @@
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-dependency-plugin</artifactId>
           <version>${maven.dependency.plugin.version}</version>
-          <configuration>
-            <artifactItems>
-              <artifactItem>
-                <groupId>net.bytebuddy</groupId>
-                <artifactId>byte-buddy-agent</artifactId>
-                <version>${dep.byte-buddy.version}</version>
-                <outputDirectory>${project.build.directory}/agents</outputDirectory>
-                <destFileName>byte-buddy-agent-${dep.byte-buddy.version}.jar</destFileName>
-              </artifactItem>
-            </artifactItems>
-          </configuration>
           <executions>
             <execution>
-              <id>copy-byte-buddy-agent</id>
+              <!-- sets the path of each dependency as a property, such as that of the Mockito agent -->
+              <id>dependency-paths</id>
               <goals>
-                <goal>copy</goal>
+                <goal>properties</goal>
               </goals>
-              <phase>process-test-resources</phase>
             </execution>
           </executions>
         </plugin>
@@ -356,7 +343,7 @@
         <version>${maven.surefire.plugin.version}</version>
         <configuration>
           <excludedGroups>${test.groups.slow}</excludedGroups>
-          <argLine>${argLine} -javaagent:${project.build.directory}/agents/byte-buddy-agent-${dep.byte-buddy.version}.jar</argLine>
+          <argLine>${argLine} -javaagent:${org.mockito:mockito-core:jar}</argLine>
         </configuration>
       </plugin>
       <plugin>
@@ -370,7 +357,7 @@
             <include>**/*E2E.java</include>
           </includes>
           <groups>${test.groups.slow}</groups>
-          <argLine>${argLine} -javaagent:${project.build.directory}/agents/byte-buddy-agent-${dep.byte-buddy.version}.jar</argLine>
+          <argLine>${argLine} -javaagent:${org.mockito:mockito-core:jar}</argLine>
         </configuration>
         <executions>
           <execution>
@@ -411,7 +398,7 @@
             <configuration>
               <rules>
                 <requireMavenVersion>
-                  <version>[3.6.3,)</version>
+                  <version>[3.9.0,)</version>
                 </requireMavenVersion>
               </rules>
               <fail>true</fail>
