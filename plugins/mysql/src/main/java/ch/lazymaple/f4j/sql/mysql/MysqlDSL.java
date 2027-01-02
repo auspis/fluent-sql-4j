@@ -23,14 +23,16 @@ import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
  * <p>
  * <b>Usage Example:</b>
  * <pre>{@code
- * DSLRegistry registry = DSLRegistry.createWithServiceLoader();
- * MySQLDSL dsl = (MySQLDSL) registry.dslFor("mysql", "8.0.35").orElseThrow();
+ * MysqlDSL mysqlDsl = (MysqlDSL) registry.dslFor("mysql", "8.0.35").orElseThrow();
  *
- * // Use MySQL-specific functions
- * String sql = dsl.select(
- *     dsl.groupConcat("name", ", ").as("names"),
- *     dsl.ifExpr(dsl.gt("age", 18), "'adult'", "'minor'").as("age_group")
- * ).from("users").build();
+ * PreparedStatement preparedStatement = mysqlDsl.select()
+ *     .column("category")
+ *     .groupConcat("name").separator(", ").as("names")
+ *     .ifExpr().when("age").gt(18).then("adult").otherwise("minor").as("age_group")
+ *     .from("users")
+ *     .groupBy()
+ *         .column("category")
+ *     .build(connection);
  * }</pre>
  *
  * @see DSL
@@ -54,20 +56,6 @@ public class MysqlDSL extends DSL {
      * <p>
      * This method overrides the base {@link DSL#select()} to return a MySQL-specific
      * builder that includes custom MySQL functions in the fluent API chain.
-     * <p>
-     * <b>Usage Example:</b>
-     * <pre>{@code
-     * MysqlDSL dsl = (MysqlDSL) registry.dslFor("mysql", "8.0.35").orElseThrow();
-     *
-     * String sql = dsl.select()
-     *     .column("category")
-     *     .groupConcat("name")
-     *         .separator(", ")
-     *         .as("names")
-     *     .countStar().as("total")
-     *     .from("users")
-     *     .build();
-     * }</pre>
      *
      * @return a MySQL-specific SELECT projection builder for fluent query construction
      */
@@ -94,19 +82,6 @@ public class MysqlDSL extends DSL {
      * <p>
      * GROUP_CONCAT concatenates values from multiple rows into a single string,
      * with an optional separator between values.
-     * <p>
-     * <b>Example:</b>
-     * <pre>{@code
-     * dsl.select(
-     *     "category",
-     *     dsl.groupConcat("product_name", ", ").as("products")
-     * )
-     * .from("products")
-     * .groupBy("category")
-     * .build();
-     * // Result: SELECT category, GROUP_CONCAT(product_name SEPARATOR ', ') AS products
-     * //         FROM products GROUP BY category
-     * }</pre>
      *
      * @param column the column to concatenate
      * @param separator the separator between values (e.g., ", ", "|", etc.)

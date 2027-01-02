@@ -21,11 +21,7 @@ import ch.lazymaple.f4j.sql.plugin.SqlDialectPluginProvider;
  * <b>Usage:</b>
  * <p>
  * Developers do not typically interact with this class directly. Instead, the plugin
- * is discovered automatically when creating a registry:
- * <pre>{@code
- * SqlDialectRegistry registry = SqlDialectRegistry.createWithServiceLoader();
- * // PostgreSQL plugin is now available in the registry
- * }</pre>
+ * is discovered automatically when creating a registry.
  *
  * @see SqlDialectPluginProvider
  * @see PostgreSqlDialectPlugin

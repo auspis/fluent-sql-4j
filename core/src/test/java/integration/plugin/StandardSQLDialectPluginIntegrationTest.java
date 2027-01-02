@@ -32,7 +32,7 @@ import ch.lazymaple.f4j.sql.testsupport.TestDatabaseUtil;
 import ch.lazymaple.f4j.sql.testsupport.annotation.IntegrationTest;
 
 /**
- * Integration tests for StandardSQLDialectPlugin with SqlDialectRegistry and H2 database.
+ * Integration tests for StandardSQLDialectPlugin with SqlDialectPluginRegistry and H2 database.
  * Tests the complete integration between standard SQL plugin, registry system,
  * ServiceLoader discovery, SQL rendering, and database operations.
  */

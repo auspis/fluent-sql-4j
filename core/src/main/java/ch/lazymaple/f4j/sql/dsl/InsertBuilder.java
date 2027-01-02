@@ -129,16 +129,17 @@ public abstract class InsertBuilder<SELF extends InsertBuilder<SELF>> implements
      * <p>
      * <strong>Important:</strong> The caller is responsible for closing the returned
      * PreparedStatement. Use try-with-resources to ensure proper resource cleanup:
-     * <pre>
-     * try (PreparedStatement ps = builder.build(connection)) {
-     *     ps.executeUpdate();
-     *     try (ResultSet generatedKeys = ps.getGeneratedKeys()) {
+     * <pre>{@code
+     * try (PreparedStatement preparedStatement =
+     *         dsl.insertInto("users").set("name", "John").build(connection)) {
+     *     preparedStatement.executeUpdate();
+     *     try (ResultSet generatedKeys = preparedStatement.getGeneratedKeys()) {
      *         if (generatedKeys.next()) {
      *             long id = generatedKeys.getLong(1);
      *         }
      *     }
      * }
-     * </pre>
+     * }</pre>
      *
      * @param connection the database connection
      * @return a PreparedStatement configured for auto-generated key retrieval

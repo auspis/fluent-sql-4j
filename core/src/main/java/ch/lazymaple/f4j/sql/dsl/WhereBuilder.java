@@ -20,7 +20,7 @@ import ch.lazymaple.f4j.sql.ast.expression.ColumnReferenceUtil;
  *     .column("name").eq("John")
  *     .and()
  *     .jsonValue("info", "$.city").eq("Rome")
- *     .build();
+ *     .build(connection);
  * }</pre>
  */
 public class WhereBuilder<T extends SupportsWhere<T>> {
@@ -53,14 +53,6 @@ public class WhereBuilder<T extends SupportsWhere<T>> {
      * <p>
      * This method is suitable for multi-table queries (e.g., with JOINs) where you need to
      * reference columns from specific tables.
-     * <p>
-     * Example:
-     * <pre>{@code
-     * .where()
-     * .column("u", "age").gt(18)
-     * .and()
-     * .column("o", "status").eq("COMPLETED")
-     * }</pre>
      *
      * @param alias the table alias (must not contain dot notation)
      * @param column the column name (must not contain dot notation)
@@ -74,12 +66,6 @@ public class WhereBuilder<T extends SupportsWhere<T>> {
 
     /**
      * Start a JSON_EXISTS condition.
-     * <p>
-     * Example:
-     * <pre>{@code
-     * .where()
-     * .jsonExists("info", "$.email").exists()
-     * }</pre>
      *
      * @param column the column containing JSON data
      * @param path the JSON path expression
@@ -103,12 +89,6 @@ public class WhereBuilder<T extends SupportsWhere<T>> {
 
     /**
      * Start a JSON_VALUE condition.
-     * <p>
-     * Example:
-     * <pre>{@code
-     * .where()
-     * .jsonValue("info", "$.city").eq("Rome")
-     * }</pre>
      *
      * @param column the column containing JSON data
      * @param path the JSON path expression
@@ -133,12 +113,6 @@ public class WhereBuilder<T extends SupportsWhere<T>> {
 
     /**
      * Start a JSON_QUERY condition.
-     * <p>
-     * Example:
-     * <pre>{@code
-     * .where()
-     * .jsonQuery("info", "$.tags").isNotNull()
-     * }</pre>
      *
      * @param column the column containing JSON data
      * @param path the JSON path expression

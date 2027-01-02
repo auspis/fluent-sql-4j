@@ -12,18 +12,12 @@ package ch.lazymaple.f4j.sql.plugin;
  * <p>
  * <b>Example implementation:</b>
  * <pre>{@code
- * public class MySqlPluginProvider implements SqlDialectPluginProvider {
+ * public class MyDbPluginProvider implements SqlDialectPluginProvider {
  *     @Override
  *     public SqlDialectPlugin get() {
- *         return new SqlDialectPlugin(
- *             "mysql",
- *             "^8.0.0",
- *             () -> new MysqlDSL(createPreparedStatementSpecFactory())
- *         );
- *     }
- *
- *     private PreparedStatementSpecFactory createPreparedStatementSpecFactory() {
- *         // Build and return the dialect-specific factory
+ *         PreparedStatementSpecFactory specFactory =
+ *             new PreparedStatementSpecFactory(AstToPreparedStatementSpecVisitor.builder().build());
+ *         return new SqlDialectPlugin("mydb", "^8.0.0", hookFactory -> new DSL(specFactory));
  *     }
  * }
  * }</pre>

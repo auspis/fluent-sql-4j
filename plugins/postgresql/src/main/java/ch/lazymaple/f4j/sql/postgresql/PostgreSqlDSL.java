@@ -26,6 +26,13 @@ import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
  *   <li>DATE_TRUNC - Truncate date to specified precision</li>
  *   <li>AGE - Calculate interval between dates</li>
  * </ul>
+ * <p>
+ * <pre>{@code
+ * dsl.select()
+ *     .expression(dsl.stringAgg("name").separator(", ").build(), "names")
+ *     .from("users")
+ *     .build(connection);
+ * }</pre>
  */
 public class PostgreSqlDSL extends DSL {
 

@@ -27,7 +27,7 @@ import ch.lazymaple.f4j.sql.testsupport.TestDatabaseUtil;
 import ch.lazymaple.f4j.sql.testsupport.annotation.E2ETest;
 
 /**
- * End-to-end tests for StandardSQLDialectPlugin with SqlDialectRegistry.
+ * End-to-end tests for StandardSQLDialectPlugin with SqlDialectPluginRegistry.
  * <p>
  * These tests verify that the plugin integrates correctly with the registry,
  * is discoverable via ServiceLoader, and produces functional SQL renderers

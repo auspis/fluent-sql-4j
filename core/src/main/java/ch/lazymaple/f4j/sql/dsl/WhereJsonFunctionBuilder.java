@@ -23,7 +23,7 @@ import ch.lazymaple.f4j.sql.ast.predicate.IsNull;
  *     .jsonValue("info", "$.city").eq("Rome")
  *     .and()
  *     .jsonQuery("info", "$.tags").isNotNull()
- *     .build();
+ *     .build(connection);
  * }</pre>
  */
 public class WhereJsonFunctionBuilder<T extends SupportsWhere<T>> {

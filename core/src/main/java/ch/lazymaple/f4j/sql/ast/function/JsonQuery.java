@@ -31,7 +31,7 @@ import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
  * JsonQuery complete = new JsonQuery(
  *     ColumnReference.of("products", "data"),
  *     Literal.of("$.items"),
- *     "JSON",
+ *     DataType.named("JSON"),
  *     WrapperBehavior.WITH_WRAPPER,
  *     OnEmptyBehavior.defaultValue("[]"),
  *     BehaviorKind.ERROR

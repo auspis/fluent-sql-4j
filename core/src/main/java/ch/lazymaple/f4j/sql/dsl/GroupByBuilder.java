@@ -24,9 +24,10 @@ import ch.lazymaple.f4j.sql.ast.query.GroupBy;
  *     .from("users").as("u")
  *     .innerJoin("orders").as("o").on("u", "id", "o", "user_id")
  *     .groupBy()
- *         .column("country")         // From base table (users)
- *         .column("o", "status")     // From joined table
- *     .orderBy("total_sales")
+ *         .column("u", "country")    // From the base table (users)
+ *         .column("o", "status")     // From the joined table
+ *     .orderBy()
+ *         .asc("u", "country")
  *     .build(connection);
  * }</pre>
  */

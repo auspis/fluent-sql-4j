@@ -13,12 +13,7 @@ class PsUtil {
      * Creates and returns a PreparedStatement with bound parameters from a PreparedStatementSpec.
      * <p>
      * <strong>Note:</strong> The caller is responsible for closing the returned PreparedStatement.
-     * Consider using try-with-resources:
-     * <pre>
-     * try (PreparedStatement ps = PsUtil.preparedStatement(spec, connection)) {
-     *     // use ps
-     * }
-     * </pre>
+     * Consider using try-with-resources.
      *
      * @param spec the PreparedStatementSpec containing SQL and parameters
      * @param connection the database connection

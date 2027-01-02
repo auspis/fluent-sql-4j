@@ -24,9 +24,9 @@ import ch.lazymaple.f4j.sql.hook.BuildHookFactory;
  *     .identifierQuoting(new IdentifierQuoting('`', '`'))
  *     .build();
  * PreparedStatementSpecFactory specFactory = new PreparedStatementSpecFactory(astToPsSpecVisitor);
- *
  * // Create PreparedStatementSpec
- * PreparedStatementSpec spec = specFactory.create(selectStatement);
+ * PreparedStatementSpec spec = specFactory.create(
+ *     TruncateStatement.builder().table(new TableIdentifier("orders")).build());
  * String sql = spec.sql();
  * List<Object> params = spec.parameters();
  * }</pre>

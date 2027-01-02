@@ -213,12 +213,6 @@ public class SelectBuilder implements SupportsWhere<SelectBuilder>, StatementBui
     /**
      * Start a GROUP BY clause with explicit column references supporting aliases.
      * Use this method for multi-table queries where you need to group by columns from different tables.
-     * <pre>
-     * .groupBy()
-     *     .column("country")
-     *     .column("o", "year")
-     *     .having()...
-     * </pre>
      *
      * @return a GroupByBuilder to specify columns with optional aliases
      */
@@ -236,16 +230,6 @@ public class SelectBuilder implements SupportsWhere<SelectBuilder>, StatementBui
      *
      * <p>Use this method to define the ordering of query results with a fluent API that supports
      * both ascending and descending order for columns from single-table or multi-table contexts.
-     *
-     * <p>Example usage:
-     * <pre>{@code
-     * dsl.select("name", "age")
-     *     .from("users")
-     *     .orderBy()
-     *         .asc("name")
-     *         .desc("age")
-     *     .build(connection);
-     * }</pre>
      *
      * @return a new OrderByBuilder for defining ORDER BY clauses
      */

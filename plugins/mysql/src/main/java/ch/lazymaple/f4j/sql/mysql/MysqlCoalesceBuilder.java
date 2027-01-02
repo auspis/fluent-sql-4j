@@ -21,13 +21,13 @@ import ch.lazymaple.f4j.sql.ast.function.StandardFunction;
  * <pre>{@code
  * dsl.select()
  *     .coalesce()
- *         .add("mobile_phone")
- *         .add("home_phone")
- *         .add("users", "work_phone")
- *         .addLiteral("no-phone")
+ *         .column("mobile_phone")
+ *         .column("home_phone")
+ *         .column("users", "work_phone")
+ *         .literal("no-phone")
  *         .as("contact_number")
  *     .from("users")
- *     .build();
+ *     .build(connection);
  * // Result: SELECT COALESCE(mobile_phone, home_phone, users.work_phone, 'no-phone') AS contact_number FROM users
  * }</pre>
  */

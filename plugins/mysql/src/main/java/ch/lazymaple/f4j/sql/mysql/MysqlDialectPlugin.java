@@ -178,15 +178,6 @@ public final class MysqlDialectPlugin {
      * Returns a {@link MysqlDSL} instance configured with
      * the MySQL PreparedStatement spec factory. This DSL provides MySQL-specific custom functions like
      * {@code GROUP_CONCAT}, {@code IF}, {@code DATE_FORMAT}, {@code NOW()}, etc.
-     * <p>
-     * <b>Example usage:</b>
-     * <pre>{@code
-     * MysqlDSL dsl =
-     *     (MysqlDSL) MysqlDialectPlugin.instance().createDSL(new ServiceLoaderBuildHookFactory());
-     * PreparedStatement ps = dsl.select(
-     *     dsl.groupConcat("name", ", ").as("names")
-     * ).from("users").build(connection);
-     * }</pre>
      *
      * @return a new {@link ch.lazymaple.f4j.sql.mysql.MysqlDSL} instance configured for MySQL, never {@code null}
      */
@@ -199,13 +190,6 @@ public final class MysqlDialectPlugin {
      * <p>
      * This method is thread-safe and always returns the same instance. The plugin
      * is immutable and can be safely shared across threads.
-     * <p>
-     * <b>Example usage:</b>
-     * <pre>{@code
-     * SqlDialectPlugin plugin = MysqlDialectPlugin.instance();
-     * PreparedStatementSpecFactory specFactory =
-     *     plugin.createDSL(new ServiceLoaderBuildHookFactory()).getSpecFactory();
-     * }</pre>
      *
      * @return the singleton MySQL dialect plugin instance, never {@code null}
      */

@@ -21,11 +21,7 @@ import ch.lazymaple.f4j.sql.plugin.SqlDialectPluginProvider;
  * <b>Usage:</b>
  * <p>
  * Developers do not typically interact with this class directly. Instead, the plugin
- * is automatically discovered when creating a registry with ServiceLoader:
- * <pre>{@code
- * SqlDialectRegistry registry = SqlDialectRegistry.createWithServiceLoader();
- * // MySQLDialectPlugin is now registered and available
- * }</pre>
+ * is automatically discovered when creating a registry with ServiceLoader.
  * <p>
  * <b>Thread Safety:</b>
  * <p>

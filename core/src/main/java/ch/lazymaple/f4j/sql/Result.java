@@ -46,21 +46,6 @@ public sealed interface Result<T> {
      * <p>
      * This is the fundamental catamorphism for the Result type. It forces you to handle
      * both the success and failure cases explicitly, returning a single unified type.
-     * <p>
-     * <b>Example usage:</b>
-     * <pre>{@code
-     * String message = registry.dslFor("mysql", "8.0.35")
-     *     .fold(
-     *         dsl -> "Successfully loaded: " + dsl.getDialect(),
-     *         error -> "Failed to load DSL: " + error
-     *     );
-     *
-     * int count = someOperation()
-     *     .fold(
-     *         success -> success.size(),
-     *         error -> 0
-     *     );
-     * }</pre>
      *
      * @param <U> the type of the result after folding
      * @param onSuccess the function to apply if this is a Success
@@ -79,13 +64,6 @@ public sealed interface Result<T> {
      * <p>
      * This method is useful for logging or other side effects while maintaining the functional
      * chain. The consumer is only called if this is a {@link Success}.
-     * <p>
-     * <b>Example usage:</b>
-     * <pre>{@code
-     * DSL dsl = registry.dslFor("mysql", "8.0.35")
-     *     .peek(d -> logger.info("MySQL DSL loaded successfully"))
-     *     .orElseThrow();
-     * }</pre>
      *
      * @param consumer the action to perform on the success value
      * @return this result unchanged
@@ -116,12 +94,6 @@ public sealed interface Result<T> {
      * <p>
      * Unlike {@link #orElse(Object)}, the supplier is only called if this is a {@link Failure},
      * making it suitable for expensive fallback operations.
-     * <p>
-     * <b>Example usage:</b>
-     * <pre>{@code
-     * DSL dsl = registry.dslFor("exotic-db", "1.0")
-     *     .orElseGet(() -> registry.dslFor("standardsql", "2008").orElseThrow());
-     * }</pre>
      *
      * @param supplier the supplier to compute the default value
      * @return the success value or the computed default

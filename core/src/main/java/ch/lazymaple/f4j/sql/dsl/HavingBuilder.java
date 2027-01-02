@@ -13,14 +13,17 @@ import ch.lazymaple.f4j.sql.ast.expression.ColumnReferenceUtil;
  * <p>
  * Example usage:
  * <pre>{@code
- * dsl.select("category", "COUNT(*)")
+ * dsl.select()
+ *     .column("category")
+ *     .countStar().as("total")
  *     .from("products")
- *     .groupBy("category")
+ *     .groupBy()
+ *         .column("category")
  *     .having()
- *     .column("COUNT(*)").gt(5)
- *     .and()
- *     .column("AVG(price)").gte(100)
- *     .build();
+ *         .column("category").ne("archived")
+ *     .andHaving()
+ *         .column("category").ne("draft")
+ *     .build(connection);
  * }</pre>
  */
 public class HavingBuilder {
@@ -53,14 +56,6 @@ public class HavingBuilder {
      * <p>
      * This method is suitable for multi-table queries (e.g., with JOINs) where you need to
      * reference columns from specific tables in HAVING conditions.
-     * <p>
-     * Example:
-     * <pre>{@code
-     * .having()
-     * .column("o", "total").gt(100)
-     * .and()
-     * .column("c", "count").gte(5)
-     * }</pre>
      *
      * @param alias the table alias (must not contain dot notation)
      * @param column the column name (must not contain dot notation)

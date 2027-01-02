@@ -126,19 +126,6 @@ public final class PostgreSqlDialectPlugin {
      * Returns a {@link PostgreSqlDSL} instance configured with
      * the PostgreSQL PreparedStatement spec factory. This DSL provides PostgreSQL-specific custom functions like
      * {@code STRING_AGG}, {@code ARRAY_AGG}, {@code JSONB_AGG}, {@code TO_CHAR}, etc.
-     * <p>
-     * <b>Example usage:</b>
-     * <pre>{@code
-     * PostgreSqlDSL dsl =
-     *     (PostgreSqlDSL) PostgreSqlDialectPlugin.instance().createDSL(new ServiceLoaderBuildHookFactory());
-     * PreparedStatement ps = dsl.select(
-     *     dsl.stringAgg("name")
-     *         .separator(", ")
-     *         .orderBy("name")
-     *         .build()
-     *         .as("names")
-     * ).from("users").build(connection);
-     * }</pre>
      *
      * @return a new {@link PostgreSqlDSL} instance configured for PostgreSQL, never {@code null}
      */
@@ -151,13 +138,6 @@ public final class PostgreSqlDialectPlugin {
      * <p>
      * This method is thread-safe and always returns the same instance. The plugin
      * is immutable and can be safely shared across threads.
-     * <p>
-     * <b>Example usage:</b>
-     * <pre>{@code
-     * SqlDialectPlugin plugin = PostgreSqlDialectPlugin.instance();
-     * PreparedStatementSpecFactory specFactory =
-     *     plugin.createDSL(new ServiceLoaderBuildHookFactory()).getSpecFactory();
-     * }</pre>
      *
      * @return the singleton PostgreSQL dialect plugin instance, never {@code null}
      */

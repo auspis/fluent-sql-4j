@@ -130,13 +130,6 @@ public final class StandardSQLDialectPlugin {
      * <p>
      * This method is thread-safe and always returns the same instance. The plugin
      * is immutable and can be safely shared across threads.
-     * <p>
-     * <b>Example usage:</b>
-     * <pre>{@code
-     * SqlDialectPlugin plugin = StandardSQLDialectPlugin.instance();
-     * PreparedStatementSpecFactory specFactory =
-     *     plugin.createDSL(new ServiceLoaderBuildHookFactory()).getSpecFactory();
-     * }</pre>
      *
      * @return the singleton Standard SQL:2008 dialect plugin instance, never {@code null}
      */

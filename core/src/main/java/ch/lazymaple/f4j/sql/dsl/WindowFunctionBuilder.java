@@ -27,9 +27,10 @@ import ch.lazymaple.f4j.sql.ast.query.Sorting;
  * dsl.select()
  *     .rowNumber()
  *         .partitionBy("department")
- *         .orderBy("salary", "DESC")
+ *         .orderByDesc("salary")
  *         .as("rank")
  *     .from("employees")
+ *     .build(connection);
  * }</pre>
  *
  * @param <PARENT> the type of the parent projection builder
@@ -210,6 +211,7 @@ public class WindowFunctionBuilder<PARENT extends SelectProjectionBuilder<PARENT
      *     .column("name")
      *     .rowNumber().partitionBy("dept").column("salary")  // finalize window function
      *     .from("employees")
+     *     .build(connection);
      * }</pre>
      *
      * @param column the column name to add

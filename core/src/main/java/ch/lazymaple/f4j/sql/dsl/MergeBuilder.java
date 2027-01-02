@@ -182,12 +182,7 @@ public class MergeBuilder implements StatementBuilder {
      * Builds and returns a PreparedStatement with bound parameters.
      * <p>
      * <strong>Note:</strong> The caller is responsible for closing the returned PreparedStatement.
-     * Consider using try-with-resources:
-     * <pre>
-     * try (PreparedStatement ps = builder.build(connection)) {
-     *     // use ps
-     * }
-     * </pre>
+     * Consider using try-with-resources.
      *
      * @param connection the database connection
      * @return a PreparedStatement ready for execution
@@ -327,12 +322,7 @@ public class MergeBuilder implements StatementBuilder {
          * Builds and returns a PreparedStatement with bound parameters.
          * <p>
          * <strong>Note:</strong> The caller is responsible for closing the returned PreparedStatement.
-         * Consider using try-with-resources:
-         * <pre>
-         * try (PreparedStatement ps = builder.build(connection)) {
-         *     // use ps
-         * }
-         * </pre>
+         * Consider using try-with-resources.
          *
          * @param connection the database connection
          * @return a PreparedStatement ready for execution
@@ -429,12 +419,7 @@ public class MergeBuilder implements StatementBuilder {
          * Builds and returns a PreparedStatement with bound parameters.
          * <p>
          * <strong>Note:</strong> The caller is responsible for closing the returned PreparedStatement.
-         * Consider using try-with-resources:
-         * <pre>
-         * try (PreparedStatement ps = builder.build(connection)) {
-         *     // use ps
-         * }
-         * </pre>
+         * Consider using try-with-resources.
          *
          * @param connection the database connection
          * @return a PreparedStatement ready for execution

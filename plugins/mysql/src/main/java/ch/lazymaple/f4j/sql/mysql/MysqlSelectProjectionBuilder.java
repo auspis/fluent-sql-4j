@@ -21,13 +21,13 @@ import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
  * <p>
  * Example usage:
  * <pre>{@code
- * MysqlDSL dsl = ...;
  * dsl.select()
  *     .column("category")
  *     .groupConcat("product_name").separator(", ").as("products")
  *     .from("products")
- *     .groupBy("category")
- *     .build();
+ *     .groupBy()
+ *         .column("category")
+ *     .build(connection);
  * }</pre>
  */
 public class MysqlSelectProjectionBuilder extends SelectProjectionBuilder<MysqlSelectProjectionBuilder> {
@@ -44,18 +44,6 @@ public class MysqlSelectProjectionBuilder extends SelectProjectionBuilder<MysqlS
      * <p>
      * GROUP_CONCAT concatenates values from multiple rows into a single string,
      * with a configurable separator.
-     * <p>
-     * Example:
-     * <pre>{@code
-     * dsl.select()
-     *     .column("category")
-     *     .groupConcat("product_name").separator(", ").as("products")
-     *     .from("products")
-     *     .groupBy("category")
-     *     .build();
-     * // Result: SELECT category, GROUP_CONCAT(product_name SEPARATOR ', ') AS products
-     * //         FROM products GROUP BY category
-     * }</pre>
      *
      * @param column the column to concatenate
      * @return a MysqlGroupConcatBuilder for further configuration
@@ -92,7 +80,7 @@ public class MysqlSelectProjectionBuilder extends SelectProjectionBuilder<MysqlS
      *         .otherwise("minor")
      *         .as("age_category")
      *     .from("users")
-     *     .build();
+     *     .build(connection);
      * // Result: SELECT name, age, IF(age >= 18, 'adult', 'minor') AS age_category FROM users
      * }</pre>
      *
@@ -125,15 +113,6 @@ public class MysqlSelectProjectionBuilder extends SelectProjectionBuilder<MysqlS
      * Adds a MySQL IFNULL function with column reference (no table).
      * <p>
      * IFNULL returns the column value if not NULL, otherwise returns the default value.
-     * <p>
-     * Example:
-     * <pre>{@code
-     * dsl.select()
-     *     .ifnull("email", "no-email@example.com").as("contact_email")
-     *     .from("users")
-     *     .build();
-     * // Result: SELECT IFNULL(email, 'no-email@example.com') AS contact_email FROM users
-     * }</pre>
      *
      * @param column the column name
      * @param defaultValue the default value if column is NULL
@@ -188,19 +167,6 @@ public class MysqlSelectProjectionBuilder extends SelectProjectionBuilder<MysqlS
      * Starts building a MySQL CONCAT function.
      * <p>
      * CONCAT combines multiple string values into a single string.
-     * <p>
-     * Example:
-     * <pre>{@code
-     * dsl.select()
-     *     .concat()
-     *         .column("first_name")
-     *         .literal(" ")
-     *         .column("users", "last_name")
-     *         .as("full_name")
-     *     .from("users")
-     *     .build();
-     * // Result: SELECT CONCAT(first_name, ' ', users.last_name) AS full_name FROM users
-     * }</pre>
      *
      * @return a MysqlConcatBuilder for building the CONCAT expression
      */
@@ -213,19 +179,6 @@ public class MysqlSelectProjectionBuilder extends SelectProjectionBuilder<MysqlS
      * Starts building a MySQL COALESCE function.
      * <p>
      * COALESCE returns the first non-NULL expression from the list.
-     * <p>
-     * Example:
-     * <pre>{@code
-     * dsl.select()
-     *     .coalesce()
-     *         .column("mobile_phone")
-     *         .column("home_phone")
-     *         .literal("no-phone")
-     *         .as("contact_number")
-     *     .from("users")
-     *     .build();
-     * // Result: SELECT COALESCE(mobile_phone, home_phone, 'no-phone') AS contact_number FROM users
-     * }</pre>
      *
      * @return a MysqlCoalesceBuilder for building the COALESCE expression
      */

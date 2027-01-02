@@ -17,15 +17,15 @@ import ch.lazymaple.f4j.sql.ast.predicate.Predicate;
  * <p>
  * <b>Example Usage:</b>
  * <pre>{@code
- * Predicate condition = Comparison.gte(ColumnReference.of("age"), Literal.of(18));
- * ScalarExpression wrappedCondition = new PredicateExpression(condition);
+ * Predicate adult = Comparison.gte(ColumnReference.of("users", "age"), Literal.of(18));
+ * ScalarExpression wrapped = new PredicateExpression(adult);
  *
  * CustomFunctionCall ifCall = new CustomFunctionCall(
- *     "IF",
- *     List.of(wrappedCondition, Literal.of("adult"), Literal.of("minor")),
+ *     FunctionName.named("IF"),
+ *     List.of(wrapped, Literal.of("adult"), Literal.of("minor")),
  *     Map.of()
  * );
- * // Renders as: IF(age >= 18, 'adult', 'minor')
+ * // On MySQL, selected from users: IF(`age` >= ?, ?, ?)
  * }</pre>
  *
  * @param predicate the predicate to wrap as a scalar expression

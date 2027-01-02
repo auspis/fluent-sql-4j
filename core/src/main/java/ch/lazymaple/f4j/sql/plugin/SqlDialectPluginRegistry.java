@@ -30,30 +30,22 @@ import ch.lazymaple.f4j.sql.Result.Success;
  * <p>
  * <b>Creating a registry:</b>
  * <pre>{@code
- * // Load plugins via ServiceLoader
- * SqlDialectRegistry registry = SqlDialectRegistry.createWithServiceLoader();
+ * // The plugins found by the ServiceLoader
+ * SqlDialectPluginRegistry loaded = SqlDialectPluginRegistry.createWithServiceLoader();
  *
- * // Create empty registry
- * SqlDialectRegistry registry = SqlDialectRegistry.empty();
- *
- * // Create with specific plugins
- * SqlDialectRegistry registry = SqlDialectRegistry.of(List.of(plugin1, plugin2));
+ * // Registration returns a new registry: the empty one stays empty
+ * SqlDialectPluginRegistry empty = SqlDialectPluginRegistry.empty();
+ * SqlDialectPluginRegistry extended = empty.register(StandardSQLDialectPlugin.instance());
  * }</pre>
  * <p>
  * <b>Using the registry:</b>
  * <pre>{@code
- * Result<SqlDialectPlugin> result = registry.getPlugin("mysql", "8.0.35");
+ * SqlDialectPluginRegistry plugins = SqlDialectPluginRegistry.createWithServiceLoader();
  *
- * switch (result) {
- *     case Success<SqlDialectPlugin>(SqlDialectPlugin plugin) -> // use plugin metadata
- *     case Failure<SqlDialectPlugin>(String error) -> logger.error("Could not resolve dialect: {}", error);
+ * switch (plugins.getPlugin("mysql", "8.0.35")) {
+ *     case Result.Success<SqlDialectPlugin>(SqlDialectPlugin plugin) -> System.out.println(plugin.dialectName());
+ *     case Result.Failure<SqlDialectPlugin>(String message) -> System.err.println(message);
  * }
- * }</pre>
- * <p>
- * <b>Registering plugins:</b>
- * <pre>{@code
- * // Registration returns a NEW registry instance
- * SqlDialectRegistry newRegistry = registry.register(customPlugin);
  * }</pre>
  *
  * @see SqlDialectPlugin
@@ -153,13 +145,6 @@ public final class SqlDialectPluginRegistry {
      * <p>
      * This immutable approach ensures thread safety and makes the registry
      * behavior predictable and testable.
-     * <p>
-     * <b>Example:</b>
-     * <pre>{@code
-     * SqlDialectRegistry registry = SqlDialectRegistry.empty();
-     * SqlDialectRegistry newRegistry = registry.register(plugin1).register(plugin2);
-     * // registry is still empty, newRegistry contains both plugins
-     * }</pre>
      *
      * @param plugin the plugin to register, must not be {@code null}
      * @return a new registry instance containing this plugin and all existing plugins

@@ -23,16 +23,16 @@ import ch.lazymaple.f4j.sql.ast.expression.ScalarExpression;
  * JsonValue withType = new JsonValue(
  *     ColumnReference.of("products", "data"),
  *     Literal.of("$.price"),
- *     "DECIMAL(10,2)"
+ *     DataType.decimal(10, 2)
  * );
  *
  * // With all options
  * JsonValue complete = new JsonValue(
  *     ColumnReference.of("products", "data"),
  *     Literal.of("$.price"),
- *     "DECIMAL(10,2)",
+ *     DataType.decimal(10, 2),
  *     OnEmptyBehavior.defaultValue("0.0"),
- *     BehaviorKind.NULL
+ *     BehaviorKind.ERROR
  * );
  * }</pre>
  */

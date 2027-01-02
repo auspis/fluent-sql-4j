@@ -21,30 +21,24 @@ import ch.lazymaple.f4j.sql.plugin.SqlDialectResolver;
  * <p>
  * <b>Creating a registry:</b>
  * <pre>{@code
- * // Load plugins via ServiceLoader
+ * // The plugins found by the ServiceLoader
  * DSLRegistry registry = DSLRegistry.createWithServiceLoader();
  *
- * // Create with custom plugin registry
- * SqlDialectPluginRegistry pluginRegistry = SqlDialectPluginRegistry.of(List.of(plugin));
- * DSLRegistry registry = DSLRegistry.of(pluginRegistry);
+ * // Only the plugins you choose
+ * DSLRegistry chosen = DSLRegistry.of(SqlDialectPluginRegistry.of(List.of(StandardSQLDialectPlugin.instance())));
  * }</pre>
  * <p>
  * <b>Using the registry:</b>
  * <pre>{@code
- * DSLRegistry registry = DSLRegistry.createWithServiceLoader();
- * Result<DSL> result = registry.dslFor("mysql", "8.0.35");
- *
- * // Use pattern matching
- * switch (result) {
- *     case Success<DSL>(DSL dsl) -> {
- *         String sql = dsl.select("name").from("users").build();
- *     }
- *     case Failure<DSL> f -> System.err.println(f.message());
+ * // Handle both outcomes
+ * switch (registry.dslFor("mysql", "8.0.35")) {
+ *     case Result.Success<DSL>(DSL mysqlDsl) -> mysqlDsl.select("name").from("users").build(connection);
+ *     case Result.Failure<DSL>(String message) -> System.err.println(message);
  * }
  *
- * // Or use helper methods
- * DSL dsl = registry.dslFor("mysql", "8.0.35").orElseThrow();
- * String sql = dsl.select("name").from("users").build();
+ * // Or fail when the dialect is not supported
+ * DSL mysqlDsl = registry.dslFor("mysql", "8.0.35").orElseThrow();
+ * PreparedStatement preparedStatement = mysqlDsl.select("name").from("users").build(connection);
  * }</pre>
  * <p>
  * <b>Benefits:</b>
@@ -119,7 +113,7 @@ public final class DSLRegistry {
      * <pre>{@code
      * BuildHookFactory combined = BuildHookFactory.composite(
      *     new ServiceLoaderBuildHookFactory(),
-     *     () -> new MetricsCounterHook(registry)
+     *     BuildHookFactory.nullObject() // your own factory
      * );
      * DSLRegistry dslRegistry = DSLRegistry.create(combined);
      * }</pre>

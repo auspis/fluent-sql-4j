@@ -25,19 +25,12 @@ import ch.lazymaple.f4j.sql.hook.BuildHookFactory;
  * <p>
  * <b>Example usage with SemVer:</b>
  * <pre>{@code
- * var plugin = new SqlDialectPlugin(
- *     "mysql",
- *     "^8.0.0",  // Supports all MySQL 8.x versions
- *     MySQLDialectPlugin::createMySqlDSL
- * );
- * }</pre>
- * <p>
- * <b>Example usage with non-SemVer (exact match):</b>
- * <pre>{@code
- * var plugin = new SqlDialectPlugin(
- *     "standardsql",
- *     "2008",  // Supports exactly SQL:2008 standard
- *     StandardSQLDialectPlugin::createStandardSql2008DSL
+ * PreparedStatementSpecFactory specFactory =
+ *     new PreparedStatementSpecFactory(AstToPreparedStatementSpecVisitor.builder().build());
+ * SqlDialectPlugin plugin = new SqlDialectPlugin(
+ *     "mydb",
+ *     "^8.0.0",  // Supports all 8.x versions
+ *     hookFactory -> new DSL(specFactory)
  * );
  * }</pre>
  * <p>
@@ -91,13 +84,6 @@ public record SqlDialectPlugin(String dialectName, String dialectVersion, Functi
      * returns either the base {@link DSL} class or a dialect-specific extension that
      * provides additional custom functions (e.g., {@code MySQLDSL} with MySQL-specific
      * functions like {@code GROUP_CONCAT}, {@code IF}, {@code DATE_FORMAT}).
-     * <p>
-     * <b>Example usage:</b>
-     * <pre>{@code
-     * SqlDialectPlugin plugin = registry.getPlugin("mysql", "8.0.35").orElseThrow();
-     * DSL dsl = plugin.createDSL(hookFactory);
-     * String sql = dsl.select("name").from("users").build();
-     * }</pre>
      * <p>
      * <b>Thread Safety:</b> The thread safety of the returned DSL depends on the
      * {@code dslFactory} implementation. It is recommended that the factory creates

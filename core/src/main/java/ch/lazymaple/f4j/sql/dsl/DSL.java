@@ -23,20 +23,6 @@ public class DSL {
      * This constructor is used by {@link DSLRegistry} to create dialect-specific
      * DSL instances. It can also be used directly when you have a {@link PreparedStatementSpecFactory}
      * and want to create a DSL instance without going through the registry.
-     * <p>
-     * <b>Example usage via DSLRegistry (recommended):</b>
-     * <pre>{@code
-     * DSLRegistry registry = DSLRegistry.createWithServiceLoader();
-     * DSL dsl = registry.dslFor("mysql", "8.0.35").orElseThrow();
-     * String sql = dsl.select("name").from("users").build();
-     * }</pre>
-     * <p>
-     * <b>Example direct usage:</b>
-     * <pre>{@code
-     * PreparedStatementSpecFactory specFactory = ...; // obtain from SqlDialectPluginRegistry
-     * DSL dsl = new DSL(specFactory);
-     * String sql = dsl.select("name").from("users").build();
-     * }</pre>
      *
      * @param specFactory the dialect PreparedStatementSpecFactory to use for this DSL instance
      * @throws NullPointerException if {@code specFactory} is {@code null}

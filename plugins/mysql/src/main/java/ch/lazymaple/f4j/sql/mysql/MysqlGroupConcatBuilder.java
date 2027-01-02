@@ -22,8 +22,9 @@ import ch.lazymaple.f4j.sql.ast.function.FunctionOptionKeys;
  *     .column("category")
  *     .groupConcat("product_name").separator(", ").as("products")
  *     .from("products")
- *     .groupBy("category")
- *     .build();
+ *     .groupBy()
+ *         .column("category")
+ *     .build(connection);
  * // Result: SELECT category, GROUP_CONCAT(product_name SEPARATOR ', ') AS products
  * //         FROM products GROUP BY category
  * }</pre>

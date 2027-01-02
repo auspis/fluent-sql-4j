@@ -58,10 +58,10 @@ public final class PreparedStatementSpec {
      * Writes a piece of SQL, one part after the other:
      *
      * <pre>{@code
-     * visitor.spec()
-     *         .append(column)      // "name"
-     *         .syntax(ORDER_BY)    // ORDER BY
-     *         .name("created_at")  // "created_at"
+     * AstToPreparedStatementSpecVisitor visitor = AstToPreparedStatementSpecVisitor.builder().build();
+     * PreparedStatementSpec orderBy = visitor.spec()
+     *         .syntax(StandardSqlSyntax.ORDER_BY)  // ORDER BY
+     *         .name("created_at")                  // "created_at"
      *         .build();
      * }</pre>
      */

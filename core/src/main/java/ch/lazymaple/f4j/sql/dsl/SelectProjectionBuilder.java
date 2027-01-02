@@ -12,6 +12,18 @@ import ch.lazymaple.f4j.sql.ast.query.ScalarExpressionProjection;
 import ch.lazymaple.f4j.sql.ast.query.Select;
 import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
 
+/**
+ * The columns, functions and aliases of a SELECT.
+ *
+ * <pre>{@code
+ * dsl.select()
+ *     .column("name")
+ *     .jsonValue("data", "$.price").returning(DataType.decimal(10, 2)).as("price")
+ *     .rowNumber().partitionBy("category").orderByDesc("name").as("position")
+ *     .from("products")
+ *     .build(connection);
+ * }</pre>
+ */
 public class SelectProjectionBuilder<SELF extends SelectProjectionBuilder<SELF>> {
     private final PreparedStatementSpecFactory specFactory;
     private final List<Projection> projections;
@@ -141,13 +153,6 @@ public class SelectProjectionBuilder<SELF extends SelectProjectionBuilder<SELF>>
      * Starts building a JSON_EXISTS function call.
      * <p>
      * JSON_EXISTS checks whether a JSON path expression returns any data.
-     * <p>
-     * Example:
-     * <pre>{@code
-     * dsl.select()
-     *     .jsonExists("data", "$.email").as("has_email")
-     *     .from("users")
-     * }</pre>
      *
      * @param column the column containing the JSON document
      * @param path the JSON path to check
@@ -174,15 +179,6 @@ public class SelectProjectionBuilder<SELF extends SelectProjectionBuilder<SELF>>
      * Starts building a JSON_VALUE function call.
      * <p>
      * JSON_VALUE extracts a scalar value from a JSON document.
-     * <p>
-     * Example:
-     * <pre>{@code
-     * dsl.select()
-     *     .jsonValue("data", "$.price")
-     *         .returning(DataType.decimal(10, 2))
-     *         .as("price")
-     *     .from("products")
-     * }</pre>
      *
      * @param column the column containing the JSON document
      * @param path the JSON path to extract
@@ -209,15 +205,6 @@ public class SelectProjectionBuilder<SELF extends SelectProjectionBuilder<SELF>>
      * Starts building a JSON_QUERY function call.
      * <p>
      * JSON_QUERY extracts a JSON object or array from a JSON document.
-     * <p>
-     * Example:
-     * <pre>{@code
-     * dsl.select()
-     *     .jsonQuery("data", "$.items")
-     *         .withWrapper()
-     *         .as("items")
-     *     .from("products")
-     * }</pre>
      *
      * @param column the column containing the JSON document
      * @param path the JSON path to extract
@@ -244,15 +231,6 @@ public class SelectProjectionBuilder<SELF extends SelectProjectionBuilder<SELF>>
      * Starts building a ROW_NUMBER window function.
      * <p>
      * ROW_NUMBER assigns a unique sequential integer to rows within a partition.
-     * <p>
-     * Example:
-     * <pre>{@code
-     * dsl.select()
-     *     .rowNumber()
-     *         .orderByDesc("salary")
-     *         .as("rank")
-     *     .from("employees")
-     * }</pre>
      *
      * @return a WindowFunctionBuilder for further configuration
      */
@@ -265,15 +243,6 @@ public class SelectProjectionBuilder<SELF extends SelectProjectionBuilder<SELF>>
      * Starts building a RANK window function.
      * <p>
      * RANK assigns a rank to each row within a partition, with gaps in ranking for tied values.
-     * <p>
-     * Example:
-     * <pre>{@code
-     * dsl.select()
-     *     .rank()
-     *         .orderByDesc("score")
-     *         .as("ranking")
-     *     .from("scores")
-     * }</pre>
      *
      * @return a WindowFunctionBuilder for further configuration
      */
@@ -286,16 +255,6 @@ public class SelectProjectionBuilder<SELF extends SelectProjectionBuilder<SELF>>
      * Starts building a DENSE_RANK window function.
      * <p>
      * DENSE_RANK assigns a rank to each row within a partition, without gaps in ranking for tied values.
-     * <p>
-     * Example:
-     * <pre>{@code
-     * dsl.select()
-     *     .denseRank()
-     *         .partitionBy("category")
-     *         .orderByDesc("price")
-     *         .as("price_rank")
-     *     .from("products")
-     * }</pre>
      *
      * @return a WindowFunctionBuilder for further configuration
      */
@@ -308,15 +267,6 @@ public class SelectProjectionBuilder<SELF extends SelectProjectionBuilder<SELF>>
      * Starts building an NTILE window function.
      * <p>
      * NTILE divides rows into a specified number of approximately equal groups.
-     * <p>
-     * Example:
-     * <pre>{@code
-     * dsl.select()
-     *     .ntile(4)
-     *         .orderByDesc("revenue")
-     *         .as("quartile")
-     *     .from("sales")
-     * }</pre>
      *
      * @param buckets the number of groups to divide rows into
      * @return a WindowFunctionBuilder for further configuration
@@ -330,15 +280,6 @@ public class SelectProjectionBuilder<SELF extends SelectProjectionBuilder<SELF>>
      * Starts building a LAG window function.
      * <p>
      * LAG provides access to a row at a given physical offset prior to the current row.
-     * <p>
-     * Example:
-     * <pre>{@code
-     * dsl.select()
-     *     .lag("amount", 1)
-     *         .orderByAsc("date")
-     *         .as("previous_amount")
-     *     .from("transactions")
-     * }</pre>
      *
      * @param column the column to retrieve from the previous row
      * @param offset the number of rows back from the current row
@@ -367,15 +308,6 @@ public class SelectProjectionBuilder<SELF extends SelectProjectionBuilder<SELF>>
      * Starts building a LEAD window function.
      * <p>
      * LEAD provides access to a row at a given physical offset following the current row.
-     * <p>
-     * Example:
-     * <pre>{@code
-     * dsl.select()
-     *     .lead("amount", 1)
-     *         .orderByAsc("date")
-     *         .as("next_amount")
-     *     .from("transactions")
-     * }</pre>
      *
      * @param column the column to retrieve from the next row
      * @param offset the number of rows forward from the current row

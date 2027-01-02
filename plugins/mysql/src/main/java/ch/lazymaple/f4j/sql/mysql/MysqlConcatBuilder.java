@@ -21,12 +21,12 @@ import ch.lazymaple.f4j.sql.ast.function.StandardFunction;
  * <pre>{@code
  * dsl.select()
  *     .concat()
- *         .add("first_name")
- *         .add(" ")  // literal space
- *         .add("users", "last_name")
+ *         .column("first_name")
+ *         .literal(" ")
+ *         .column("users", "last_name")
  *         .as("full_name")
  *     .from("users")
- *     .build();
+ *     .build(connection);
  * // Result: SELECT CONCAT(first_name, ' ', users.last_name) AS full_name FROM users
  * }</pre>
  */

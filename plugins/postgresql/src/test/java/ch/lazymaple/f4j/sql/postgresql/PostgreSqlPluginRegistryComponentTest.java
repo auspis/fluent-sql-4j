@@ -15,7 +15,7 @@ import ch.lazymaple.f4j.sql.render.PreparedStatementSpecFactory;
 import ch.lazymaple.f4j.sql.testsupport.annotation.ComponentTest;
 
 /**
- * Component tests for PostgreSqlDialectPlugin with SqlDialectRegistry.
+ * Component tests for PostgreSqlDialectPlugin with SqlDialectPluginRegistry.
  * <p>
  * These tests verify that the plugin integrates correctly with the registry,
  * is discoverable via ServiceLoader.

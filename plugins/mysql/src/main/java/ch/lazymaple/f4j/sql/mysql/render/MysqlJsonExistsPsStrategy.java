@@ -17,14 +17,14 @@ import ch.lazymaple.f4j.sql.render.strategy.JsonExistsPsStrategy;
  * Instead, it uses JSON_CONTAINS_PATH to check if a JSON path exists.
  * <p>
  * <b>Standard SQL:2016:</b>
- * <pre>{@code
+ * <pre>
  * JSON_EXISTS(doc, '$.path')
- * }</pre>
+ * </pre>
  * <p>
  * <b>MySQL 8.0 equivalent:</b>
- * <pre>{@code
+ * <pre>
  * JSON_CONTAINS_PATH(doc, 'one', '$.path')
- * }</pre>
+ * </pre>
  * <p>
  * The 'one' parameter means "return true if at least one path exists".
  * MySQL also supports 'all' to check if all paths exist.
