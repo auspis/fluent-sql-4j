@@ -419,6 +419,19 @@ PreparedStatement ps = dsl.select("category")
     .column("category").eq("Books")
     .build(connection);
 
+// HAVING on aggregates
+PreparedStatement ps = dsl.select()
+    .column("category")
+    .countStar().as("total")
+    .from("inventory")
+    .groupBy()
+        .column("category")
+    .having()
+    .countStar().gt(5)
+    .andHaving()
+    .sum("price").lte(1000)
+    .build(connection);
+
 // Complete query with WHERE, GROUP BY, HAVING, and ORDER BY
 PreparedStatement ps = dsl.select("user_id")
     .from("transactions")

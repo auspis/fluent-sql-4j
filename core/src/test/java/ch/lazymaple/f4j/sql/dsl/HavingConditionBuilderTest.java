@@ -1384,4 +1384,35 @@ class HavingConditionBuilderTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Column name must not contain dot");
     }
+
+    // Aggregates as the left side
+    @Test
+    void like_shouldAcceptAnAggregate() throws SQLException {
+        new FromBuilder(specFactory, "category")
+                .from("products")
+                .groupBy()
+                .column("category")
+                .having()
+                .max("name")
+                .like("W%")
+                .build(sqlCaptureHelper.getConnection());
+
+        assertThatSql(sqlCaptureHelper).contains("HAVING MAX(\"name\") LIKE ?");
+        verify(sqlCaptureHelper.getPreparedStatement()).setObject(1, "W%");
+    }
+
+    @Test
+    void column_shouldCompareAnAggregateWithAColumn() throws SQLException {
+        new FromBuilder(specFactory, "category")
+                .from("products")
+                .groupBy()
+                .column("category")
+                .having()
+                .sum("price")
+                .gt()
+                .column("products", "budget")
+                .build(sqlCaptureHelper.getConnection());
+
+        assertThatSql(sqlCaptureHelper).contains("HAVING SUM(\"price\") > \"budget\"");
+    }
 }

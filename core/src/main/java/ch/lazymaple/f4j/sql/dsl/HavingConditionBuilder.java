@@ -11,6 +11,7 @@ import ch.lazymaple.f4j.sql.ast.expression.ScalarSubquery;
 import ch.lazymaple.f4j.sql.ast.expression.ValueExpression;
 import ch.lazymaple.f4j.sql.ast.predicate.Between;
 import ch.lazymaple.f4j.sql.ast.predicate.Comparison;
+import ch.lazymaple.f4j.sql.ast.predicate.Comparison.ComparisonOperator;
 import ch.lazymaple.f4j.sql.ast.predicate.In;
 import ch.lazymaple.f4j.sql.ast.predicate.IsNotNull;
 import ch.lazymaple.f4j.sql.ast.predicate.IsNull;
@@ -22,214 +23,199 @@ import ch.lazymaple.f4j.sql.ast.predicate.Predicate;
  */
 public class HavingConditionBuilder {
     private final SelectBuilder parent;
-    private final String column;
-    private final ColumnReference columnRef;
+    private final ValueExpression leftSide;
     private final LogicalCombinator combinator;
 
-    /**
-     * Constructor for single-table context (column name only).
-     */
-    HavingConditionBuilder(SelectBuilder parent, String column, LogicalCombinator combinator) {
+    HavingConditionBuilder(SelectBuilder parent, ValueExpression leftSide, LogicalCombinator combinator) {
         this.parent = parent;
-        this.column = column;
-        this.columnRef = null;
-        this.combinator = combinator;
-    }
-
-    /**
-     * Constructor for multi-table context (explicit ColumnReference).
-     */
-    HavingConditionBuilder(SelectBuilder parent, ColumnReference columnRef, LogicalCombinator combinator) {
-        this.parent = parent;
-        this.column = null;
-        this.columnRef = columnRef;
+        this.leftSide = leftSide;
         this.combinator = combinator;
     }
 
     // String comparisons - with value
     public SelectBuilder eq(String value) {
-        return addCondition(Comparison.eq(getColumnRef(), Literal.of(value)));
+        return compare(ComparisonOperator.EQUALS, Literal.of(value));
     }
 
     public SelectBuilder ne(String value) {
-        return addCondition(Comparison.ne(getColumnRef(), Literal.of(value)));
+        return compare(ComparisonOperator.NOT_EQUALS, Literal.of(value));
     }
 
     public SelectBuilder gt(String value) {
-        return addCondition(Comparison.gt(getColumnRef(), Literal.of(value)));
+        return compare(ComparisonOperator.GREATER_THAN, Literal.of(value));
     }
 
     public SelectBuilder lt(String value) {
-        return addCondition(Comparison.lt(getColumnRef(), Literal.of(value)));
+        return compare(ComparisonOperator.LESS_THAN, Literal.of(value));
     }
 
     public SelectBuilder gte(String value) {
-        return addCondition(Comparison.gte(getColumnRef(), Literal.of(value)));
+        return compare(ComparisonOperator.GREATER_THAN_OR_EQUALS, Literal.of(value));
     }
 
     public SelectBuilder lte(String value) {
-        return addCondition(Comparison.lte(getColumnRef(), Literal.of(value)));
+        return compare(ComparisonOperator.LESS_THAN_OR_EQUALS, Literal.of(value));
     }
 
     // String comparisons - column-to-column
     public ColumnComparator eq() {
-        return new ColumnComparator(this, Comparison.ComparisonOperator.EQUALS);
+        return new ColumnComparator(this, ComparisonOperator.EQUALS);
     }
 
     public ColumnComparator ne() {
-        return new ColumnComparator(this, Comparison.ComparisonOperator.NOT_EQUALS);
+        return new ColumnComparator(this, ComparisonOperator.NOT_EQUALS);
     }
 
     public ColumnComparator gt() {
-        return new ColumnComparator(this, Comparison.ComparisonOperator.GREATER_THAN);
+        return new ColumnComparator(this, ComparisonOperator.GREATER_THAN);
     }
 
     public ColumnComparator lt() {
-        return new ColumnComparator(this, Comparison.ComparisonOperator.LESS_THAN);
+        return new ColumnComparator(this, ComparisonOperator.LESS_THAN);
     }
 
     public ColumnComparator gte() {
-        return new ColumnComparator(this, Comparison.ComparisonOperator.GREATER_THAN_OR_EQUALS);
+        return new ColumnComparator(this, ComparisonOperator.GREATER_THAN_OR_EQUALS);
     }
 
     public ColumnComparator lte() {
-        return new ColumnComparator(this, Comparison.ComparisonOperator.LESS_THAN_OR_EQUALS);
+        return new ColumnComparator(this, ComparisonOperator.LESS_THAN_OR_EQUALS);
     }
 
     // Number comparisons - with value
     public SelectBuilder eq(Number value) {
-        return addCondition(Comparison.eq(getColumnRef(), Literal.of(value)));
+        return compare(ComparisonOperator.EQUALS, Literal.of(value));
     }
 
     public SelectBuilder ne(Number value) {
-        return addCondition(Comparison.ne(getColumnRef(), Literal.of(value)));
+        return compare(ComparisonOperator.NOT_EQUALS, Literal.of(value));
     }
 
     public SelectBuilder gt(Number value) {
-        return addCondition(Comparison.gt(getColumnRef(), Literal.of(value)));
+        return compare(ComparisonOperator.GREATER_THAN, Literal.of(value));
     }
 
     public SelectBuilder lt(Number value) {
-        return addCondition(Comparison.lt(getColumnRef(), Literal.of(value)));
+        return compare(ComparisonOperator.LESS_THAN, Literal.of(value));
     }
 
     public SelectBuilder gte(Number value) {
-        return addCondition(Comparison.gte(getColumnRef(), Literal.of(value)));
+        return compare(ComparisonOperator.GREATER_THAN_OR_EQUALS, Literal.of(value));
     }
 
     public SelectBuilder lte(Number value) {
-        return addCondition(Comparison.lte(getColumnRef(), Literal.of(value)));
+        return compare(ComparisonOperator.LESS_THAN_OR_EQUALS, Literal.of(value));
     }
 
     // Boolean comparisons - with value
     public SelectBuilder eq(Boolean value) {
-        return addCondition(Comparison.eq(getColumnRef(), Literal.of(value)));
+        return compare(ComparisonOperator.EQUALS, Literal.of(value));
     }
 
     public SelectBuilder ne(Boolean value) {
-        return addCondition(Comparison.ne(getColumnRef(), Literal.of(value)));
+        return compare(ComparisonOperator.NOT_EQUALS, Literal.of(value));
     }
 
     // LocalDate comparisons - with value
     public SelectBuilder eq(LocalDate value) {
-        return addCondition(Comparison.eq(getColumnRef(), Literal.of(value)));
+        return compare(ComparisonOperator.EQUALS, Literal.of(value));
     }
 
     public SelectBuilder ne(LocalDate value) {
-        return addCondition(Comparison.ne(getColumnRef(), Literal.of(value)));
+        return compare(ComparisonOperator.NOT_EQUALS, Literal.of(value));
     }
 
     public SelectBuilder gt(LocalDate value) {
-        return addCondition(Comparison.gt(getColumnRef(), Literal.of(value)));
+        return compare(ComparisonOperator.GREATER_THAN, Literal.of(value));
     }
 
     public SelectBuilder lt(LocalDate value) {
-        return addCondition(Comparison.lt(getColumnRef(), Literal.of(value)));
+        return compare(ComparisonOperator.LESS_THAN, Literal.of(value));
     }
 
     public SelectBuilder gte(LocalDate value) {
-        return addCondition(Comparison.gte(getColumnRef(), Literal.of(value)));
+        return compare(ComparisonOperator.GREATER_THAN_OR_EQUALS, Literal.of(value));
     }
 
     public SelectBuilder lte(LocalDate value) {
-        return addCondition(Comparison.lte(getColumnRef(), Literal.of(value)));
+        return compare(ComparisonOperator.LESS_THAN_OR_EQUALS, Literal.of(value));
     }
 
     // LocalDateTime comparisons - with value
     public SelectBuilder eq(LocalDateTime value) {
-        return addCondition(Comparison.eq(getColumnRef(), Literal.of(value)));
+        return compare(ComparisonOperator.EQUALS, Literal.of(value));
     }
 
     public SelectBuilder ne(LocalDateTime value) {
-        return addCondition(Comparison.ne(getColumnRef(), Literal.of(value)));
+        return compare(ComparisonOperator.NOT_EQUALS, Literal.of(value));
     }
 
     public SelectBuilder gt(LocalDateTime value) {
-        return addCondition(Comparison.gt(getColumnRef(), Literal.of(value)));
+        return compare(ComparisonOperator.GREATER_THAN, Literal.of(value));
     }
 
     public SelectBuilder lt(LocalDateTime value) {
-        return addCondition(Comparison.lt(getColumnRef(), Literal.of(value)));
+        return compare(ComparisonOperator.LESS_THAN, Literal.of(value));
     }
 
     public SelectBuilder gte(LocalDateTime value) {
-        return addCondition(Comparison.gte(getColumnRef(), Literal.of(value)));
+        return compare(ComparisonOperator.GREATER_THAN_OR_EQUALS, Literal.of(value));
     }
 
     public SelectBuilder lte(LocalDateTime value) {
-        return addCondition(Comparison.lte(getColumnRef(), Literal.of(value)));
+        return compare(ComparisonOperator.LESS_THAN_OR_EQUALS, Literal.of(value));
     }
 
     // String-specific operations
     public SelectBuilder like(String pattern) {
-        return addCondition(new Like(getColumnRef(), pattern));
+        return addCondition(new Like(leftSide, pattern));
     }
 
     // Null checks
     public SelectBuilder isNull() {
-        return addCondition(new IsNull(getColumnRef()));
+        return addCondition(new IsNull(leftSide));
     }
 
     public SelectBuilder isNotNull() {
-        return addCondition(new IsNotNull(getColumnRef()));
+        return addCondition(new IsNotNull(leftSide));
     }
 
     // Convenience methods for date ranges
     public SelectBuilder between(LocalDate startDate, LocalDate endDate) {
-        return addCondition(new Between(getColumnRef(), Literal.of(startDate), Literal.of(endDate)));
+        return addCondition(new Between(leftSide, Literal.of(startDate), Literal.of(endDate)));
     }
 
     public SelectBuilder between(LocalDateTime startDateTime, LocalDateTime endDateTime) {
-        return addCondition(new Between(getColumnRef(), Literal.of(startDateTime), Literal.of(endDateTime)));
+        return addCondition(new Between(leftSide, Literal.of(startDateTime), Literal.of(endDateTime)));
     }
 
     public SelectBuilder between(Number min, Number max) {
-        return addCondition(new Between(getColumnRef(), Literal.of(min), Literal.of(max)));
+        return addCondition(new Between(leftSide, Literal.of(min), Literal.of(max)));
     }
 
     // Subquery comparisons
     public SelectBuilder eq(SelectBuilder subquery) {
-        return addCondition(Comparison.eq(getColumnRef(), toScalarSubquery(subquery)));
+        return compare(ComparisonOperator.EQUALS, toScalarSubquery(subquery));
     }
 
     public SelectBuilder ne(SelectBuilder subquery) {
-        return addCondition(Comparison.ne(getColumnRef(), toScalarSubquery(subquery)));
+        return compare(ComparisonOperator.NOT_EQUALS, toScalarSubquery(subquery));
     }
 
     public SelectBuilder gt(SelectBuilder subquery) {
-        return addCondition(Comparison.gt(getColumnRef(), toScalarSubquery(subquery)));
+        return compare(ComparisonOperator.GREATER_THAN, toScalarSubquery(subquery));
     }
 
     public SelectBuilder lt(SelectBuilder subquery) {
-        return addCondition(Comparison.lt(getColumnRef(), toScalarSubquery(subquery)));
+        return compare(ComparisonOperator.LESS_THAN, toScalarSubquery(subquery));
     }
 
     public SelectBuilder gte(SelectBuilder subquery) {
-        return addCondition(Comparison.gte(getColumnRef(), toScalarSubquery(subquery)));
+        return compare(ComparisonOperator.GREATER_THAN_OR_EQUALS, toScalarSubquery(subquery));
     }
 
     public SelectBuilder lte(SelectBuilder subquery) {
-        return addCondition(Comparison.lte(getColumnRef(), toScalarSubquery(subquery)));
+        return compare(ComparisonOperator.LESS_THAN_OR_EQUALS, toScalarSubquery(subquery));
     }
 
     // IN operator
@@ -238,7 +224,7 @@ public class HavingConditionBuilder {
             throw new IllegalArgumentException("At least one value must be provided for IN clause");
         }
         return addCondition(new In(
-                getColumnRef(),
+                leftSide,
                 Arrays.stream(values).map(v -> (ValueExpression) Literal.of(v)).toList()));
     }
 
@@ -247,7 +233,7 @@ public class HavingConditionBuilder {
             throw new IllegalArgumentException("At least one value must be provided for IN clause");
         }
         return addCondition(new In(
-                getColumnRef(),
+                leftSide,
                 Arrays.stream(values).map(v -> (ValueExpression) Literal.of(v)).toList()));
     }
 
@@ -256,7 +242,7 @@ public class HavingConditionBuilder {
             throw new IllegalArgumentException("At least one value must be provided for IN clause");
         }
         return addCondition(new In(
-                getColumnRef(),
+                leftSide,
                 Arrays.stream(values).map(v -> (ValueExpression) Literal.of(v)).toList()));
     }
 
@@ -265,7 +251,7 @@ public class HavingConditionBuilder {
             throw new IllegalArgumentException("At least one value must be provided for IN clause");
         }
         return addCondition(new In(
-                getColumnRef(),
+                leftSide,
                 Arrays.stream(values).map(v -> (ValueExpression) Literal.of(v)).toList()));
     }
 
@@ -274,16 +260,13 @@ public class HavingConditionBuilder {
             throw new IllegalArgumentException("At least one value must be provided for IN clause");
         }
         return addCondition(new In(
-                getColumnRef(),
+                leftSide,
                 Arrays.stream(values).map(v -> (ValueExpression) Literal.of(v)).toList()));
     }
 
     // Helper methods
-    private ColumnReference getColumnRef() {
-        if (columnRef != null) {
-            return columnRef; // Use explicit column reference (multi-table context)
-        }
-        return ColumnReferenceUtil.createWithTableReference(parent.getTableReference(), column);
+    private SelectBuilder compare(ComparisonOperator operator, ValueExpression rightSide) {
+        return addCondition(new Comparison(leftSide, operator, rightSide));
     }
 
     private ScalarSubquery toScalarSubquery(SelectBuilder subquery) {
@@ -305,9 +288,9 @@ public class HavingConditionBuilder {
      */
     public static class ColumnComparator {
         private final HavingConditionBuilder parent;
-        private final Comparison.ComparisonOperator operator;
+        private final ComparisonOperator operator;
 
-        ColumnComparator(HavingConditionBuilder parent, Comparison.ComparisonOperator operator) {
+        ColumnComparator(HavingConditionBuilder parent, ComparisonOperator operator) {
             this.parent = parent;
             this.operator = operator;
         }
@@ -317,16 +300,7 @@ public class HavingConditionBuilder {
          */
         public SelectBuilder column(String alias, String column) {
             ColumnReference rightColumn = ColumnReferenceUtil.createValidated(alias, column);
-            Predicate condition = switch (operator) {
-                case EQUALS -> Comparison.eq(parent.getColumnRef(), rightColumn);
-                case NOT_EQUALS -> Comparison.ne(parent.getColumnRef(), rightColumn);
-                case GREATER_THAN -> Comparison.gt(parent.getColumnRef(), rightColumn);
-                case LESS_THAN -> Comparison.lt(parent.getColumnRef(), rightColumn);
-                case GREATER_THAN_OR_EQUALS -> Comparison.gte(parent.getColumnRef(), rightColumn);
-                case LESS_THAN_OR_EQUALS -> Comparison.lte(parent.getColumnRef(), rightColumn);
-            };
-
-            return parent.addCondition(condition);
+            return parent.compare(operator, rightColumn);
         }
     }
 }

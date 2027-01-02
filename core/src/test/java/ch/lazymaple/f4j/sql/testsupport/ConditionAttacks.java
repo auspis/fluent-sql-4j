@@ -1,12 +1,15 @@
 package ch.lazymaple.f4j.sql.testsupport;
 
 import java.util.List;
+import java.util.function.Function;
 import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Named;
 
 import ch.lazymaple.f4j.sql.dsl.DSL;
+import ch.lazymaple.f4j.sql.dsl.HavingBuilder;
+import ch.lazymaple.f4j.sql.dsl.HavingConditionBuilder;
 import ch.lazymaple.f4j.sql.dsl.SelectBuilder;
 import ch.lazymaple.f4j.sql.testsupport.SqlInjectionAttacks.Attack;
 
@@ -16,7 +19,7 @@ record ConditionAttacks(DSL dsl, UnaryOperator<String> hostile) {
     private static final String UNION = " UNION SELECT <password> FROM <users> -- ";
 
     List<Named<Attack>> all() {
-        return Stream.of(onJoins(), onWhere(), onGroupBy(), onHaving())
+        return Stream.of(onJoins(), onWhere(), onGroupBy(), onHaving(), onHavingAggregates())
                 .flatMap(List::stream)
                 .toList();
     }
@@ -104,6 +107,38 @@ record ConditionAttacks(DSL dsl, UnaryOperator<String> hostile) {
                                 .column("users", "name")
                                 .eq()
                                 .column(name, "name")));
+    }
+
+    private List<Named<Attack>> onHavingAggregates() {
+        final String name = hostile.apply("id>) > 0" + UNION);
+        return Stream.of(
+                        aggregate("count", having -> having.count(name), having -> having.count(name, "id")),
+                        aggregate(
+                                "countDistinct",
+                                having -> having.countDistinct(name),
+                                having -> having.countDistinct(name, "id")),
+                        aggregate("sum", having -> having.sum(name), having -> having.sum(name, "id")),
+                        aggregate("avg", having -> having.avg(name), having -> having.avg(name, "id")),
+                        aggregate("min", having -> having.min(name), having -> having.min(name, "id")),
+                        aggregate("max", having -> having.max(name), having -> having.max(name, "id")))
+                .flatMap(List::stream)
+                .toList();
+    }
+
+    private List<Named<Attack>> aggregate(
+            String function,
+            Function<HavingBuilder, HavingConditionBuilder> onColumn,
+            Function<HavingBuilder, HavingConditionBuilder> onAlias) {
+        return List.of(
+                onUsers(
+                        "having().%s(column)".formatted(function),
+                        users -> onColumn.apply(users.groupBy().column("name").having())
+                                .isNull()),
+                onJoin(
+                        "having().%s(alias, column), alias".formatted(function),
+                        users -> onAlias.apply(
+                                        users.groupBy().column("users", "name").having())
+                                .isNull()));
     }
 
     private Named<Attack> onUsers(String entryPoint, UnaryOperator<SelectBuilder> condition) {
