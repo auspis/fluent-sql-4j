@@ -75,6 +75,10 @@
     <maven.javadoc.plugin.version>3.12.0</maven.javadoc.plugin.version>
     <maven.gpg.plugin.version>3.2.8</maven.gpg.plugin.version>
 
+    <!-- What a deploy does on Maven Central: the release workflow publishes on a version tag -->
+    <central.autoPublish>false</central.autoPublish>
+    <central.waitUntil>validated</central.waitUntil>
+
     <dep.jackson-core.version>3.3.1</dep.jackson-core.version>
     <dep.semver4j.version>6.2.0</dep.semver4j.version>
     <dep.slf4j.version>2.0.17</dep.slf4j.version>
@@ -483,8 +487,8 @@
             <extensions>true</extensions>
             <configuration>
               <publishingServerId>central</publishingServerId>
-              <autoPublish>false</autoPublish>
-              <waitUntil>validated</waitUntil>
+              <autoPublish>${central.autoPublish}</autoPublish>
+              <waitUntil>${central.waitUntil}</waitUntil>
               <excludeArtifacts>
                 <excludeArtifact>fluent-sql-4j-docs-tests</excludeArtifact>
               </excludeArtifacts>

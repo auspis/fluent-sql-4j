@@ -111,7 +111,14 @@ jobs:
           MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
           MAVEN_USERNAME: ${{ secrets.CENTRAL_TOKEN_USERNAME }}
           MAVEN_PASSWORD: ${{ secrets.CENTRAL_TOKEN_PASSWORD }}
+          # A version tag publishes; a manual run publishes only when asked to
+          AUTO_PUBLISH: ${{ github.event_name == 'push' || github.event.inputs.autoPublish == 'true' }}
         run: |
           # Maven will use MAVEN_GPG_PASSPHRASE automatically for GPG signing
           export GPG_TTY=/dev/console
-          ./mvnw -B -DskipTests -DautoPublish=${{ github.event.inputs.autoPublish || 'false' }} deploy -P release
+          # Waiting for the publication makes a successful run mean a published version
+          WAIT_UNTIL=validated
+          if [[ "$AUTO_PUBLISH" == "true" ]]; then
+            WAIT_UNTIL=published
+          fi
+          ./mvnw -B -DskipTests -Dcentral.autoPublish="$AUTO_PUBLISH" -Dcentral.waitUntil="$WAIT_UNTIL" deploy -P release

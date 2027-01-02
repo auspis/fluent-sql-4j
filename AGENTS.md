@@ -126,9 +126,8 @@ void build() throws SQLException {
 
 ## Release
 
-- `scripts/publish-new-version.sh` sets the version in every POM, writes the release notes in
-  `docs/release-notes/`, then commits, tags and pushes, asking for confirmation.
+- A release is made with the `publish-new-version` skill of `auspis/fluent-devkit`, which sets the version in every
+  POM, writes the release notes in `docs/release-notes/`, then commits, tags and pushes.
 - Pushing a `vX.Y.Z` tag starts `.github/workflows/release.yml`, which checks the tag against the POM version,
-  runs the tests and uploads the artifacts to Maven Central, where they are published by hand. See
-  `docs/PUBLISH_TO_MAVEN_CENTRAL.md`.
+  runs the tests and publishes the artifacts to Maven Central. See `docs/PUBLISH_TO_MAVEN_CENTRAL.md`.
 
