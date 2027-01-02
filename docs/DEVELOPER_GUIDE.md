@@ -331,23 +331,11 @@ This command will:
 
 ### Check Updates
 
-The project provides scripts to check for available updates to dependencies and plugins.
-
-#### Dependencies
+This command lists the updates of the dependencies and of the plugins written in the POMs:
 
 ```bash
-scripts/dependency-updates-show.sh
+./mvnw versions:display-dependency-updates versions:display-plugin-updates -DprocessDependencyManagementTransitive=false -DshowVersionless=false
 ```
-
-This script displays available updates for all project dependencies.
-
-#### Plugins
-
-```bash
-scripts/plugin-updates-show.sh
-```
-
-This script displays available updates for all Maven plugins.
 
 ## See Also
 

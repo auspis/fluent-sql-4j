@@ -124,9 +124,13 @@ void build() throws SQLException {
 }
 ```
 
+## Dependencies and plugins
+
+Their updates are found and applied with the `update-maven-dependencies-and-plugins` skill of `auspis/fluent-devkit-4j`.
+
 ## Release
 
-- A release is made with the `publish-new-version` skill of `auspis/fluent-devkit`, which sets the version in every
+- A release is made with the `publish-new-version` skill of `auspis/fluent-devkit-4j`, which sets the version in every
   POM, writes the release notes in `docs/release-notes/`, then commits, tags and pushes.
 - Pushing a `vX.Y.Z` tag starts `.github/workflows/release.yml`, which checks the tag against the POM version,
   runs the tests and publishes the artifacts to Maven Central. See `docs/PUBLISH_TO_MAVEN_CENTRAL.md`.
