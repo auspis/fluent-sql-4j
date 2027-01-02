@@ -2,7 +2,8 @@
   <img src="docs/assets/logo.png" alt="Fluent SQL 4J" width="350">
 </p>
 
-A type-safe SQL builder for Java with multi-dialect support through a plugin system. Build SQL statements programmatically using a fluent DSL with compile-time validation.
+A fluent SQL builder for Java 21. You write a statement with a DSL, and get a `PreparedStatement` with the values bound
+and the SQL of your database: MySQL, PostgreSQL or standard SQL, with plugins for other dialects.
 
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=auspis_fluent-sql-4j&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=auspis_fluent-sql-4j)
 [![Reliability](https://sonarcloud.io/api/project_badges/measure?project=auspis_fluent-sql-4j&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=auspis_fluent-sql-4j)
@@ -18,91 +19,18 @@ A type-safe SQL builder for Java with multi-dialect support through a plugin sys
 
 ## Features
 
-- ✅ Type-safe SQL building with compile-time validation
-- ✅ Multi-dialect support (MySQL, PostgreSQL, Standard SQL)
-- ✅ Plugin architecture for custom dialects
-- ✅ Fluent DSL API
-- ✅ PreparedStatement support: values are bound, names are quoted, [SQL injection is prevented](docs/DSL_USAGE_GUIDE.md#sql-injection-prevention)
-- ✅ Complex queries: JOINs, subqueries, window functions, aggregates
-- ✅ DDL operations: CREATE TABLE, ALTER, DROP
-- ✅ DML operations: SELECT, INSERT, UPDATE, DELETE, MERGE, TRUNCATE
+- **One code, your database's SQL**: MySQL, PostgreSQL and standard SQL; other dialects are
+  [plugins](docs/PLUGIN_DEVELOPMENT.md) that you can write
+- **Safe by construction**: values are bound and names are quoted, so a string that you pass never becomes SQL
+  ([what is left to you](docs/DSL_USAGE_GUIDE.md#sql-injection-prevention))
+- **A guided DSL**: the types of the builders lead you through the clauses of a `SELECT`
+- **Beyond the basics**: joins, subqueries, aggregates, window functions, JSON functions, date arithmetic and
+  pagination, plus `INSERT`, `UPDATE`, `DELETE`, `MERGE` or upsert, `TRUNCATE`, `CREATE TABLE` and `CREATE INDEX`
+- **Light**: only SLF4J and semver4j at run time, with [build hooks](docs/BUILD_HOOK_GUIDE.md) to log what is built
 
 ## Quick Start
 
-### Basic SELECT Query
-
-```java
-import ch.lazymaple.f4j.sql.dsl.DSL;
-import ch.lazymaple.f4j.sql.dsl.DSLRegistry;
-
-// Get a DSL instance for your database
-DSLRegistry registry = DSLRegistry.createWithServiceLoader();
-DSL dsl = registry.dslFor("mysql", "8.0.35").orElseThrow();
-
-// Build and execute a query
-PreparedStatement ps = dsl.select("name", "email")
-    .from("users")
-    .where()
-    .column("age").gt(18)
-    .build(connection);
-```
-
-### INSERT Statement
-
-```java
-PreparedStatement ps = dsl.insertInto("users")
-    .set("name", "John Doe")
-    .set("email", "john@example.com")
-    .set("age", 25)
-    .build(connection);
-```
-
-### Multi-Table Query with JOIN
-
-```java
-// Query with explicit cross-table column references
-PreparedStatement ps = dsl.selectAll()
-    .from("users").as("u")
-    .innerJoin("orders").as("o")
-    .on("u", "id", "o", "user_id")
-    .where()
-    .column("u", "age").gt(18)           // Column from users table
-    .and()
-    .column("o", "status").eq("COMPLETED")  // Column from orders table
-    .build(connection);
-```
-
-**Note**: All builders use `.build(connection)` which binds the values and quotes the names: a string you pass never becomes SQL. What is left to you is in [SQL Injection Prevention](docs/DSL_USAGE_GUIDE.md#sql-injection-prevention). The `Connection` object must be managed by the caller (not closed automatically by the builder).
-
-For more examples, see the [DSL Usage Guide](docs/DSL_USAGE_GUIDE.md).
-
-## Project Structure
-
-The project is a multi-module Maven project.
-
-### Modules
-
-- **[`core/`](core/)**: the library
-  - Use this dependency to build SQL queries and to develop custom SQL dialect plugins
-  - Provides DSL, builders (SELECT, INSERT, UPDATE, DELETE, MERGE, TRUNCATE, CREATE TABLE), PreparedStatement
-    support, AST, visitors, rendering strategies and plugin registry
-  - Maven dependency:
-
-    ```xml
-    <dependency>
-      <groupId>ch.lazymaple.f4j</groupId>
-      <artifactId>fluent-sql-4j-core</artifactId>
-      <version>2.0.0</version>
-    </dependency>
-    ```
-- **[`plugins/`](plugins/)**: Dialect-specific plugins
-  - **[`plugins/mysql/`](plugins/mysql/)**: MySQL dialect plugin
-  - **[`plugins/postgresql/`](plugins/postgresql/)**: PostgreSQL dialect plugin
-- **[`bom/`](bom/)**: `fluent-sql-4j-bom`, the versions of the library and of its plugins
-
-### Usage Patterns
-
-**For Application Developers (using the DSL):**
+### 1. Add the Dependencies
 
 Import the BOM once, so that the library and the plugins always have the same version:
 
@@ -120,39 +48,83 @@ Import the BOM once, so that the library and the plugins always have the same ve
 </dependencyManagement>
 ```
 
-Then declare the dependencies without a version:
+Then declare the library and the plugin of your database, without a version. The JDBC driver is yours to declare:
 
 ```xml
 <dependency>
   <groupId>ch.lazymaple.f4j</groupId>
   <artifactId>fluent-sql-4j-core</artifactId>
 </dependency>
-<!-- Add dialect plugins as needed -->
 <dependency>
   <groupId>ch.lazymaple.f4j</groupId>
   <artifactId>fluent-sql-4j-mysql</artifactId>
 </dependency>
 ```
 
-**For Plugin Developers (creating custom dialects):**
+|  Database  |           Plugin           |  `dslFor(...)`  |                            Versions                             |
+|------------|----------------------------|-----------------|-----------------------------------------------------------------|
+| MySQL      | `fluent-sql-4j-mysql`      | `"mysql"`       | [8.0 and later](plugins/mysql/README.md#supported-versions)     |
+| PostgreSQL | `fluent-sql-4j-postgresql` | `"postgresql"`  | [17 and later](plugins/postgresql/README.md#supported-versions) |
+| H2         | none                       | `"standardsql"` | standard SQL                                                    |
 
-```xml
-<dependency>
-  <groupId>ch.lazymaple.f4j</groupId>
-  <artifactId>fluent-sql-4j-core</artifactId>
-  <version>2.0.0</version>
-</dependency>
-<!-- Test helpers. JUnit, AssertJ, Mockito and Jackson 3 (tools.jackson.core:jackson-databind, for JsonAssert) are not brought in: declare the ones you use -->
-<dependency>
-  <groupId>ch.lazymaple.f4j</groupId>
-  <artifactId>fluent-sql-4j-core</artifactId>
-  <version>2.0.0</version>
-  <type>test-jar</type>
-  <scope>test</scope>
-</dependency>
+### 2. Run a Query
+
+```java
+DSLRegistry registry = DSLRegistry.createWithServiceLoader();
+DSL dsl = registry.dslFor("mysql", "8.4.0").orElseThrow();
+
+try (Connection connection = dataSource.getConnection();
+        PreparedStatement ps = dsl.select("name", "email")
+                .from("users")
+                .where().column("age").gt(18)
+                .build(connection);
+        ResultSet rs = ps.executeQuery()) {
+    while (rs.next()) {
+        System.out.println(rs.getString("name"));
+    }
+}
+// SELECT `name`, `email` FROM `users` WHERE `age` > ?
 ```
 
-### With `module-info.java`
+`DSL` and `DSLRegistry` are in `ch.lazymaple.f4j.sql.dsl`. The version can be the one that the database reports,
+`connection.getMetaData().getDatabaseProductVersion()`. The builders never close the `Connection`: you open it and close
+it, and you close the `PreparedStatement` too.
+
+### Insert, Update and Delete
+
+```java
+PreparedStatement insert = dsl.insertInto("users")
+    .set("name", "John Doe")
+    .set("age", 25)
+    .build(connection);
+
+PreparedStatement update = dsl.update("users")
+    .set("age", 26)
+    .where().column("name").eq("John Doe")
+    .build(connection);
+
+PreparedStatement delete = dsl.deleteFrom("users")
+    .where().column("age").lt(18)
+    .build(connection);
+```
+
+### Join
+
+```java
+PreparedStatement ps = dsl.selectAll()
+    .from("users").as("u")
+    .innerJoin("orders").as("o")
+    .on("u", "id", "o", "user_id")
+    .where()
+    .column("u", "age").gt(18)
+    .and()
+    .column("o", "status").eq("COMPLETED")
+    .build(connection);
+```
+
+For all the statements, see the [DSL Usage Guide](docs/DSL_USAGE_GUIDE.md).
+
+## With `module-info.java`
 
 An application that is a Java module requires the library, SLF4J and JDBC:
 
@@ -168,37 +140,24 @@ The dialect plugins on the module path need no line of their own. Without `requi
 compiles and then fails with `NoClassDefFoundError: org/slf4j/LoggerFactory`. The test helpers are the module
 `ch.lazymaple.f4j.sql.testsupport`.
 
-## Building the Project
-
-To build all modules locally:
-
-```bash
-./mvnw clean install
-```
-
-To build without running tests:
-
-```bash
-./mvnw clean install -DskipTests
-```
-
-To run only unit and component tests (fast):
-
-```bash
-./mvnw clean test
-```
-
-To run all tests including integration and E2E tests:
-
-```bash
-./mvnw clean verify
-```
-
 ## Documentation
 
-- **[Migration Guide](docs/MIGRATION_GUIDE.md)**: How to move from 1.4.4 to 2.0.0
-- **[DSL Usage Guide](docs/DSL_USAGE_GUIDE.md)**: Comprehensive examples for all DSL operations (SELECT, INSERT, UPDATE, DELETE, MERGE, TRUNCATE, CREATE TABLE)
-- **[Developer Guide](docs/DEVELOPER_GUIDE.md)**: Testing strategies, code coverage, formatting guidelines
-- **[Plugin Development Guide](docs/PLUGIN_DEVELOPMENT.md)**: How to create custom dialect plugins
-- **[Build Hook Guide](docs/BUILD_HOOK_GUIDE.md)**: How to enable build logging (property-based or programmatic), compose hook factories, and create custom BuildHook providers
+- **[DSL Usage Guide](docs/DSL_USAGE_GUIDE.md)**: examples of all the statements
+- **[MySQL Plugin](plugins/mysql/README.md)** and **[PostgreSQL Plugin](plugins/postgresql/README.md)**: what each
+  database adds
+- **[Migration Guide](docs/MIGRATION_GUIDE.md)**: how to move from 1.4.4 to 2.0.0
+- **[Plugin Development Guide](docs/PLUGIN_DEVELOPMENT.md)**: how to write a dialect plugin and test it
+- **[Build Hook Guide](docs/BUILD_HOOK_GUIDE.md)**: how to log the builds and write your own `BuildHook`
+- **[Developer Guide](docs/DEVELOPER_GUIDE.md)**: how to test and format the code of this project
+
+## Building the Project
+
+The project is a multi-module Maven project: [`core/`](core/) is the library, [`plugins/`](plugins/) holds the dialect
+plugins and [`bom/`](bom/) the BOM.
+
+```bash
+./mvnw clean test      # unit and component tests, fast
+./mvnw clean verify    # also integration and E2E tests, which need Docker
+./mvnw clean install   # the same, and installs the artifacts locally
+```
 
