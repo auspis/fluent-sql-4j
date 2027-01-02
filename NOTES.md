@@ -9,33 +9,12 @@ What is still to do. A point that is done is deleted.
   that points to the new coordinates under `ch.lazymaple.f4j` (`test-support` points to `fluent-sql-4j-core`, whose test
   JAR has the helpers). The old namespace belongs to the old Maven Central
   account: publishing them needs its token, the new artifacts need that of the new account.
+- Publish the security advisory on the day of the release. Its text is in `security-advisory.md`, a local file.
 
-## After merging main-v2 into main
+## Future developments
 
-- Remove `main-v2` from the triggers of `.github/workflows/ci.yml` and the "Integration branch of 2.0.0" section of
-  `AGENTS.md`, then delete the branch.
-
-## Wrong information
-
-### `data/wiki/DEVELOPER_GUIDE.md`
-
-- "CI CD Pipeline" describes three stages, while `.github/workflows/ci.yml` runs all the tests with one
-  `./mvnw verify`.
-- The test tree shows `e2e/system/`: the folder is `e2e/`.
-- The table of the test categories names `AstToPreparedStatementSpecVisitorTest` as the end-to-end example: it
-  is an integration test (the end-to-end one is `StandardSQLDialectPluginE2E`). It also names
-  `MysqlDialectPluginIntegrationTest`, which does not exist.
-- The integration test example calls `TestDatabaseUtil.createH2Connection()`, which does not exist.
-
-### Examples that do not compile
-
-- `build()` without a `Connection`: Javadoc of `DSLRegistry` and `SqlDialectPlugin`,
-  `data/wiki/PLUGIN_DEVELOPMENT.md`.
-- `SqlDialectRegistry` instead of `SqlDialectPluginRegistry`: Javadoc of `SqlDialectPluginRegistry`,
-  `StandardSQLDialectPluginProvider` and `MysqlDialectPluginProvider`, and of the two
-  `StandardSQLDialectPlugin` integration and end-to-end tests.
-
-### Language
-
-- `core/data/COMPONENT_TEST_REFACTORING_GUIDE.md` is in Italian: project documentation is in English.
+- MariaDB, as a dialect of its own that reuses the MySQL plugin. Tried with MariaDB 12.3.4: the SQL of the plugin works,
+  except the options of `jsonValue` and `jsonQuery`, such as `returning(...)` and `defaultOnEmpty(...)`, which MariaDB
+  does not have and which must be refused. Through the MySQL driver MariaDB says that its name is `MySQL`: only its
+  version, such as `12.3.4-MariaDB-ubu2404`, tells it apart.
 

@@ -7,7 +7,7 @@ import ch.lazymaple.f4j.sql.ast.expression.ValueExpression;
 import ch.lazymaple.f4j.sql.ast.function.AggregateExpression;
 
 /**
- * Represents a comparison predicate (e.g., =, >, <, >=, <=, !=).
+ * Represents a comparison predicate (e.g., {@code =, >, <, >=, <=, !=}).
  *
  * <p>Both left-hand side (lhs) and right-hand side (rhs) expressions are {@link ValueExpression}
  * which allows comparisons involving:
